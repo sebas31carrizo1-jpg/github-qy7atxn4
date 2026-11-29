@@ -443,6 +443,11 @@ function MapaCircuitos({
   );
 }
 
+function claveEspacioElectoral(nombre: string) {
+  return nombre.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 function numeroAR(valor: number) {
   return new Intl.NumberFormat('es-AR').format(valor);
 }
@@ -2126,7 +2131,7 @@ export default function Elecciones2027() {
           const fila = acumulados.get(partido.partido_id);
           if (fila) fila.votos += partido.votos;
           else acumulados.set(partido.partido_id, {
-            circuito, espacio_clave: partido.partido_id, partido_nombre: partido.nombre,
+            circuito, espacio_clave: claveEspacioElectoral(partido.nombre), partido_nombre: partido.nombre,
             partido_color: partido.color, votos: partido.votos, porcentaje: 0,
           });
         }
