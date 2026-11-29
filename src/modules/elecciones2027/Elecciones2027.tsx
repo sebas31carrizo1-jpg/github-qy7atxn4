@@ -6,6 +6,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './elecciones2027.css';
 import { supabase } from '../../lib/supabase';
+import ComparativaElectoral from './ComparativaElectoral';
 
 type Perfil = {
   user_id: string;
@@ -475,7 +476,7 @@ async function textoErrorFuncion(error: unknown, fallback: string) {
 }
 
 export default function Elecciones2027() {
-  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios'>('participacion');
+  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativa'>('participacion');
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -2107,6 +2108,35 @@ export default function Elecciones2027() {
     : 0;
   const porcentajeParticipacionRedondeado = Math.round(porcentajeParticipacionActual);
 
+  const resultadosComparativos2027 = useMemo(() => {
+    const grupos: Array<{ circuito: string; mesas: Mesa[] }> = [
+      { circuito: 'TOTAL', mesas: mesasActivasMunicipio },
+      ...CIRCUITOS_ELECTORALES.map((codigo) => {
+        const ids = new Set(colegiosPublicos
+          .filter((colegio) => String(colegio.circuito || '').trim() === codigo)
+          .map((colegio) => colegio.id));
+        return { circuito: codigo, mesas: mesasActivasMunicipio.filter((mesa) => ids.has(mesa.colegio_id)) };
+      }),
+    ];
+    return grupos.flatMap(({ circuito, mesas }) => {
+      const acumulados = new Map<string, { circuito: string; espacio_clave: string; partido_nombre: string; partido_color: string; votos: number; porcentaje: number }>();
+      for (const mesa of mesas) {
+        const escrutinio = escrutinioPublicoPorMesa.get(mesa.id);
+        for (const partido of escrutinio?.partidos || []) {
+          const fila = acumulados.get(partido.partido_id);
+          if (fila) fila.votos += partido.votos;
+          else acumulados.set(partido.partido_id, {
+            circuito, espacio_clave: partido.partido_id, partido_nombre: partido.nombre,
+            partido_color: partido.color, votos: partido.votos, porcentaje: 0,
+          });
+        }
+      }
+      const filas = Array.from(acumulados.values());
+      const total = filas.reduce((suma, fila) => suma + fila.votos, 0);
+      return filas.map((fila) => ({ ...fila, porcentaje: total ? fila.votos / total * 100 : 0 }));
+    });
+  }, [mesasActivasMunicipio, colegiosPublicos, escrutinioPublicoPorMesa]);
+
   return (
     <section className="e27-shell">
       <header className="e27-header">
@@ -2150,6 +2180,7 @@ export default function Elecciones2027() {
               ['municipio', 'La Matanza', 'Ganador municipal'],
               ['circuitos', 'Circuitos', 'Resultados territoriales'],
               ['colegios', 'Colegios', 'Establecimientos'],
+              ['comparativa', 'Comparativa 2023 / 2027', 'Resultados y bancas'],
             ].map(([id, label, desc]) => (
               <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
                 <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
@@ -2158,7 +2189,9 @@ export default function Elecciones2027() {
             ))}
           </nav>
 
-          {vista === 'municipio' ? (
+          {vista === 'comparativa' ? (
+            <ComparativaElectoral resultados2027={resultadosComparativos2027} />
+          ) : vista === 'municipio' ? (
             <div className="e27-public-split e27-municipio-layout">
               <section className="e27-panel e27-public-map-panel">
                 <div className="e27-panel-heading">
