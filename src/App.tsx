@@ -1174,160 +1174,34 @@ function App() {
         </header>
 
         {seccion === 'Inicio' ? (
-          <>
-            {/* PRESENTACIÓN INSTITUCIONAL */}
-            <section className="portada-hero">
-              <div className="hero-contenido">
-                <span className="hero-etiqueta">
-                  OBSERVATORIO · LA MATANZA · PROVINCIA DE BUENOS AIRES
+          <section className="olm-election-home">
+            <div className="olm-election-home-brand">
+              <span className="hero-etiqueta">OBSERVATORIO · LA MATANZA</span>
+              <h1>Observatorio <span>Electoral</span></h1>
+              <p>Información electoral, participación y resultados del partido de La Matanza.</p>
+            </div>
+            <nav className="olm-election-home-options" aria-label="Accesos principales">
+              <button className="olm-election-home-option" onClick={() => irASeccion('Escrutinio 2027')}>
+                <span className="olm-option-number">01</span>
+                <span className="olm-option-copy">
+                  <small>SEGUIMIENTO ELECTORAL</small>
+                  <strong>Elecciones 2027 · La Matanza</strong>
+                  <em>Participación, resultados, circuitos, colegios y comparativa 2023.</em>
                 </span>
-
-                <h1>
-                  La Matanza, <span>en datos.</span>
-                </h1>
-
-                <p>
-                  Un espacio de consulta pública para conocer la historia
-                  electoral, la vida política y la realidad social y territorial
-                  del distrito.
-                </p>
-
-                <div className="hero-pie">
-                  <span className="hero-punto" />
-                  INFORMACIÓN PÚBLICA · TERRITORIO · ANÁLISIS
-                </div>
+                <span className="olm-option-arrow">→</span>
+              </button>
+              <div className="olm-election-home-option is-locked" aria-disabled="true">
+                <span className="olm-option-number">02</span>
+                <span className="olm-option-copy">
+                  <small>SECCIÓN NO DISPONIBLE</small>
+                  <strong>Datos y observación</strong>
+                  <em>Acceso deshabilitado. Este portal está dedicado exclusivamente a elecciones.</em>
+                </span>
+                <span className="olm-lock-mark" aria-label="Bloqueado">⌑</span>
               </div>
-
-              <img
-                className="hero-sol-mayo"
-                src={`${import.meta.env.BASE_URL}sol-de-mayo-transparente.png`}
-                alt="Sol de Mayo argentino"
-              />
-            </section>
-
-            {/* CUERPO DE LA PORTADA: NAVEGACIÓN A LA IZQUIERDA */}
-            <section className="portada-principal">
-              <aside className="menu-secciones">
-                <div className="menu-secciones-encabezado">
-                  <span className="sobretitulo">CONSULTA POR ÁREA</span>
-                  <h2>Explorá el Observatorio</h2>
-                  <p>
-                    Elegí una sección para acceder a sus mapas, datos y
-                    herramientas de consulta.
-                  </p>
-                </div>
-
-                <nav className="olm-home-options" aria-label="Secciones principales">
-                  <button
-                    className="olm-home-option"
-                    onClick={() => {
-                      irASeccion('Datos La Matanza');
-                    }}
-                  >
-                    <span className="olm-option-number">01</span>
-                    <span className="olm-option-copy">
-                      <small>OBSERVATORIO DISTRITAL</small>
-                      <strong>Datos La Matanza</strong>
-                      <em>Historia electoral, política, territorio e indicadores.</em>
-                    </span>
-                    <span className="olm-option-arrow">→</span>
-                  </button>
-                  <button
-                    className="olm-home-option"
-                    onClick={() => irASeccion('Escrutinio 2027')}
-                  >
-                    <span className="olm-option-number">02</span>
-                    <span className="olm-option-copy">
-                      <small>PRÓXIMO PROCESO ELECTORAL</small>
-                      <strong>Elecciones 2027</strong>
-                      <em>Participación, establecimientos, mesas y resultados.</em>
-                    </span>
-                    <span className="olm-option-arrow">→</span>
-                  </button>
-                </nav>
-              </aside>
-
-              {/* PRESENTACIÓN DEL OBSERVATORIO */}
-              <div className="portada-institucional">
-                <section className="portada-intro">
-                  <span className="sobretitulo">
-                    UN OBSERVATORIO PARA EL DISTRITO
-                  </span>
-
-                  <h2>Un distrito. Múltiples dimensiones.</h2>
-
-                  <p>
-                    La Matanza es un territorio extenso y diverso, con una
-                    historia política, electoral, social y productiva propia.
-                    Este observatorio reúne información para facilitar su
-                    consulta, comparación y análisis.
-                  </p>
-
-                  <div className="conexion-resumen">
-                    <i className={`estado-punto ${estadoSupabase}`} />
-                    {estadoSupabase === 'conectado'
-                      ? 'Conexión de datos activa'
-                      : estadoSupabase === 'comprobando'
-                      ? 'Verificando conexión'
-                      : 'Conexión no disponible'}
-                  </div>
-                </section>
-
-                <div className="portada-institucional-info">
-                  <span className="institucional-linea" />
-
-                  <span className="sobretitulo">INFORMACIÓN PÚBLICA</span>
-
-                  <h3>
-                    Conocer el territorio también es una forma de comprender sus
-                    desafíos y transformaciones.
-                  </h3>
-
-                  <p>
-                    El Observatorio La Matanza propone un espacio organizado
-                    para consultar antecedentes electorales, representación
-                    política, indicadores distritales y herramientas de
-                    seguimiento de los próximos procesos electorales.
-                  </p>
-
-                  <div className="institucional-datos">
-                    <div>
-                      <strong>25</strong>
-                      <span>Circuitos electorales</span>
-                    </div>
-
-                    <div>
-                      <strong>1.056.920</strong>
-                      <span>Personas habilitadas para votar</span>
-                    </div>
-
-                    <div>
-                      <strong>2027</strong>
-                      <span>Próximo ciclo electoral</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="portada-nota">
-                  <span className="portada-nota-marca">OLM</span>
-                  <p>
-                    Una herramienta en construcción. Los datos y registros se
-                    irán incorporando y validando con sus fuentes
-                    correspondientes.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* CIERRE INSTITUCIONAL */}
-            <section className="portada-pie">
-              <div>
-                <span className="sobretitulo">OBSERVATORIO LA MATANZA</span>
-                <h2>Conocer para comprender.</h2>
-              </div>
-              <div className="portada-pie-sigla">OLM</div>
-            </section>
-          </>
+            </nav>
+            <p className="olm-election-home-foot">OBSERVATORIO LA MATANZA · ELECCIONES 2027</p>
+          </section>
         ) : seccion === 'Datos La Matanza' ? (
           <section className="olm-datos-hub">
             <div className="olm-datos-hub-heading">
