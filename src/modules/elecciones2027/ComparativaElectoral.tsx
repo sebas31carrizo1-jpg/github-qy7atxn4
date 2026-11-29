@@ -39,9 +39,8 @@ type Actual = {
 type Props = { resultados2027: Actual[] };
 
 const numero = (n: number) => new Intl.NumberFormat('es-AR').format(n);
-const variacion = (actual: number, anterior: number) => actual - anterior;
 
-function Hemiciclo({ bancas, total, animKey }: { bancas: Banca[]; total: number; animKey: number }) {
+function Hemiciclo({ bancas, total }: { bancas: Banca[]; total: number }) {
   const dots = useMemo(() => {
     const puntos: Array<{ x: number; y: number; color: string; key: string }> = [];
     const radios = [10, 16, 22, 28, 34];
@@ -113,7 +112,6 @@ export default function ComparativaElectoral({ resultados2027 }: Props) {
   const anteriorPorClave = new Map(anteriores.map((r) => [r.espacio_clave, r]));
   const listaBancas = bancas.filter((b) => b.anio === anio && b.organismo === organismo);
   const totalBancas = listaBancas[0]?.total_bancas || (organismo === 'concejo_deliberante' ? 24 : 6);
-  const existeDato = listaBancas.length > 0;
 
   return (
     <section className="ce-wrap">
@@ -170,7 +168,7 @@ export default function ComparativaElectoral({ resultados2027 }: Props) {
                 const total = rows[0]?.total_bancas || totalBancas;
                 return <div className="ce-seat-year" key={year}>
                   <div className="ce-seat-year-heading"><strong>{year}</strong><span>{rows.reduce((s,b) => s + b.bancas, 0)} / {total} bancas registradas</span></div>
-                  {rows.length ? <Hemiciclo bancas={rows} total={total} animKey={year} /> : <div className="ce-empty ce-seat-empty">Distribución {year} pendiente de carga y verificación oficial.</div>}
+                  {rows.length ? <Hemiciclo bancas={rows} total={total} /> : <div className="ce-empty ce-seat-empty">Distribución {year} pendiente de carga y verificación oficial.</div>}
                   <div className="ce-legend">{rows.map((b) => <span key={b.espacio_clave}><i style={{ background: b.partido_color }} />{b.partido_nombre}: <b>{b.bancas}</b></span>)}</div>
                 </div>;
               })}
