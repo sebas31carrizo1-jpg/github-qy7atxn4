@@ -105,14 +105,14 @@ export default function ComparativaElectoral({ resultados2027 }: Props) {
 
   const actuales = useMemo(() => {
     const filas = resultados2027.filter((r) => circuito === 'TOTAL' ? r.circuito === 'TOTAL' : r.circuito === circuito);
-    return filas.filter((r) => categoria === 'concejales' || r.circuito === circuito);
+    return categoria === 'concejales' ? filas : [];
   }, [resultados2027, circuito, categoria]);
 
   const anteriores = historicos.filter((r) => r.anio === 2023 && r.circuito === circuito && r.categoria === categoria);
   const base = anio === 2023 ? anteriores : actuales;
   const anteriorPorClave = new Map(anteriores.map((r) => [r.espacio_clave, r]));
   const listaBancas = bancas.filter((b) => b.anio === anio && b.organismo === organismo);
-  const totalBancas = listaBancas[0]?.total_bancas || (organismo === 'concejo_deliberante' ? 24 : 8);
+  const totalBancas = listaBancas[0]?.total_bancas || (organismo === 'concejo_deliberante' ? 24 : 6);
   const existeDato = listaBancas.length > 0;
 
   return (
