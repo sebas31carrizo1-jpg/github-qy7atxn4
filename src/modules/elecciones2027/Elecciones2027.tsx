@@ -356,11 +356,13 @@ function MapaColegios({
             ? colorGanadorPorIntensidad(resultado.color, resultado.porcentaje)
             : '#f7fafc';
           return {
-            color: isSelected ? '#087f9f' : resultado ? resultado.color : '#a8b7c2',
-            weight: isSelected ? 2.4 : resultado ? 1.05 : 0.7,
+            // Límites finos para evitar que los 317 polígonos se vean como una
+            // trama superpuesta; el color de resultado queda dentro del colegio.
+            color: isSelected ? '#087f9f' : resultado ? resultado.color : '#91a6b4',
+            weight: isSelected ? 2.2 : resultado ? 0.75 : 0.38,
             fillColor: isSelected && resultado ? colorGanadorPorIntensidad(resultado.color, Math.max(resultado.porcentaje, 55)) : isSelected ? '#b8e9f4' : fillColor,
-            fillOpacity: resultado ? 0.86 : isSelected ? 0.62 : 0.34,
-            opacity: 1,
+            fillOpacity: resultado ? 0.78 : isSelected ? 0.58 : 0.16,
+            opacity: isSelected ? 1 : 0.82,
             interactive: true,
             className: isSelected
               ? 'e27-college-polygon e27-college-polygon-selected'
