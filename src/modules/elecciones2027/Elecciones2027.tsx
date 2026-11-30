@@ -195,8 +195,9 @@ const HORARIOS_PARTICIPACION = Array.from({ length: 21 }, (_, index) => {
 
 function AjustarMapa({ data, circuito = '' }: { data: FeatureCollection | null; circuito?: string }) {
   const map = useMap();
+  const ajustado = useRef(false);
   useEffect(() => {
-    if (!data?.features?.length) return;
+    if (!data?.features?.length || ajustado.current) return;
     const features = circuito
       ? data.features.filter((feature) => {
           const props = feature.properties as Record<string, unknown> | null;
@@ -206,8 +207,9 @@ function AjustarMapa({ data, circuito = '' }: { data: FeatureCollection | null; 
     if (!features.length) return;
     const bounds = L.geoJSON({ type: 'FeatureCollection', features } as never).getBounds();
     if (!bounds.isValid()) return;
-    if (circuito) map.fitBounds(bounds, { padding: [38, 38], maxZoom: 12, animate: true });
-    else map.fitBounds(bounds, { padding: [25, 25] });
+    ajustado.current = true;
+    if (circuito) map.fitBounds(bounds, { padding: [38, 38], maxZoom: 12, animate: false });
+    else map.fitBounds(bounds, { padding: [25, 25], maxZoom: 11, animate: false });
   }, [data, circuito, map]);
   return null;
 }
@@ -342,7 +344,6 @@ function MapaColegios({
   return (
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map e27-map-college-only">
       <AjustarMapa data={municipio ?? data} />
-      <CentrarPoligonoColegio data={data} colegioSeleccionado={colegioSeleccionado} />
       {municipio && <GeoJSON data={municipio as never} style={() => ({ color: '#174b67', weight: 2.2, opacity: 0.95, fillColor: '#e8f5fa', fillOpacity: 0.12, interactive: false })} />}
       <GeoJSON
         key={firmaResultados}
