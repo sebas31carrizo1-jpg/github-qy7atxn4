@@ -2929,7 +2929,7 @@ export default function Elecciones2027() {
                           porcentajeActual: totalVotosEscrutadosCircuito > 0 ? actual.votos / totalVotosEscrutadosCircuito * 100 : 0,
                           porcentajeHistorico: grupo.etiqueta === 'Unión por la Patria' ? historicoEjecutivoCircuito.espinozaPct : grupo.etiqueta === 'La Libertad Avanza' ? historicoEjecutivoCircuito.martinezPct : grupo.etiqueta === 'Juntos por el Cambio' ? historicoEjecutivoCircuito.creusPct : historicoEjecutivoCircuito.hernandezPct,
                         } : null;
-                      }).filter((item): item is { etiqueta: string; historico: number; claves: string[]; actual: number; diferencia: number } => item !== null);
+                      }).filter((item) => item !== null);
                       return comparaciones.length ? <section className="e27-history-vote-comparison">
                         <span className="e27-kicker">VARIACIÓN DE VOTOS · 2023 VS. 2027</span>
                         <h3>¿Cuántos votos más o menos?</h3>
