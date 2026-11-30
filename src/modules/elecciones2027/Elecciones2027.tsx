@@ -485,7 +485,7 @@ function claveEspacioElectoral(nombre: string) {
 
 function nombrePartidoVisible(nombre: string) {
   const clave = claveEspacioElectoral(nombre);
-  if (clave.includes('union-por-la-patria') || clave === 'union-patria') return 'Unión por la Patria';
+  if (clave.includes('union') && (clave.includes('patria') || clave === 'up')) return 'Unión por la Patria';
   return nombre;
 }
 
@@ -2846,7 +2846,7 @@ export default function Elecciones2027() {
                           return (
                             <article className="e27-party-result" key={item.key}>
                               <div className="e27-party-result-line">
-                                <span><i style={{ background: item.color }} />{item.nombre}</span>
+                                <span><i style={{ background: item.color }} />{nombrePartidoVisible(item.nombre)}</span>
                                 <strong>{porcentaje.toFixed(1)}%</strong>
                               </div>
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
