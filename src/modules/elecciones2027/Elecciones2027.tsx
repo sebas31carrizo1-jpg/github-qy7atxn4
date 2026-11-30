@@ -179,7 +179,7 @@ const EJECUTIVO_2023: ResultadoEjecutivo2023[] = [
   { circuito:'635E', nombre:'Virrey del Pino', espinoza:22581, espinozaPct:64.52, martinez:7566, martinezPct:21.62, creus:3265, creusPct:9.33, hernandez:1585, hernandezPct:4.53, blancosNulos:5562, blancosNulosPct:13.71, votaron:40559, participacion:79.23 },
   { circuito:'635F', nombre:'20 de Junio', espinoza:381, espinozaPct:46.69, martinez:242, martinezPct:29.66, creus:158, creusPct:19.36, hernandez:35, hernandezPct:4.29, blancosNulos:125, blancosNulosPct:13.28, votaron:941, participacion:75.70 },
 ];
-const EJECUTIVO_2023_TOTAL = { espinoza:418256, espinozaPct:53.73, martinez:174430, martinezPct:22.41, creus:143504, creusPct:18.44, hernandez:42231, hernandezPct:5.43, votosPositivos:778421, blancos:88085, blancosPct:10.11, nulos:4542, nulosPct:0.52, votaron:871048, participacion:79.75 };
+const EJECUTIVO_2023_TOTAL = { espinoza:418256, espinozaPct:53.73, martinez:174430, martinezPct:22.41, creus:143504, creusPct:18.44, hernandez:42231, hernandezPct:5.43, votosPositivos:778421, blancos:88085, blancosPct:10.11, nulos:4542, nulosPct:0.52, blancosNulos:92627, blancosNulosPct:10.63, votaron:871048, participacion:79.75 };
 const COLORES_EJECUTIVO_2023 = { Espinoza:'#159bd7', Martínez:'#7054a5', Creus:'#e0b323', Hernández:'#e94d5b' };
 const normalizarCodigoCircuito = (codigo: string) => codigo.trim().replace(/^0+(?=\d)/, '');
 const ejecutivo2023PorCircuito = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila]));
