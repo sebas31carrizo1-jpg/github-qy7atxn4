@@ -179,7 +179,7 @@ const EJECUTIVO_2023: ResultadoEjecutivo2023[] = [
   { circuito:'635E', nombre:'Virrey del Pino', espinoza:22581, espinozaPct:64.52, martinez:7566, martinezPct:21.62, creus:3265, creusPct:9.33, hernandez:1585, hernandezPct:4.53, blancosNulos:5562, blancosNulosPct:13.71, votaron:40559, participacion:79.23 },
   { circuito:'635F', nombre:'20 de Junio', espinoza:381, espinozaPct:46.69, martinez:242, martinezPct:29.66, creus:158, creusPct:19.36, hernandez:35, hernandezPct:4.29, blancosNulos:125, blancosNulosPct:13.28, votaron:941, participacion:75.70 },
 ];
-const EJECUTIVO_2023_TOTAL = { espinoza:418256, espinozaPct:53.73, martinez:174430, martinezPct:22.41, creus:143504, creusPct:18.44, hernandez:42231, hernandezPct:5.43, votosPositivos:778421, blancos:88085, blancosPct:10.11, nulos:4542, nulosPct:0.52 };
+const EJECUTIVO_2023_TOTAL = { espinoza:418256, espinozaPct:53.73, martinez:174430, martinezPct:22.41, creus:143504, creusPct:18.44, hernandez:42231, hernandezPct:5.43, votosPositivos:778421, blancos:88085, blancosPct:10.11, nulos:4542, nulosPct:0.52, votaron:871048, participacion:79.75 };
 const COLORES_EJECUTIVO_2023 = { Espinoza:'#159bd7', Martínez:'#7054a5', Creus:'#e0b323', Hernández:'#e94d5b' };
 const normalizarCodigoCircuito = (codigo: string) => codigo.trim().replace(/^0+(?=\d)/, '');
 const ejecutivo2023PorCircuito = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila]));
@@ -2276,10 +2276,10 @@ export default function Elecciones2027() {
                 <h2>Resultados de La Matanza</h2>
                 <div className="e27-big-turnout"><strong>79,75%</strong><span>participación electoral</span></div>
                 <div className="e27-progress-track"><span style={{ width: '79.75%' }} /></div>
-                <div className="e27-public-mini-stats"><article><small>VOTANTES</small><strong>833.660</strong></article><article><small>BLANCOS / NULOS</small><strong>89.250</strong></article></div>
+                <div className="e27-public-mini-stats"><article><small>VOTANTES</small><strong>871.048</strong></article><article><small>BLANCOS / NULOS</small><strong>92.627</strong></article></div>
                 <div className="e27-party-results-heading"><div><span className="e27-kicker">RESULTADO MUNICIPAL</span><h3>Votos por candidato</h3></div></div>
                 <div className="e27-party-results-list">{resultadosEjecutivo2023Municipio.map((item) => <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{item.porcentaje.toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{ width: `${item.porcentaje}%`, background: item.color }} /></div><small>{numeroAR(item.votos)} votos</small></article>)}</div>
-                <div className="e27-history-note">Datos históricos cargados desde la tabla que compartiste. Los porcentajes se conservan tal como fueron informados.</div>
+                <div className="e27-history-note">Resultados ejecutivos 2023 · votos por alianza, candidato y porcentaje sobre votos positivos.</div>
                 </> : <>
                 <span className="e27-kicker">PARTICIPACIÓN GENERAL</span>
                 <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${Math.round(porcentajeMunicipio)}%` : '—'}</strong><span>del padrón habilitado votó</span></div>
