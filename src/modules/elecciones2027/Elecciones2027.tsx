@@ -2707,7 +2707,7 @@ export default function Elecciones2027() {
                     </div>
                   </>
                   )
-                ) : (
+                : (
                   anioParticipacion === 2023 ? <><div className="e27-selected-school"><strong>La Matanza · Total municipal</strong><span>Ejecutivo municipal 2023</span></div><div className="e27-big-turnout"><strong>79,75%</strong><span>de participación electoral</span></div><div className="e27-progress-track"><span style={{ width: '79.75%' }} /></div><div className="e27-public-mini-stats"><article><small>VOTARON</small><strong>833.660</strong></article><article><small>BLANCOS / NULOS</small><strong>89.250</strong></article></div></> : (
                   <>
                     <div className="e27-selected-school"><strong>La Matanza · Total municipal</strong><span>{numeroAR(circuitosActivosMunicipio)} circuitos con establecimientos activos</span></div>
