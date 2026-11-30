@@ -440,7 +440,7 @@ function MapaCircuitos({
         style={(feature) => {
           const props = feature?.properties as Record<string, unknown> | undefined;
           const codigo = String(props?.circuito ?? props?.CIRCUITO ?? '').trim();
-          const dato = valores[codigo];
+          const dato = valores[codigo] || valores[normalizarCodigoCircuito(codigo.replace(/^0+/, ''))];
           const seleccionado = Boolean(selectedCircuit) && codigo === selectedCircuit;
           const fill = modo === 'participacion'
             ? colorVerde(dato?.porcentaje ?? 0)
@@ -459,7 +459,7 @@ function MapaCircuitos({
         onEachFeature={(feature, layer) => {
           const props = feature.properties as Record<string, unknown> | undefined;
           const codigo = String(props?.circuito ?? props?.CIRCUITO ?? '').trim() || 'Circuito';
-          const dato = valores[codigo];
+          const dato = valores[codigo] || valores[normalizarCodigoCircuito(codigo.replace(/^0+/, ''))];
           const detalle = modo === 'participacion'
             ? dato
               ? `${dato.porcentaje.toFixed(1)}% de participación · ${numeroAR(dato.votantes || 0)} votantes`
@@ -2663,7 +2663,7 @@ export default function Elecciones2027() {
                 <div className="e27-panel-heading"><div><span className="e27-kicker">MAPA DE PARTICIPACIÓN · {anioParticipacion} · {circuitoSeleccionado ? `CIRCUITO ${circuitoSeleccionado}` : 'TOTAL MUNICIPAL'}</span><h2>{circuitoSeleccionado ? `Participación del circuito ${circuitoSeleccionado}` : 'Participación total en La Matanza'}</h2><p>La intensidad del verde representa el porcentaje de votantes registrado y publicado en cada circuito.</p></div><span className="e27-map-label">VERDE = PARTICIPACIÓN</span></div>
                 <div className="e27-map-wrap e27-map-wrap-participation"><MapaCircuitos
                     data={circuitosGeo}
-                    valores={anioParticipacion === 2023 ? Object.fromEntries(Object.entries(PARTICIPACION_2023_CIRCUITOS).map(([circuito, porcentaje]) => [circuito, { circuito, porcentaje }])) : participacionCircuitos}
+                    valores={anioParticipacion === 2023 ? Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, { circuito: fila.circuito, porcentaje: fila.participacion, votantes: fila.votaron }])) : participacionCircuitos}
                     modo="participacion"
                     selectedCircuit={circuitoSeleccionado}
                     onSeleccionarCircuito={seleccionarCircuito}
@@ -2680,6 +2680,10 @@ export default function Elecciones2027() {
                   </select>
                 </label>
                 {circuitoSeleccionado ? (
+                  anioParticipacion === 2023 ? (() => {
+                    const historico = ejecutivo2023PorCircuito[normalizarCodigoCircuito(circuitoSeleccionado)];
+                    return historico ? <><div className="e27-selected-school"><strong>Circuito {historico.circuito} · {historico.nombre}</strong><span>Ejecutivo municipal 2023</span></div><div className="e27-big-turnout"><strong>{historico.participacion.toFixed(2)}%</strong><span>de participación</span></div><div className="e27-progress-track"><span style={{ width: `${historico.participacion}%` }} /></div><div className="e27-public-mini-stats"><article><small>VOTARON</small><strong>{numeroAR(historico.votaron)}</strong></article><article><small>BLANCOS / NULOS</small><strong>{numeroAR(historico.blancosNulos)}</strong></article></div></> : <div className="e27-empty-state"><strong>Sin datos para este circuito</strong><span>No hay registro histórico cargado.</span></div>;
+                  })() : (
                   <>
                     <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{anioParticipacion === 2023 ? "Elecciones generales 2023" : `${colegiosDelCircuito.length} establecimientos activos`}</span></div>
                     <div className="e27-big-turnout"><strong>{anioParticipacion === 2023 ? (PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null ? `${PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%` : "Sin dato") : (habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : "—")}</strong><span>de participación del circuito</span></div>
@@ -2702,7 +2706,9 @@ export default function Elecciones2027() {
                       {!colegiosDelCircuito.length && <div className="e27-empty-state"><strong>No hay establecimientos configurados para este circuito</strong><span>Se mostrarán aquí cuando existan colegios y mesas activos en Supabase.</span></div>}
                     </div>
                   </>
+                  )
                 ) : (
+                  anioParticipacion === 2023 ? <><div className="e27-selected-school"><strong>La Matanza · Total municipal</strong><span>Ejecutivo municipal 2023</span></div><div className="e27-big-turnout"><strong>79,75%</strong><span>de participación electoral</span></div><div className="e27-progress-track"><span style={{ width: '79.75%' }} /></div><div className="e27-public-mini-stats"><article><small>VOTARON</small><strong>833.660</strong></article><article><small>BLANCOS / NULOS</small><strong>89.250</strong></article></div></> : (
                   <>
                     <div className="e27-selected-school"><strong>La Matanza · Total municipal</strong><span>{numeroAR(circuitosActivosMunicipio)} circuitos con establecimientos activos</span></div>
                     <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${porcentajeMunicipio.toFixed(1)}%` : '—'}</strong><span>de participación sobre el padrón habilitado</span></div>
@@ -2717,6 +2723,7 @@ export default function Elecciones2027() {
                     </div>
                     <div className="e27-map-caption">{numeroAR(votantesMunicipio)} votantes registrados en el total de mesas con participación publicada.</div>
                   </>
+                  )}
                 )}
                 {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
                 {cargandoDatos && <div className="e27-map-caption">Actualizando datos publicados…</div>}
