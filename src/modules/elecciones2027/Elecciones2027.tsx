@@ -2786,10 +2786,10 @@ export default function Elecciones2027() {
                   {(() => {
                     const fila = historicoEjecutivoCircuito;
                     const candidatos = fila ? [
-                      { key:'espinoza', nombre:'Fernando Espinoza', votos:fila.espinoza, porcentaje:fila.espinozaPct, color:COLORES_EJECUTIVO_2023.Espinoza },
-                      { key:'martinez', nombre:'David Adrián Martínez', votos:fila.martinez, porcentaje:fila.martinezPct, color:COLORES_EJECUTIVO_2023.Martínez },
-                      { key:'creus', nombre:'Lalo Creus', votos:fila.creus, porcentaje:fila.creusPct, color:COLORES_EJECUTIVO_2023.Creus },
-                      { key:'hernandez', nombre:'Natalia Hernández', votos:fila.hernandez, porcentaje:fila.hernandezPct, color:COLORES_EJECUTIVO_2023.Hernández },
+                      { key:'espinoza', alianza:'Unión por la Patria', candidato:'Fernando Espinoza', votos:fila.espinoza, porcentaje:fila.espinozaPct, color:COLORES_EJECUTIVO_2023.Espinoza },
+                      { key:'martinez', alianza:'La Libertad Avanza', candidato:'David Adrián Martínez', votos:fila.martinez, porcentaje:fila.martinezPct, color:COLORES_EJECUTIVO_2023.Martínez },
+                      { key:'creus', alianza:'Juntos por el Cambio', candidato:'Lalo Creus', votos:fila.creus, porcentaje:fila.creusPct, color:COLORES_EJECUTIVO_2023.Creus },
+                      { key:'hernandez', alianza:'Frente de Izquierda y de Trabajadores-Unidad', candidato:'Natalia Hernández', votos:fila.hernandez, porcentaje:fila.hernandezPct, color:COLORES_EJECUTIVO_2023.Hernández },
                     ] : resultadosEjecutivo2023Municipio.slice(0,4);
                     return <>
                       <div className="e27-circuit-vote-total"><span>{fila ? 'VOTANTES DEL CIRCUITO' : 'VOTANTES · TOTAL MUNICIPAL'}</span><strong>{numeroAR(fila?.votaron ?? EJECUTIVO_2023_TOTAL.votaron)}</strong><small>{fila ? `${fila.participacion.toFixed(2)}% de participación` : '79,75% de participación'}</small></div>
