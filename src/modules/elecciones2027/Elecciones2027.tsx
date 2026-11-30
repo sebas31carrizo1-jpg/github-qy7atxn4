@@ -2926,7 +2926,7 @@ export default function Elecciones2027() {
                         });
                         return actual ? {
                           ...grupo, actual: actual.votos, diferencia: actual.votos - grupo.historico,
-                          porcentajeActual: totalVotosEscrutadosCircuito > 0 ? actual.votos / totalVotosEscrutadosCircuito * 100 : 0,
+                          porcentajeActual: totalVotosPartidosCircuito > 0 ? actual.votos / totalVotosPartidosCircuito * 100 : 0,
                           porcentajeHistorico: grupo.etiqueta === 'Unión por la Patria' ? historicoEjecutivoCircuito.espinozaPct : grupo.etiqueta === 'La Libertad Avanza' ? historicoEjecutivoCircuito.martinezPct : grupo.etiqueta === 'Juntos por el Cambio' ? historicoEjecutivoCircuito.creusPct : historicoEjecutivoCircuito.hernandezPct,
                         } : null;
                       }).filter((item) => item !== null);
@@ -2989,7 +2989,9 @@ export default function Elecciones2027() {
                       {resultadosVotosMunicipio.length ? (
                         <div className="e27-party-results-list">
                           {resultadosVotosMunicipio.map((item) => {
-                            const porcentaje = totalVotosEscrutadosMunicipio > 0 ? item.votos / totalVotosEscrutadosMunicipio * 100 : 0;
+                            const esBlancoONulo = item.key === 'votos-blancos' || item.key === 'votos-nulos';
+                            const basePorcentaje = esBlancoONulo ? totalVotosEscrutadosMunicipio : totalVotosMunicipio;
+                            const porcentaje = basePorcentaje > 0 ? item.votos / basePorcentaje * 100 : 0;
                             const nombre = item.nombre.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
                             const historico = nombre.includes('union por la patria') || nombre.includes('union patria') ? { votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct }
                               : nombre.includes('libertad avanza') ? { votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct }
