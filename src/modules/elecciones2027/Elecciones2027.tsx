@@ -183,8 +183,6 @@ const EJECUTIVO_2023_TOTAL = { espinoza:396679, espinozaPct:53.29, martinez:1677
 const COLORES_EJECUTIVO_2023 = { Espinoza:'#24834b', Martínez:'#e0a12b', Creus:'#6b62b5', Hernández:'#c34b55' };
 const normalizarCodigoCircuito = (codigo: string) => codigo.trim().replace(/^0+(?=\d)/, '');
 const ejecutivo2023PorCircuito = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila]));
-const PARTICIPACION_2023_TOTAL = { porcentaje: EJECUTIVO_2023_TOTAL.participacion, votantes: EJECUTIVO_2023_TOTAL.votaron };
-const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila.participacion]));
 const CIRCUITOS_ELECTORALES = EJECUTIVO_2023.map((fila) => fila.circuito) as string[];
 
 // Cortes horarios para registrar la participación acumulada durante la jornada.
