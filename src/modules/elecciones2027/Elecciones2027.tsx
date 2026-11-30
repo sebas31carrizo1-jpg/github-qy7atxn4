@@ -144,7 +144,11 @@ const municipioUrl = `${import.meta.env.BASE_URL}la-matanza-municipio.geojson`;
 // En la siguiente etapa se vinculará con los circuitos registrados en Supabase.
 
 const PARTICIPACION_2023_TOTAL = { porcentaje: 73.81, votantes: 871048, habilitados: 1180085 };
-const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = {'0626':80.27,'0626A':80.06,'0627':79.96,'0628':80.60,'0629':81.12,'0629A':81.82,'0629B':81.59,'0630':79.48,'0631':79.45,'0631A':77.61,'0631B':80.41,'0631C':81.84,'0631D':79.41,'0632':81.89,'0632A':83.12,'0632B':82.84,'0633':76.99,'0634':78.95,'0635':78.70,'0635A':78.81,'0635B':80.89,'0635C':80.67,'0635D':78.11,'0635E':79.23,'0635F':75.70};
+const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = {
+  '0626': 80.27,
+  '0629A': 81.82,
+  '0629B': 81.59,
+};
 const CIRCUITOS_ELECTORALES = [
   '0626', '0626A', '0627', '0628', '0629',
   '0629A', '0629B', '0630', '0631', '0631A',
@@ -2610,11 +2614,11 @@ export default function Elecciones2027() {
                 </label>
                 {circuitoSeleccionado ? (
                   <>
-                    <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{colegiosDelCircuito.length} establecimientos activos</span></div>
-                    <div className="e27-big-turnout"><strong>{habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : '—'}</strong><span>de participación del circuito</span></div>
+                    <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{anioParticipacion === 2023 ? "Elecciones generales 2023" : `${colegiosDelCircuito.length} establecimientos activos`}</span></div>
+                    <div className="e27-big-turnout"><strong>{anioParticipacion === 2023 ? (PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null ? `${PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%` : "Sin dato") : (habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : "—")}</strong><span>de participación del circuito</span></div>
                     <div className="e27-progress-track"><span style={{ width: `${porcentajeCircuitoSeleccionado}%` }} /></div>
                     {anioParticipacion === 2027 && PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null && <div className="e27-participation-delta"><span>Variación frente a 2023 ({PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%)</span><strong>{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]) > 0 ? "+" : ""}{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]).toFixed(2)} pp</strong></div>}
-                    {anioParticipacion === 2023 && <div className="e27-history-note">Participación histórica 2023: {PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]?.toFixed(2) ?? "Sin dato"}%.</div>}
+                    {anioParticipacion === 2023 && <div className="e27-history-note">Fuente: resultados definitivos por circuito publicados para las elecciones generales 2023. Los circuitos sin dato verificado se identifican como pendientes.</div>}
                     <div className="e27-public-mini-stats">
                       <article><small>MESAS TOTALES</small><strong>{numeroAR(mesasDelCircuito.length)}</strong></article>
                       <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacion)}</strong></article>
