@@ -179,8 +179,8 @@ const EJECUTIVO_2023: ResultadoEjecutivo2023[] = [
   { circuito:'635E', nombre:'Virrey del Pino', espinoza:22581, espinozaPct:64.52, martinez:7566, martinezPct:21.62, creus:3265, creusPct:9.33, hernandez:1585, hernandezPct:4.53, blancosNulos:5562, blancosNulosPct:13.71, votaron:40559, participacion:79.23 },
   { circuito:'635F', nombre:'20 de Junio', espinoza:381, espinozaPct:46.69, martinez:242, martinezPct:29.66, creus:158, creusPct:19.36, hernandez:35, hernandezPct:4.29, blancosNulos:125, blancosNulosPct:13.28, votaron:941, participacion:75.70 },
 ];
-const EJECUTIVO_2023_TOTAL = { espinoza:396679, espinozaPct:53.29, martinez:167731, martinezPct:22.51, creus:139062, creusPct:18.68, hernandez:42231, hernandezPct:5.52, blancosNulos:89250, blancosNulosPct:10.70, votaron:833660, participacion:79.75 };
-const COLORES_EJECUTIVO_2023 = { Espinoza:'#24834b', Martínez:'#e0a12b', Creus:'#6b62b5', Hernández:'#c34b55' };
+const EJECUTIVO_2023_TOTAL = { espinoza:418256, espinozaPct:53.73, martinez:174430, martinezPct:22.41, creus:143504, creusPct:18.44, hernandez:42231, hernandezPct:5.43, votosPositivos:778421, blancos:88085, blancosPct:10.11, nulos:4542, nulosPct:0.52 };
+const COLORES_EJECUTIVO_2023 = { Espinoza:'#159bd7', Martínez:'#7054a5', Creus:'#e0b323', Hernández:'#e94d5b' };
 const normalizarCodigoCircuito = (codigo: string) => codigo.trim().replace(/^0+(?=\d)/, '');
 const ejecutivo2023PorCircuito = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila]));
 const CIRCUITOS_ELECTORALES = EJECUTIVO_2023.map((fila) => fila.circuito) as string[];
@@ -1972,11 +1972,12 @@ export default function Elecciones2027() {
     }),
   );
   const resultadosEjecutivo2023Municipio = [
-    { key: 'espinoza', nombre: 'Espinoza', votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
-    { key: 'martinez', nombre: 'Martínez', votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
-    { key: 'creus', nombre: 'Creus', votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
-    { key: 'hernandez', nombre: 'Hernández', votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
-    { key: 'blancos-nulos', nombre: 'Blancos / nulos', votos: EJECUTIVO_2023_TOTAL.blancosNulos, porcentaje: EJECUTIVO_2023_TOTAL.blancosNulosPct, color: '#64748b' },
+    { key: 'espinoza', nombre: 'Unión por la Patria · Fernando Espinoza', votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
+    { key: 'martinez', nombre: 'La Libertad Avanza · David Adrián Martínez', votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
+    { key: 'creus', nombre: 'Juntos por el Cambio · Lalo Creus', votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
+    { key: 'hernandez', nombre: 'Frente de Izquierda y de Trabajadores-Unidad · Natalia Hernández', votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
+    { key: 'blancos', nombre: 'Votos en blanco', votos: EJECUTIVO_2023_TOTAL.blancos, porcentaje: EJECUTIVO_2023_TOTAL.blancosPct, color: '#64748b' },
+    { key: 'nulos', nombre: 'Votos nulos', votos: EJECUTIVO_2023_TOTAL.nulos, porcentaje: EJECUTIVO_2023_TOTAL.nulosPct, color: '#8b5cf6' },
   ];
   const seleccionarCircuito = (codigo: string) => {
     setCircuitoSeleccionado(codigo);
@@ -2267,7 +2268,7 @@ export default function Elecciones2027() {
                 </div>
                 <div className="e27-map-wrap e27-map-wrap-municipio"><MapaMunicipal data={municipio} color={anioMunicipio === 2023 ? ganadorEjecutivo2023(EJECUTIVO_2023[0]).color : colorGanador} /></div>
                 {errorMunicipio && anioMunicipio === 2027 && <div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
-                {anioMunicipio === 2023 ? <div className="e27-winner-line"><i style={{ background: COLORES_EJECUTIVO_2023.Espinoza }} /><strong>Espinoza · 396.679 votos · 53,29%</strong></div> : <div className="e27-winner-line"><i style={{ background: colorGanador }} /><strong>{nombreGanador}</strong></div>}
+                {anioMunicipio === 2023 ? <div className="e27-winner-line"><i style={{ background: COLORES_EJECUTIVO_2023.Espinoza }} /><strong>Fernando Espinoza · 418.256 votos · 53,73%</strong></div> : <div className="e27-winner-line"><i style={{ background: colorGanador }} /><strong>{nombreGanador}</strong></div>}
               </section>
               <aside className="e27-panel e27-public-summary-panel">
                 {anioMunicipio === 2023 ? <>
@@ -2774,10 +2775,10 @@ export default function Elecciones2027() {
                   {(() => {
                     const fila = historicoEjecutivoCircuito;
                     const candidatos = fila ? [
-                      { key:'espinoza', nombre:'Espinoza', votos:fila.espinoza, porcentaje:fila.espinozaPct, color:COLORES_EJECUTIVO_2023.Espinoza },
-                      { key:'martinez', nombre:'Martínez', votos:fila.martinez, porcentaje:fila.martinezPct, color:COLORES_EJECUTIVO_2023.Martínez },
-                      { key:'creus', nombre:'Creus', votos:fila.creus, porcentaje:fila.creusPct, color:COLORES_EJECUTIVO_2023.Creus },
-                      { key:'hernandez', nombre:'Hernández', votos:fila.hernandez, porcentaje:fila.hernandezPct, color:COLORES_EJECUTIVO_2023.Hernández },
+                      { key:'espinoza', nombre:'Fernando Espinoza', votos:fila.espinoza, porcentaje:fila.espinozaPct, color:COLORES_EJECUTIVO_2023.Espinoza },
+                      { key:'martinez', nombre:'David Adrián Martínez', votos:fila.martinez, porcentaje:fila.martinezPct, color:COLORES_EJECUTIVO_2023.Martínez },
+                      { key:'creus', nombre:'Lalo Creus', votos:fila.creus, porcentaje:fila.creusPct, color:COLORES_EJECUTIVO_2023.Creus },
+                      { key:'hernandez', nombre:'Natalia Hernández', votos:fila.hernandez, porcentaje:fila.hernandezPct, color:COLORES_EJECUTIVO_2023.Hernández },
                     ] : resultadosEjecutivo2023Municipio.slice(0,4);
                     return <>
                       <div className="e27-circuit-vote-total"><span>{fila ? 'VOTANTES DEL CIRCUITO' : 'VOTANTES · TOTAL MUNICIPAL'}</span><strong>{numeroAR(fila?.votaron ?? EJECUTIVO_2023_TOTAL.votaron)}</strong><small>{fila ? `${fila.participacion.toFixed(2)}% de participación` : '79,75% de participación'}</small></div>
