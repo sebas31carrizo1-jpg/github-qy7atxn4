@@ -322,6 +322,52 @@ function colorGanadorPorIntensidad(color: string, porcentaje: number) {
   return `#${resultado.map((canal) => canal.toString(16).padStart(2, '0')).join('')}`;
 }
 
+function MascaraFueraMunicipio({ municipio }: { municipio: FeatureCollection | null }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!municipio?.features?.length) return;
+    const anillosMunicipales: L.LatLngExpression[][] = [];
+    const agregarGeometria = (geometry: any) => {
+      if (!geometry) return;
+      const poligonos = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
+      for (const poligono of poligonos) {
+        const anillo = poligono?.[0];
+        if (Array.isArray(anillo) && anillo.length >= 4) {
+          anillosMunicipales.push(anillo.map(([lng, lat]: number[]) => [lat, lng] as L.LatLngExpression));
+        }
+      }
+    };
+    municipio.features.forEach((feature: any) => agregarGeometria(feature.geometry));
+    if (!anillosMunicipales.length) return;
+
+    let mascara: L.Polygon | null = null;
+    const actualizar = () => {
+      if (mascara) map.removeLayer(mascara);
+      const b = map.getBounds();
+      const outer: L.LatLngExpression[] = [
+        [Math.max(-84, b.getSouth() - 35), b.getWest() - 35],
+        [Math.max(-84, b.getSouth() - 35), b.getEast() + 35],
+        [Math.min(84, b.getNorth() + 35), b.getEast() + 35],
+        [Math.min(84, b.getNorth() + 35), b.getWest() - 35],
+        [Math.max(-84, b.getSouth() - 35), b.getWest() - 35],
+      ];
+      mascara = L.polygon([outer, ...anillosMunicipales], {
+        stroke: false, fill: true, fillColor: '#eef7fa', fillOpacity: 1,
+        fillRule: 'evenodd', interactive: false,
+      }).addTo(map);
+    };
+    actualizar();
+    map.on('moveend', actualizar);
+    return () => {
+      map.off('moveend', actualizar);
+      if (mascara) map.removeLayer(mascara);
+    };
+  }, [municipio, map]);
+
+  return null;
+}
+
 function MapaColegios({
   data,
   municipio,
@@ -344,7 +390,6 @@ function MapaColegios({
   return (
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map e27-map-college-only">
       <AjustarMapa data={municipio ?? data} />
-      {municipio && <GeoJSON data={municipio as never} style={() => ({ color: '#174b67', weight: 2.2, opacity: 0.95, fillColor: '#e8f5fa', fillOpacity: 0.12, interactive: false })} />}
       <GeoJSON
         key={firmaResultados}
         data={data as never}
@@ -385,6 +430,9 @@ function MapaColegios({
           layer.on('click', () => onSeleccionar(name));
         }}
       />
+      <MascaraFueraMunicipio municipio={municipio} />
+      {municipio && <GeoJSON data={municipio as never} style={() => ({ color: '#174b67', weight: 2.2, opacity: 0.95, fillColor: '#e8f5fa', fillOpacity: 0.12, interactive: false })} />}
+      {colegioSeleccionado && <CentrarPoligonoColegio data={data} colegioSeleccionado={colegioSeleccionado} />}
     </MapContainer>
   );
 }
