@@ -483,6 +483,12 @@ function claveEspacioElectoral(nombre: string) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+function nombrePartidoVisible(nombre: string) {
+  const clave = claveEspacioElectoral(nombre);
+  if (clave.includes('union-por-la-patria') || clave === 'union-patria') return 'Unión por la Patria';
+  return nombre;
+}
+
 function numeroAR(valor: number) {
   return new Intl.NumberFormat('es-AR').format(valor);
 }
@@ -2308,7 +2314,7 @@ export default function Elecciones2027() {
                       const variacion = porcentaje2023 === null ? null : porcentaje - porcentaje2023;
                       return (
                         <article className="e27-party-result" key={item.key}>
-                          <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}% {variacion === null ? <small className="e27-party-delta-na">· sin equivalencia 2023</small> : <small className={variacion >= 0 ? 'e27-party-delta positive' : 'e27-party-delta negative'}>{variacion > 0 ? '+' : ''}{variacion.toFixed(1).replace('.', ',')} pp</small>}</strong></div>
+                          <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{nombrePartidoVisible(item.nombre)}</span><strong>{porcentaje.toFixed(1)}% {variacion === null ? <small className="e27-party-delta-na">· sin equivalencia 2023</small> : <small className={variacion >= 0 ? 'e27-party-delta positive' : 'e27-party-delta negative'}>{variacion > 0 ? '+' : ''}{variacion.toFixed(1).replace('.', ',')} pp</small>}</strong></div>
                           <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
                           <small>{numeroAR(item.votos)} votos</small>
                         </article>
@@ -2856,6 +2862,28 @@ export default function Elecciones2027() {
                       </div>
                     )}
 
+                    {historicoEjecutivoCircuito && resultadosVotosCircuito.some((item) => item.votos > 0) && (() => {
+                      const comparaciones = [
+                        { etiqueta: 'Unión por la Patria', historico: historicoEjecutivoCircuito.espinoza, claves: ['union-por-la-patria', 'union-patria', 'up'] },
+                        { etiqueta: 'La Libertad Avanza', historico: historicoEjecutivoCircuito.martinez, claves: ['la-libertad-avanza', 'libertad-avanza', 'lla'] },
+                        { etiqueta: 'Juntos por el Cambio', historico: historicoEjecutivoCircuito.creus, claves: ['juntos-por-el-cambio', 'propuesta-republicana', 'pro', 'jxc'] },
+                        { etiqueta: 'Frente de Izquierda', historico: historicoEjecutivoCircuito.hernandez, claves: ['frente-de-izquierda', 'fit-u', 'fit'] },
+                      ].map((grupo) => {
+                        const actual = resultadosVotosCircuito.find((item) => {
+                          const clave = claveEspacioElectoral(item.nombre);
+                          return grupo.claves.some((alias) => clave.includes(alias));
+                        });
+                        return actual ? { ...grupo, actual: actual.votos, diferencia: actual.votos - grupo.historico } : null;
+                      }).filter((item): item is { etiqueta: string; historico: number; claves: string[]; actual: number; diferencia: number } => item !== null);
+                      return comparaciones.length ? <section className="e27-history-vote-comparison">
+                        <span className="e27-kicker">VARIACIÓN DE VOTOS · 2023 VS. 2027</span>
+                        <h3>¿Cuántos votos más o menos?</h3>
+                        {comparaciones.map((item) => <div className="e27-history-vote-row" key={item.etiqueta}>
+                          <span><strong>{item.etiqueta}</strong><small>2023: {numeroAR(item.historico)} · 2027: {numeroAR(item.actual)}</small></span>
+                          <strong className={item.diferencia > 0 ? 'is-positive' : item.diferencia < 0 ? 'is-negative' : ''}>{item.diferencia > 0 ? '+' : ''}{numeroAR(item.diferencia)} votos</strong>
+                        </div>)}
+                      </section> : null;
+                    })()}
                     <div className="e27-circuit-turnout-block">
                       <div className="e27-circuit-turnout-number">
                         <strong>{habilitadosCircuitoResultado > 0 ? `${Math.round(porcentajeParticipacionCircuitoResultado)}%` : '—'}</strong>
