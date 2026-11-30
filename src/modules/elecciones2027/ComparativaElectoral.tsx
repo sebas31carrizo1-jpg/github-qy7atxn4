@@ -23,32 +23,28 @@ function numero(valor: number) {
 
 function Hemiciclo({ bancas, total }: { bancas: Banca[]; total: number }) {
   const dots = useMemo(() => {
-    const posiciones: Array<{ x: number; y: number; key: number }> = [];
-    const centroX = 180;
-    const baseY = 158;
-    const radios = [17, 25, 33, 41, 49];
-    const cantidades = [4, 5, 6, 7, 2];
-    let key = 0;
-    radios.forEach((radio, ring) => {
-      for (let i = 0; i < cantidades[ring]; i++) {
-        const angulo = Math.PI + (Math.PI * (i + 0.5)) / cantidades[ring];
-        posiciones.push({
-          x: centroX + Math.cos(angulo) * radio * 2.65,
-          y: baseY + Math.sin(angulo) * radio * 1.65,
-          key: key++,
-        });
-      }
-    });
+    // Tres filas concéntricas, con separación constante y lectura clara en móvil.
+    const filas = [
+      { cantidad: 6, y: 52, inicio: 78, fin: 282 },
+      { cantidad: 8, y: 84, inicio: 48, fin: 312 },
+      { cantidad: 10, y: 116, inicio: 22, fin: 338 },
+    ];
+    const posiciones = filas.flatMap((fila) =>
+      Array.from({ length: fila.cantidad }, (_, i) => ({
+        x: fila.cantidad === 1 ? 180 : fila.inicio + (fila.fin - fila.inicio) * i / (fila.cantidad - 1),
+        y: fila.y,
+      })),
+    );
     const colores = bancas.flatMap((b) => Array.from({ length: Math.max(0, b.bancas) }, () => b.partido_color));
-    return posiciones.slice(0, total).map((p, i) => ({ ...p, color: colores[i] || '#cbd5e1' }));
+    return posiciones.slice(0, total).map((p, i) => ({ ...p, color: colores[i] || '#cbd5e1', key: i }));
   }, [bancas, total]);
 
   return (
-    <svg className="ce-hemicycle" viewBox="0 0 360 180" role="img" aria-label={`Distribución de ${total} bancas`}>
-      <path d="M 36 158 A 144 144 0 0 1 324 158" fill="none" stroke="#e8edf3" strokeWidth="1.5" />
-      {dots.map((dot) => <circle key={dot.key} cx={dot.x} cy={dot.y} r="5.3" fill={dot.color} />)}
-      <text x="180" y="151" textAnchor="middle" className="ce-seat-total">{bancas.reduce((s, b) => s + b.bancas, 0)}</text>
-      <text x="180" y="166" textAnchor="middle" className="ce-seat-caption">BANCAS</text>
+    <svg className="ce-hemicycle" viewBox="0 0 360 190" role="img" aria-label={`Distribución de ${total} bancas`}>
+      <path d="M 12 137 Q 180 -8 348 137" fill="none" stroke="#e8edf3" strokeWidth="2" />
+      {dots.map((dot) => <circle key={dot.key} cx={dot.x} cy={dot.y} r="9" fill={dot.color} stroke="#ffffff" strokeWidth="1.5" />)}
+      <text x="180" y="160" textAnchor="middle" className="ce-seat-total">{bancas.reduce((s, b) => s + b.bancas, 0)}</text>
+      <text x="180" y="176" textAnchor="middle" className="ce-seat-caption">BANCAS</text>
     </svg>
   );
 }
