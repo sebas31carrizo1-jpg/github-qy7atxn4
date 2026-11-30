@@ -140,22 +140,52 @@ type ResultadoGanadorColegio = {
 
 const municipioUrl = `${import.meta.env.BASE_URL}la-matanza-municipio.geojson`;
 
-// Catálogo inicial de los 25 circuitos electorales de La Matanza.
-// En la siguiente etapa se vinculará con los circuitos registrados en Supabase.
-
-const PARTICIPACION_2023_TOTAL = { porcentaje: 73.81, votantes: 871048, habilitados: 1180085 };
-const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = {
-  '0626': 80.27,
-  '0629A': 81.82,
-  '0629B': 81.59,
+// Histórico de la elección ejecutiva municipal 2023.
+// Cada código es una unidad electoral independiente: no se agregan subcircuitos al circuito base.
+type ResultadoEjecutivo2023 = {
+  circuito: string;
+  nombre: string;
+  espinoza: number; espinozaPct: number;
+  martinez: number; martinezPct: number;
+  creus: number; creusPct: number;
+  hernandez: number; hernandezPct: number;
+  blancosNulos: number; blancosNulosPct: number;
+  votaron: number; participacion: number;
 };
-const CIRCUITOS_ELECTORALES = [
-  '0626', '0626A', '0627', '0628', '0629',
-  '0629A', '0629B', '0630', '0631', '0631A',
-  '0631B', '0631C', '0631D', '0632', '0632A',
-  '0632B', '0633', '0634', '0635', '0635A',
-  '0635B', '0635C', '0635D', '0635E', '0635F',
-] as const;
+const EJECUTIVO_2023: ResultadoEjecutivo2023[] = [
+  { circuito:'626', nombre:'San Justo / Villa Luzuriaga', espinoza:14060, espinozaPct:37.16, martinez:8974, martinezPct:23.71, creus:12296, creusPct:32.49, hernandez:2511, hernandezPct:6.64, blancosNulos:3560, blancosNulosPct:8.60, votaron:41401, participacion:80.27 },
+  { circuito:'626A', nombre:'San Justo / Isidro Casanova', espinoza:12112, espinozaPct:44.53, martinez:6741, martinezPct:24.79, creus:6510, creusPct:23.94, hernandez:1834, hernandezPct:6.74, blancosNulos:3213, blancosNulosPct:10.57, votaron:30410, participacion:80.06 },
+  { circuito:'627', nombre:'Lomas del Mirador / San Justo', espinoza:4875, espinozaPct:39.76, martinez:3051, martinezPct:24.88, creus:3549, creusPct:28.96, hernandez:785, hernandezPct:6.40, blancosNulos:1318, blancosNulosPct:9.71, votaron:13578, participacion:79.96 },
+  { circuito:'628', nombre:'Ramos Mejía / Lomas del Mirador', espinoza:10838, espinozaPct:28.87, martinez:8294, martinezPct:22.09, creus:16111, creusPct:42.92, hernandez:2296, hernandezPct:6.12, blancosNulos:2937, blancosNulosPct:7.26, votaron:40476, participacion:80.60 },
+  { circuito:'629', nombre:'Villa Luzuriaga', espinoza:12334, espinozaPct:54.02, martinez:5308, martinezPct:23.25, creus:3743, creusPct:16.39, hernandez:1446, hernandezPct:6.34, blancosNulos:2499, blancosNulosPct:9.87, votaron:25330, participacion:81.12 },
+  { circuito:'629A', nombre:'Rafael Castillo / Isidro Casanova', espinoza:22488, espinozaPct:56.79, martinez:8769, martinezPct:22.15, creus:5965, creusPct:15.07, hernandez:2374, hernandezPct:5.99, blancosNulos:4823, blancosNulosPct:10.86, votaron:44419, participacion:81.82 },
+  { circuito:'629B', nombre:'Isidro Casanova', espinoza:17650, espinozaPct:59.86, martinez:6344, martinezPct:21.52, creus:3951, creusPct:13.40, hernandez:1540, hernandezPct:5.22, blancosNulos:3768, blancosNulosPct:11.33, votaron:33253, participacion:81.59 },
+  { circuito:'630', nombre:'Ramos Mejía', espinoza:8732, espinozaPct:34.32, martinez:5731, martinezPct:22.55, creus:9210, creusPct:36.23, hernandez:1745, hernandezPct:6.90, blancosNulos:2232, blancosNulosPct:8.07, votaron:27650, participacion:79.48 },
+  { circuito:'631', nombre:'La Tablada / Lomas del Mirador', espinoza:9289, espinozaPct:44.27, martinez:5415, martinezPct:25.81, creus:4957, creusPct:23.63, hernandez:1320, hernandezPct:6.29, blancosNulos:2255, blancosNulosPct:9.71, votaron:23236, participacion:79.45 },
+  { circuito:'631A', nombre:'Ciudad Evita', espinoza:16480, espinozaPct:56.37, martinez:6448, martinezPct:22.06, creus:4804, creusPct:16.43, hernandez:1502, hernandezPct:5.14, blancosNulos:3840, blancosNulosPct:11.61, votaron:33074, participacion:77.61 },
+  { circuito:'631B', nombre:'Ciudad Evita', espinoza:2629, espinozaPct:37.00, martinez:1854, martinezPct:26.09, creus:2240, creusPct:31.52, hernandez:382, hernandezPct:5.39, blancosNulos:682, blancosNulosPct:8.76, votaron:7787, participacion:80.41 },
+  { circuito:'631C', nombre:'Isidro Casanova', espinoza:7535, espinozaPct:55.01, martinez:3169, martinezPct:23.14, creus:2159, creusPct:15.76, hernandez:835, hernandezPct:6.09, blancosNulos:1594, blancosNulosPct:10.42, votaron:15292, participacion:81.84 },
+  { circuito:'631D', nombre:'San Justo', espinoza:14565, espinozaPct:54.19, martinez:5978, martinezPct:22.24, creus:4795, creusPct:17.84, hernandez:1540, hernandezPct:5.73, blancosNulos:3366, blancosNulosPct:11.13, votaron:30244, participacion:79.41 },
+  { circuito:'632', nombre:'Aldo Bonzi', espinoza:3323, espinozaPct:39.63, martinez:2238, martinezPct:26.70, creus:2316, creusPct:27.63, hernandez:506, hernandezPct:6.04, blancosNulos:771, blancosNulosPct:8.42, votaron:9154, participacion:81.89 },
+  { circuito:'632A', nombre:'La Tablada', espinoza:4314, espinozaPct:46.80, martinez:2323, martinezPct:25.20, creus:2012, creusPct:21.83, hernandez:570, hernandezPct:6.17, blancosNulos:1080, blancosNulosPct:10.49, votaron:10299, participacion:83.12 },
+  { circuito:'632B', nombre:'San Justo', espinoza:1060, espinozaPct:39.76, martinez:712, martinezPct:26.71, creus:739, creusPct:27.72, hernandez:155, hernandezPct:5.81, blancosNulos:318, blancosNulosPct:10.66, votaron:2984, participacion:82.84 },
+  { circuito:'633', nombre:'Tapiales / Villa Madero / Ciudad Celina', espinoza:16651, espinozaPct:41.99, martinez:10846, martinezPct:27.36, creus:9828, creusPct:24.78, hernandez:2325, hernandezPct:5.87, blancosNulos:4414, blancosNulosPct:10.02, votaron:44064, participacion:76.99 },
+  { circuito:'634', nombre:'La Tablada / Lomas del Mirador', espinoza:9593, espinozaPct:45.21, martinez:5194, martinezPct:24.48, creus:5213, creusPct:24.57, hernandez:1220, hernandezPct:5.74, blancosNulos:2265, blancosNulosPct:9.66, votaron:23485, participacion:78.95 },
+  { circuito:'635', nombre:'Rafael Castillo / Gregorio de Laferrere', espinoza:45531, espinozaPct:62.94, martinez:15119, martinezPct:20.89, creus:8147, creusPct:11.26, hernandez:3545, hernandezPct:4.91, blancosNulos:9713, blancosNulosPct:11.84, votaron:82055, participacion:78.70 },
+  { circuito:'635A', nombre:'González Catán', espinoza:42685, espinozaPct:62.26, martinez:14157, martinezPct:20.65, creus:8509, creusPct:12.41, hernandez:3213, hernandezPct:4.68, blancosNulos:9038, blancosNulosPct:11.64, votaron:77602, participacion:78.81 },
+  { circuito:'635B', nombre:'Gregorio de Laferrere', espinoza:48698, espinozaPct:60.33, martinez:17470, martinezPct:21.65, creus:10394, creusPct:12.87, hernandez:4155, hernandezPct:5.15, blancosNulos:9288, blancosNulosPct:10.32, votaron:90005, participacion:80.89 },
+  { circuito:'635C', nombre:'González Catán', espinoza:26782, espinozaPct:63.73, martinez:8852, martinezPct:21.07, creus:4403, creusPct:10.48, hernandez:1987, hernandezPct:4.83, blancosNulos:5519, blancosNulosPct:11.61, votaron:47543, participacion:80.67 },
+  { circuito:'635D', nombre:'Virrey del Pino', espinoza:21457, espinozaPct:63.73, martinez:7365, martinezPct:21.88, creus:3314, creusPct:9.84, hernandez:1531, hernandezPct:4.55, blancosNulos:5152, blancosNulosPct:13.27, votaron:38819, participacion:78.11 },
+  { circuito:'635E', nombre:'Virrey del Pino', espinoza:22581, espinozaPct:64.52, martinez:7566, martinezPct:21.62, creus:3265, creusPct:9.33, hernandez:1585, hernandezPct:4.53, blancosNulos:5562, blancosNulosPct:13.71, votaron:40559, participacion:79.23 },
+  { circuito:'635F', nombre:'20 de Junio', espinoza:381, espinozaPct:46.69, martinez:242, martinezPct:29.66, creus:158, creusPct:19.36, hernandez:35, hernandezPct:4.29, blancosNulos:125, blancosNulosPct:13.28, votaron:941, participacion:75.70 },
+];
+const EJECUTIVO_2023_TOTAL = { espinoza:396679, espinozaPct:53.29, martinez:167731, martinezPct:22.51, creus:139062, creusPct:18.68, hernandez:42231, hernandezPct:5.52, blancosNulos:89250, blancosNulosPct:10.70, votaron:833660, participacion:79.75 };
+const COLORES_EJECUTIVO_2023 = { Espinoza:'#24834b', Martínez:'#e0a12b', Creus:'#6b62b5', Hernández:'#c34b55' };
+const normalizarCodigoCircuito = (codigo: string) => codigo.trim().replace(/^0+(?=\\d)/, '');
+const ejecutivo2023PorCircuito = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila]));
+const PARTICIPACION_2023_TOTAL = { porcentaje: EJECUTIVO_2023_TOTAL.participacion, votantes: EJECUTIVO_2023_TOTAL.votaron };
+const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = Object.fromEntries(EJECUTIVO_2023.map((fila) => [fila.circuito, fila.participacion]));
+const CIRCUITOS_ELECTORALES = EJECUTIVO_2023.map((fila) => fila.circuito) as string[];
 
 // Cortes horarios para registrar la participación acumulada durante la jornada.
 const HORARIOS_PARTICIPACION = Array.from({ length: 21 }, (_, index) => {
@@ -510,6 +540,8 @@ export default function Elecciones2027() {
   const [reportesEscrutinioPublicos, setReportesEscrutinioPublicos] = useState<any[]>([]);
   const [circuitoSeleccionado, setCircuitoSeleccionado] = useState('');
   const [anioParticipacion, setAnioParticipacion] = useState<2023 | 2027>(2027);
+  const [anioMunicipio, setAnioMunicipio] = useState<2023 | 2027>(2027);
+  const [anioCircuitos, setAnioCircuitos] = useState<2023 | 2027>(2027);
   const [circuitoResultadoSeleccionado, setCircuitoResultadoSeleccionado] = useState('');
   const [colegioSeleccionadoPublico, setColegioSeleccionadoPublico] = useState('');
   const [colegioPoligonoSeleccionado, setColegioPoligonoSeleccionado] = useState('');
