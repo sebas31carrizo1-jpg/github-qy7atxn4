@@ -4492,3 +4492,5 @@
 .e27-history-note{margin:10px 0;padding:12px;border-left:3px solid #168eae;background:#f1f9fc;color:#587b8e;font-size:11px;line-height:1.5}
 
 .e27-history-delta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px;padding:13px 15px;border:1px solid #b9deea;border-radius:12px;background:#eef8fc}.e27-history-delta strong{color:#087f9f;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.e27-history-delta span{color:#54788b;font-size:12px;font-weight:700;text-align:right}
+
+.e27-party-delta{display:inline-block;margin-left:7px;font-size:12px;font-weight:900;white-space:nowrap}.e27-party-delta.positive{color:#16834b}.e27-party-delta.negative{color:#c2414b}.e27-party-delta-na{display:inline-block;margin-left:5px;font-size:10px;color:#718096;font-weight:700}
