@@ -86,7 +86,7 @@ export default function ComparativaElectoral(_props: Props) {
       <div className="ce-heading">
         <span className="e27-kicker">OBSERVATORIO · LA MATANZA</span>
         <h2>Concejo Deliberante</h2>
-        <p>Composición de las 24 bancas: mandato que continúa desde 2025 y renovación correspondiente a 2027.</p>
+        <p>Composición vigente registrada para 2025. La renovación de 2027 se completará con el escrutinio y la adjudicación oficial.</p>
       </div>
       {error && <div className="ce-warning">{error}</div>}
       {cargando ? <div className="ce-empty">Consultando composición legislativa…</div> : (
@@ -118,7 +118,7 @@ export default function ComparativaElectoral(_props: Props) {
           })}
         </div>
       )}
-      <p className="ce-footnote">La composición de 2025 no se reemplaza por resultados de 2023. La distribución de 2027 se incorporará cuando exista escrutinio válido y asignación de bancas verificada.</p>
+      <p className="ce-footnote">La composición de 2025 refleja el reparto acumulado de las 24 bancas. En 2027 se actualizará con las 12 bancas que se renuevan, una vez verificada la adjudicación oficial.</p>
     </section>
   );
 }
