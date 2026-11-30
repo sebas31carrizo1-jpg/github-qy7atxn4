@@ -580,8 +580,8 @@ export default function Elecciones2027() {
   const [partidoSigla, setPartidoSigla] = useState('');
   const [partidoColor, setPartidoColor] = useState('#2563eb');
   const [guardandoPartido, setGuardandoPartido] = useState(false);
-  const [modalidadElectoral, setModalidadElectoral] = useState<'general' | 'paso'>('general');
-  const [modalidadPendiente, setModalidadPendiente] = useState<'general' | 'paso'>('general');
+  const [modalidadElectoral, setModalidadElectoral] = useState<'general' | 'paso' | 'balotaje'>('general');
+  const [modalidadPendiente, setModalidadPendiente] = useState<'general' | 'paso' | 'balotaje'>('general');
   const [guardandoModalidad, setGuardandoModalidad] = useState(false);
   const [listasElectorales, setListasElectorales] = useState<ListaElectoral[]>([]);
   const [listaPartidoId, setListaPartidoId] = useState('');
@@ -894,7 +894,7 @@ export default function Elecciones2027() {
     if (!partidosResponse.error && partidosResponse.data) setPartidos(partidosResponse.data as Partido[]);
     if (!listasResponse.error && listasResponse.data) setListasElectorales(listasResponse.data as ListaElectoral[]);
     if (!configuracionResponse.error && configuracionResponse.data?.modalidad) {
-      const modalidadGuardada = configuracionResponse.data.modalidad as 'general' | 'paso';
+      const modalidadGuardada = configuracionResponse.data.modalidad as 'general' | 'paso' | 'balotaje';
       setModalidadElectoral(modalidadGuardada);
       setModalidadPendiente(modalidadGuardada);
     }
@@ -1450,11 +1450,11 @@ export default function Elecciones2027() {
         .update({ modalidad: modalidadPendiente, actualizado_por: perfil.user_id, actualizado_en: new Date().toISOString() })
         .eq('id', 1).select('modalidad').single();
       if (error) throw error;
-      const guardada = data.modalidad as 'general' | 'paso';
+      const guardada = data.modalidad as 'general' | 'paso' | 'balotaje';
       setModalidadElectoral(guardada);
       setModalidadPendiente(guardada);
       await cargarPublico(true);
-      setMensaje(guardada === 'paso' ? 'Modalidad PASO confirmada y guardada. Los responsables ya pueden cargar por listas.' : 'Modalidad de elección general confirmada y guardada.');
+      setMensaje(guardada === 'paso' ? 'Modalidad PASO confirmada y guardada. Los responsables ya pueden cargar por listas.' : guardada === 'balotaje' ? 'Modalidad de balotaje confirmada y guardada.' : 'Modalidad de elección general confirmada y guardada.');
     } catch (err) {
       setMensaje('No se pudo guardar la modalidad: ' + textoError(err, 'Error de guardado.'));
       setModalidadPendiente(modalidadElectoral);
@@ -2185,7 +2185,7 @@ export default function Elecciones2027() {
               ['municipio', 'La Matanza', 'Ganador municipal'],
               ['circuitos', 'Circuitos', 'Resultados territoriales'],
               ['colegios', 'Colegios', 'Establecimientos'],
-              ['comparativa', 'Consejo Deliberante', 'Composición de bancas y mapa'],
+              ['comparativa', 'Concejo Deliberante', 'Composición de bancas 2025–2027'],
             ].map(([id, label, desc]) => (
               <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
                 <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
@@ -3339,8 +3339,8 @@ export default function Elecciones2027() {
                       <p>La modalidad define cómo se organizará y presentará el escrutinio.</p>
                       <div className="e27-capture-form">
                         <label>Tipo de elección
-                          <select value={modalidadPendiente} onChange={(e) => setModalidadPendiente(e.target.value as 'general' | 'paso')}>
-                            <option value="general">Elección general</option><option value="paso">PASO</option>
+                          <select value={modalidadPendiente} onChange={(e) => setModalidadPendiente(e.target.value as 'general' | 'paso' | 'balotaje')}>
+                            <option value="general">Elección general</option><option value="paso">PASO</option><option value="balotaje">Balotaje</option>
                           </select>
                         </label>
                         <div className="e27-user-edit-buttons">
@@ -3349,7 +3349,7 @@ export default function Elecciones2027() {
                           </button>
                           {modalidadPendiente !== modalidadElectoral && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setModalidadPendiente(modalidadElectoral)} disabled={guardandoModalidad}>Cancelar</button>}
                         </div>
-                        <small>Modalidad actualmente guardada: {modalidadElectoral === 'paso' ? 'PASO' : 'Elección general'}.</small>
+                        <small>Modalidad actualmente guardada: {modalidadElectoral === 'paso' ? 'PASO' : modalidadElectoral === 'balotaje' ? 'Balotaje' : 'Elección general'}.</small>
                       </div>
                     </section>
                     <section className="e27-panel"><span className="e27-kicker">NUEVO PARTIDO POLÍTICO</span>
