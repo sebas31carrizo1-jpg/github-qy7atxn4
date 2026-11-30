@@ -202,7 +202,7 @@ function AjustarMapa({ data, circuito = '' }: { data: FeatureCollection | null; 
     const features = circuito
       ? data.features.filter((feature) => {
           const props = feature.properties as Record<string, unknown> | null;
-          return String(props?.circuito ?? props?.CIRCUITO ?? '').trim() === circuito;
+          return normalizarCodigoCircuito(String(props?.circuito ?? props?.CIRCUITO ?? '').trim().replace(/^0+/, '')) === normalizarCodigoCircuito(circuito);
         })
       : data.features;
     if (!features.length) return;
