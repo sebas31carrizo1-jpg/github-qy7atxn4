@@ -1957,6 +1957,29 @@ export default function Elecciones2027() {
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosCircuito },
   ].filter((item) => item.votos > 0);
 
+  const historicoEjecutivoCircuito = ejecutivo2023PorCircuito[normalizarCodigoCircuito(circuitoResultadoSeleccionado)];
+  const ganadorEjecutivo2023 = (fila: ResultadoEjecutivo2023) => {
+    const candidatos = [
+      { partido: 'Espinoza', votos: fila.espinoza, porcentaje: fila.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
+      { partido: 'Martínez', votos: fila.martinez, porcentaje: fila.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
+      { partido: 'Creus', votos: fila.creus, porcentaje: fila.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
+      { partido: 'Hernández', votos: fila.hernandez, porcentaje: fila.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
+    ];
+    return candidatos.sort((a, b) => b.votos - a.votos)[0];
+  };
+  const resultadosEjecutivo2023Circuitos: Record<string, DatoCircuito> = Object.fromEntries(
+    EJECUTIVO_2023.map((fila) => {
+      const ganador = ganadorEjecutivo2023(fila);
+      return [fila.circuito, { circuito: fila.circuito, porcentaje: ganador.porcentaje, partido: ganador.partido, color: ganador.color, votos: ganador.votos, votantes: fila.votaron }];
+    }),
+  );
+  const resultadosEjecutivo2023Municipio = [
+    { key: 'espinoza', nombre: 'Espinoza', votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
+    { key: 'martinez', nombre: 'Martínez', votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
+    { key: 'creus', nombre: 'Creus', votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
+    { key: 'hernandez', nombre: 'Hernández', votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
+    { key: 'blancos-nulos', nombre: 'Blancos / nulos', votos: EJECUTIVO_2023_TOTAL.blancosNulos, porcentaje: EJECUTIVO_2023_TOTAL.blancosNulosPct, color: '#64748b' },
+  ];
   const seleccionarCircuito = (codigo: string) => {
     setCircuitoSeleccionado(codigo);
     setCircuitoResultadoSeleccionado(codigo);
@@ -2239,15 +2262,26 @@ export default function Elecciones2027() {
           ) : vista === 'municipio' ? (
             <div className="e27-public-split e27-municipio-layout">
               <section className="e27-panel e27-public-map-panel">
+                <div className="e27-year-switch" role="group" aria-label="Año de resultados municipales"><button type="button" className={anioMunicipio === 2023 ? 'active' : ''} onClick={() => setAnioMunicipio(2023)}>2023</button><button type="button" className={anioMunicipio === 2027 ? 'active' : ''} onClick={() => setAnioMunicipio(2027)}>2027</button></div>
                 <div className="e27-panel-heading">
-                  <div><span className="e27-kicker">MAPA MUNICIPAL · LA MATANZA</span><h2>Resultados municipales</h2><p>El municipio se muestra como una única unidad territorial. El color identifica al partido con más votos publicados.</p></div>
+                  <div><span className="e27-kicker">MAPA MUNICIPAL · LA MATANZA · {anioMunicipio}</span><h2>Resultados ejecutivos municipales</h2><p>El municipio se muestra como una única unidad territorial. El color identifica al espacio con más votos.</p></div>
                   <span className="e27-map-label">LA MATANZA</span>
                 </div>
-                <div className="e27-map-wrap e27-map-wrap-municipio"><MapaMunicipal data={municipio} color={colorGanador} /></div>
-                {errorMunicipio && <div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
-                <div className="e27-winner-line"><i style={{ background: colorGanador }} /><strong>{nombreGanador}</strong></div>
+                <div className="e27-map-wrap e27-map-wrap-municipio"><MapaMunicipal data={municipio} color={anioMunicipio === 2023 ? ganadorEjecutivo2023(EJECUTIVO_2023[0]).color : colorGanador} /></div>
+                {errorMunicipio && anioMunicipio === 2027 && <div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
+                {anioMunicipio === 2023 ? <div className="e27-winner-line"><i style={{ background: COLORES_EJECUTIVO_2023.Espinoza }} /><strong>Espinoza · 396.679 votos · 53,29%</strong></div> : <div className="e27-winner-line"><i style={{ background: colorGanador }} /><strong>{nombreGanador}</strong></div>}
               </section>
               <aside className="e27-panel e27-public-summary-panel">
+                {anioMunicipio === 2023 ? <>
+                <span className="e27-kicker">EJECUTIVO MUNICIPAL · 2023</span>
+                <h2>Resultados de La Matanza</h2>
+                <div className="e27-big-turnout"><strong>79,75%</strong><span>participación electoral</span></div>
+                <div className="e27-progress-track"><span style={{ width: '79.75%' }} /></div>
+                <div className="e27-public-mini-stats"><article><small>VOTANTES</small><strong>833.660</strong></article><article><small>BLANCOS / NULOS</small><strong>89.250</strong></article></div>
+                <div className="e27-party-results-heading"><div><span className="e27-kicker">RESULTADO MUNICIPAL</span><h3>Votos por candidato</h3></div></div>
+                <div className="e27-party-results-list">{resultadosEjecutivo2023Municipio.map((item) => <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{item.porcentaje.toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{ width: `${item.porcentaje}%`, background: item.color }} /></div><small>{numeroAR(item.votos)} votos</small></article>)}</div>
+                <div className="e27-history-note">Datos históricos cargados desde la tabla que compartiste. Los porcentajes se conservan tal como fueron informados.</div>
+                </> : <>
                 <span className="e27-kicker">PARTICIPACIÓN GENERAL</span>
                 <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${Math.round(porcentajeMunicipio)}%` : '—'}</strong><span>del padrón habilitado votó</span></div>
                 <div className="e27-progress-track"><span style={{ width: `${porcentajeMunicipio}%` }} /></div>
@@ -2273,6 +2307,7 @@ export default function Elecciones2027() {
                   </div>
                 ) : <div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
                 {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
+                </>}
               </aside>
             </div>
           ) : vista === 'colegios' ? (
