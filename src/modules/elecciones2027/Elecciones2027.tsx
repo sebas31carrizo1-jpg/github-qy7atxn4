@@ -142,6 +142,9 @@ const municipioUrl = `${import.meta.env.BASE_URL}la-matanza-municipio.geojson`;
 
 // Catálogo inicial de los 25 circuitos electorales de La Matanza.
 // En la siguiente etapa se vinculará con los circuitos registrados en Supabase.
+
+const PARTICIPACION_2023_TOTAL = { porcentaje: 73.81, votantes: 871048, habilitados: 1180085 };
+const PARTICIPACION_2023_CIRCUITOS: Record<string, number> = {'0626':80.27,'0626A':80.06,'0627':79.96,'0628':80.60,'0629':81.12,'0629A':81.82,'0629B':81.59,'0630':79.48,'0631':79.45,'0631A':77.61,'0631B':80.41,'0631C':81.84,'0631D':79.41,'0632':81.89,'0632A':83.12,'0632B':82.84,'0633':76.99,'0634':78.95,'0635':78.70,'0635A':78.81,'0635B':80.89,'0635C':80.67,'0635D':78.11,'0635E':79.23,'0635F':75.70};
 const CIRCUITOS_ELECTORALES = [
   '0626', '0626A', '0627', '0628', '0629',
   '0629A', '0629B', '0630', '0631', '0631A',
@@ -502,6 +505,7 @@ export default function Elecciones2027() {
   const [reportesParticipacionPublicos, setReportesParticipacionPublicos] = useState<any[]>([]);
   const [reportesEscrutinioPublicos, setReportesEscrutinioPublicos] = useState<any[]>([]);
   const [circuitoSeleccionado, setCircuitoSeleccionado] = useState('');
+  const [anioParticipacion, setAnioParticipacion] = useState<2023 | 2027>(2027);
   const [circuitoResultadoSeleccionado, setCircuitoResultadoSeleccionado] = useState('');
   const [colegioSeleccionadoPublico, setColegioSeleccionadoPublico] = useState('');
   const [colegioPoligonoSeleccionado, setColegioPoligonoSeleccionado] = useState('');
@@ -2583,11 +2587,12 @@ export default function Elecciones2027() {
             </div>
           ) : vista === 'participacion' ? (
             <div className="e27-public-split e27-participation-layout">
+              <div className="e27-year-switch" role="group" aria-label="Año de participación"><button type="button" className={anioParticipacion === 2023 ? "active" : ""} onClick={() => setAnioParticipacion(2023)}>2023</button><button type="button" className={anioParticipacion === 2027 ? "active" : ""} onClick={() => setAnioParticipacion(2027)}>2027</button></div>
               <section className="e27-panel e27-public-map-panel">
-                <div className="e27-panel-heading"><div><span className="e27-kicker">MAPA DE PARTICIPACIÓN · {circuitoSeleccionado ? `CIRCUITO ${circuitoSeleccionado}` : 'TOTAL MUNICIPAL'}</span><h2>{circuitoSeleccionado ? `Participación del circuito ${circuitoSeleccionado}` : 'Participación total en La Matanza'}</h2><p>La intensidad del verde representa el porcentaje de votantes registrado y publicado en cada circuito.</p></div><span className="e27-map-label">VERDE = PARTICIPACIÓN</span></div>
+                <div className="e27-panel-heading"><div><span className="e27-kicker">MAPA DE PARTICIPACIÓN · {anioParticipacion} · {circuitoSeleccionado ? `CIRCUITO ${circuitoSeleccionado}` : 'TOTAL MUNICIPAL'}</span><h2>{circuitoSeleccionado ? `Participación del circuito ${circuitoSeleccionado}` : 'Participación total en La Matanza'}</h2><p>La intensidad del verde representa el porcentaje de votantes registrado y publicado en cada circuito.</p></div><span className="e27-map-label">VERDE = PARTICIPACIÓN</span></div>
                 <div className="e27-map-wrap e27-map-wrap-participation"><MapaCircuitos
                     data={circuitosGeo}
-                    valores={participacionCircuitos}
+                    valores={anioParticipacion === 2023 ? Object.fromEntries(Object.entries(PARTICIPACION_2023_CIRCUITOS).map(([circuito, porcentaje]) => [circuito, { circuito, porcentaje }])) : participacionCircuitos}
                     modo="participacion"
                     selectedCircuit={circuitoSeleccionado}
                     onSeleccionarCircuito={seleccionarCircuito}
@@ -2608,6 +2613,8 @@ export default function Elecciones2027() {
                     <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{colegiosDelCircuito.length} establecimientos activos</span></div>
                     <div className="e27-big-turnout"><strong>{habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : '—'}</strong><span>de participación del circuito</span></div>
                     <div className="e27-progress-track"><span style={{ width: `${porcentajeCircuitoSeleccionado}%` }} /></div>
+                    {anioParticipacion === 2027 && PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null && <div className="e27-participation-delta"><span>Variación frente a 2023 ({PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%)</span><strong>{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]) > 0 ? "+" : ""}{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]).toFixed(2)} pp</strong></div>}
+                    {anioParticipacion === 2023 && <div className="e27-history-note">Participación histórica 2023: {PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]?.toFixed(2) ?? "Sin dato"}%.</div>}
                     <div className="e27-public-mini-stats">
                       <article><small>MESAS TOTALES</small><strong>{numeroAR(mesasDelCircuito.length)}</strong></article>
                       <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacion)}</strong></article>
@@ -2629,6 +2636,8 @@ export default function Elecciones2027() {
                     <div className="e27-selected-school"><strong>La Matanza · Total municipal</strong><span>{numeroAR(circuitosActivosMunicipio)} circuitos con establecimientos activos</span></div>
                     <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${porcentajeMunicipio.toFixed(1)}%` : '—'}</strong><span>de participación sobre el padrón habilitado</span></div>
                     <div className="e27-progress-track"><span style={{ width: `${porcentajeMunicipio}%` }} /></div>
+                    {anioParticipacion === 2027 && <div className="e27-participation-delta"><span>Variación frente a 2023 (73,81%)</span><strong>{(porcentajeMunicipio - PARTICIPACION_2023_TOTAL.porcentaje) > 0 ? "+" : ""}{(porcentajeMunicipio - PARTICIPACION_2023_TOTAL.porcentaje).toFixed(2)} pp</strong></div>}
+                    {anioParticipacion === 2023 && <div className="e27-history-note">Elecciones generales 2023 · 73,81% de participación · 871.048 votantes. Fuente: Junta Electoral PBA.</div>}
                     <div className="e27-public-mini-stats">
                       <article><small>ESTABLECIMIENTOS ACTIVOS</small><strong>{numeroAR(colegiosPublicos.length)}</strong></article>
                       <article><small>MESAS ACTIVAS</small><strong>{numeroAR(mesasActivasMunicipio.length)}</strong></article>
