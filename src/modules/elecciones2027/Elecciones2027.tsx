@@ -2733,11 +2733,12 @@ export default function Elecciones2027() {
             <div className="e27-public-split e27-circuit-results-layout">
               <section className="e27-panel e27-public-map-panel e27-circuit-results-map-panel">
                
+<div className="e27-year-switch" role="group" aria-label="Año de resultados por circuito"><button type="button" className={anioCircuitos === 2023 ? 'active' : ''} onClick={() => setAnioCircuitos(2023)}>2023</button><button type="button" className={anioCircuitos === 2027 ? 'active' : ''} onClick={() => setAnioCircuitos(2027)}>2027</button></div>
 <div className="e27-panel-heading e27-circuit-map-heading">
   <div>
-    <span className="e27-kicker">MAPA DE RESULTADOS · 25 CIRCUITOS</span>
+    <span className="e27-kicker">MAPA DE RESULTADOS · {anioCircuitos} · {EJECUTIVO_2023.length} CIRCUITOS</span>
     <h2>Resultados territoriales</h2>
-    <p>Vista general de todos los circuitos. Elegí uno para consultar su detalle y resaltar su ubicación en el mapa.</p>
+    <p>{anioCircuitos === 2023 ? 'Elección ejecutiva municipal 2023. Cada circuito es una unidad independiente.' : 'Vista general de todos los circuitos. Elegí uno para consultar su detalle y resaltar su ubicación en el mapa.'}</p>
   </div>
 
   <div style={{
@@ -2792,20 +2793,42 @@ export default function Elecciones2027() {
                 <div className="e27-map-wrap e27-map-wrap-circuit-results">
                   <MapaCircuitos
                     data={circuitosGeo}
-                    valores={resultadosCircuitos}
+                    valores={anioCircuitos === 2023 ? resultadosEjecutivo2023Circuitos : resultadosCircuitos}
                     modo="resultados"
                     selectedCircuit={circuitoResultadoSeleccionado}
                     onSeleccionarCircuito={seleccionarCircuito}
                   />
                 </div>
                 <div className="e27-party-legend">
-                  {partidos.map((partido) => <span key={partido.id}><i style={{ background: partido.color }} />{partido.nombre}</span>)}
+                  {(anioCircuitos === 2023 ? Object.entries(COLORES_EJECUTIVO_2023).map(([nombre, color]) => ({ nombre, color })) : partidos).map((partido) => <span key={partido.nombre}><i style={{ background: partido.color }} />{partido.nombre}</span>)}
                 </div>
-                {!Object.keys(resultadosCircuitos).length && <div className="e27-map-caption">Todavía no hay escrutinios publicados. Al aprobarse las cargas, los circuitos se colorearán según los votos de cada partido.</div>}
+                {anioCircuitos === 2027 && !Object.keys(resultadosCircuitos).length && <div className="e27-map-caption">Todavía no hay escrutinios publicados. Al aprobarse las cargas, los circuitos se colorearán según los votos de cada partido.</div>}
                 {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
               </section>
 
               <aside className={`e27-panel e27-public-summary-panel e27-circuit-results-summary ${circuitoResultadoSeleccionado ? 'has-selected-circuit' : 'has-all-circuits'}`}>
+                {anioCircuitos === 2023 ? <>
+                  <span className="e27-kicker">EJECUTIVO MUNICIPAL · 2023</span>
+                  <h2>{historicoEjecutivoCircuito ? `Circuito ${historicoEjecutivoCircuito.circuito} · ${historicoEjecutivoCircuito.nombre}` : 'Resumen municipal · La Matanza'}</h2>
+                  <label className="e27-public-filter">Seleccionar circuito electoral<select value={circuitoResultadoSeleccionado} onChange={(e) => seleccionarCircuito(e.target.value)}><option value="">Todos los circuitos · Total municipal</option>{CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>Circuito {codigo}</option>)}</select></label>
+                  {(() => {
+                    const fila = historicoEjecutivoCircuito;
+                    const candidatos = fila ? [
+                      { key:'espinoza', nombre:'Espinoza', votos:fila.espinoza, porcentaje:fila.espinozaPct, color:COLORES_EJECUTIVO_2023.Espinoza },
+                      { key:'martinez', nombre:'Martínez', votos:fila.martinez, porcentaje:fila.martinezPct, color:COLORES_EJECUTIVO_2023.Martínez },
+                      { key:'creus', nombre:'Creus', votos:fila.creus, porcentaje:fila.creusPct, color:COLORES_EJECUTIVO_2023.Creus },
+                      { key:'hernandez', nombre:'Hernández', votos:fila.hernandez, porcentaje:fila.hernandezPct, color:COLORES_EJECUTIVO_2023.Hernández },
+                    ] : resultadosEjecutivo2023Municipio.slice(0,4);
+                    return <>
+                      <div className="e27-circuit-vote-total"><span>{fila ? 'VOTANTES DEL CIRCUITO' : 'VOTANTES · TOTAL MUNICIPAL'}</span><strong>{numeroAR(fila?.votaron ?? EJECUTIVO_2023_TOTAL.votaron)}</strong><small>{fila ? `${fila.participacion.toFixed(2)}% de participación` : '79,75% de participación'}</small></div>
+                      <div className="e27-party-results-heading"><div><span className="e27-kicker">RESULTADOS POR CANDIDATO</span><h3>{fila ? 'Distribución de votos' : 'Resultado municipal'}</h3></div></div>
+                      <div className="e27-party-results-list">{candidatos.map((item) => <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}} />{item.nombre}</span><strong>{item.porcentaje.toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{width:`${item.porcentaje}%`,background:item.color}} /></div><small>{numeroAR(item.votos)} votos</small></article>)}
+                      <article className="e27-party-result"><div className="e27-party-result-line"><span><i style={{background:'#64748b'}} />Blancos / nulos</span><strong>{(fila?.blancosNulosPct ?? EJECUTIVO_2023_TOTAL.blancosNulosPct).toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{width:`${fila?.blancosNulosPct ?? EJECUTIVO_2023_TOTAL.blancosNulosPct}%`,background:'#64748b'}} /></div><small>{numeroAR(fila?.blancosNulos ?? EJECUTIVO_2023_TOTAL.blancosNulos)} votos</small></article></div>
+                      {fila && <div className="e27-circuit-turnout-block"><div className="e27-circuit-turnout-number"><strong>{fila.participacion.toFixed(2)}%</strong><span>participación</span></div><div className="e27-progress-track"><span style={{width:`${fila.participacion}%`}} /></div><div className="e27-circuit-turnout-caption"><b>{numeroAR(fila.votaron)} personas votaron</b><span>Datos de la tabla histórica compartida</span></div></div>}
+                    </>;
+                  })()}
+                  <div className="e27-history-note">Histórico de elección ejecutiva municipal 2023. Cada circuito y subcircuito se consulta de manera independiente.</div>
+                </> : <>
                 <span className="e27-kicker">CONSULTA DE RESULTADOS TERRITORIALES</span>
                 <h2>{circuitoResultadoSeleccionado ? `Información del circuito ${circuitoResultadoSeleccionado}` : 'Resumen municipal · Todos los circuitos'}</h2>
                 <label className="e27-public-filter">Seleccionar circuito electoral
@@ -2996,6 +3019,7 @@ export default function Elecciones2027() {
                 )}
                 {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
                 {cargandoDatos && <div className="e27-map-caption">Actualizando información electoral publicada…</div>}
+                              </>}
               </aside>
             </div>
           )}
