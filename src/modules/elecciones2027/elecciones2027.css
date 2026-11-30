@@ -4482,3 +4482,11 @@
  .e27-published-party > span { font-size:11px; }
  .e27-published-party > strong,.e27-published-party > b { font-size:11px; }
 }
+
+.e27-year-switch{display:flex;justify-content:center;gap:6px;width:max-content;margin:0 auto 4px;padding:5px;border:1px solid #b8ddeb;border-radius:999px;background:#f4fbfe;box-shadow:0 3px 12px rgba(23,75,103,.07)}
+.e27-year-switch button{min-width:76px;padding:10px 19px;border:0;border-radius:999px;background:transparent;color:#52778b;font-size:14px;font-weight:850;cursor:pointer}
+.e27-year-switch button.active{background:#168eae;color:#fff;box-shadow:0 2px 8px rgba(22,142,174,.24)}
+.e27-participation-delta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:13px 14px;border:1px solid #b9deea;border-radius:12px;background:#eef8fc}
+.e27-participation-delta span{color:#54788b;font-size:12px;font-weight:700}
+.e27-participation-delta strong{color:#087f9f;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.e27-history-note{margin:10px 0;padding:12px;border-left:3px solid #168eae;background:#f1f9fc;color:#587b8e;font-size:11px;line-height:1.5}
