@@ -441,7 +441,7 @@ function MapaCircuitos({
           const props = feature?.properties as Record<string, unknown> | undefined;
           const codigo = String(props?.circuito ?? props?.CIRCUITO ?? '').trim();
           const dato = valores[codigo] || valores[normalizarCodigoCircuito(codigo.replace(/^0+/, ''))];
-          const seleccionado = Boolean(selectedCircuit) && codigo === selectedCircuit;
+          const seleccionado = Boolean(selectedCircuit) && normalizarCodigoCircuito(codigo.replace(/^0+/, '')) === normalizarCodigoCircuito(selectedCircuit);
           const fill = modo === 'participacion'
             ? colorVerde(dato?.porcentaje ?? 0)
             : (dato?.color || '#dceef6');
@@ -2686,9 +2686,9 @@ export default function Elecciones2027() {
                   })() : (
                   <>
                     <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{anioParticipacion === 2023 ? "Elecciones generales 2023" : `${colegiosDelCircuito.length} establecimientos activos`}</span></div>
-                    <div className="e27-big-turnout"><strong>{anioParticipacion === 2023 ? (PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null ? `${PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%` : "Sin dato") : (habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : "—")}</strong><span>de participación del circuito</span></div>
-                    <div className="e27-progress-track"><span style={{ width: `${porcentajeCircuitoSeleccionado}%` }} /></div>
-                    {anioParticipacion === 2027 && PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado] != null && <div className="e27-participation-delta"><span>Variación frente a 2023 ({PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado].toFixed(2)}%)</span><strong>{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]) > 0 ? "+" : ""}{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]).toFixed(2)} pp</strong></div>}
+                    <div className="e27-big-turnout"><strong>{anioParticipacion === 2023 ? (PARTICIPACION_2023_CIRCUITOS[normalizarCodigoCircuito(circuitoSeleccionado)] != null ? `${PARTICIPACION_2023_CIRCUITOS[normalizarCodigoCircuito(circuitoSeleccionado)].toFixed(2)}%` : "Sin dato") : (habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : "—")}</strong><span>de participación del circuito</span></div>
+                    <div className="e27-progress-track"><span style={{ width: `${anioParticipacion === 2023 ? (PARTICIPACION_2023_CIRCUITOS[normalizarCodigoCircuito(circuitoSeleccionado)] || 0) : porcentajeCircuitoSeleccionado}%` }} /></div>
+                    {anioParticipacion === 2027 && PARTICIPACION_2023_CIRCUITOS[normalizarCodigoCircuito(circuitoSeleccionado)] != null && <div className="e27-participation-delta"><span>Variación frente a 2023 ({PARTICIPACION_2023_CIRCUITOS[normalizarCodigoCircuito(circuitoSeleccionado)].toFixed(2)}%)</span><strong>{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]) > 0 ? "+" : ""}{(porcentajeCircuitoSeleccionado - PARTICIPACION_2023_CIRCUITOS[circuitoSeleccionado]).toFixed(2)} pp</strong></div>}
                     {anioParticipacion === 2023 && <div className="e27-history-note">Fuente: resultados definitivos por circuito publicados para las elecciones generales 2023. Los circuitos sin dato verificado se identifican como pendientes.</div>}
                     <div className="e27-public-mini-stats">
                       <article><small>MESAS TOTALES</small><strong>{numeroAR(mesasDelCircuito.length)}</strong></article>
