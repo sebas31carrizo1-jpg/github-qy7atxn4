@@ -2284,6 +2284,7 @@ export default function Elecciones2027() {
                 <span className="e27-kicker">PARTICIPACIÓN GENERAL</span>
                 <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${Math.round(porcentajeMunicipio)}%` : '—'}</strong><span>del padrón habilitado votó</span></div>
                 <div className="e27-progress-track"><span style={{ width: `${porcentajeMunicipio}%` }} /></div>
+                {habilitadosMunicipio > 0 ? <div className="e27-history-delta"><strong>{(porcentajeMunicipio - EJECUTIVO_2023_TOTAL.participacion) > 0 ? '+' : ''}{(porcentajeMunicipio - EJECUTIVO_2023_TOTAL.participacion).toFixed(1).replace('.', ',')} pp</strong><span>vs. participación 2023 (79,75%)</span></div> : null}
                 <div className="e27-public-mini-stats">
                   <article><small>VOTANTES REGISTRADOS</small><strong>{numeroAR(votantesMunicipio)}</strong></article>
                   <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasMunicipioConParticipacion)} / {numeroAR(mesasActivasMunicipio.length)}</strong></article>
@@ -2801,6 +2802,7 @@ export default function Elecciones2027() {
                     {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>Circuito {codigo}</option>)}
                   </select>
                 </label>
+                {circuitoResultadoSeleccionado ? (() => { const historico = ejecutivo2023PorCircuito[normalizarCodigoCircuito(circuitoResultadoSeleccionado)]; const diferencia = historico && habilitadosCircuito > 0 ? porcentajeCircuitoSeleccionado - historico.participacion : null; return diferencia === null ? null : <div className="e27-history-delta"><strong>{diferencia > 0 ? '+' : ''}{diferencia.toFixed(1).replace('.', ',')} pp</strong><span>participación vs. 2023 ({historico.participacion.toFixed(2).replace('.', ',')}%)</span></div>; })() : habilitadosMunicipio > 0 ? <div className="e27-history-delta"><strong>{(porcentajeMunicipio - EJECUTIVO_2023_TOTAL.participacion) > 0 ? '+' : ''}{(porcentajeMunicipio - EJECUTIVO_2023_TOTAL.participacion).toFixed(1).replace('.', ',')} pp</strong><span>participación municipal vs. 2023 (79,75%)</span></div> : null}
 
                 {circuitoResultadoSeleccionado ? (
                   <>
