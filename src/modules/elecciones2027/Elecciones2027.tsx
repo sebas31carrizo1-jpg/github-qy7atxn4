@@ -1972,12 +1972,12 @@ export default function Elecciones2027() {
     }),
   );
   const resultadosEjecutivo2023Municipio = [
-    { key: 'espinoza', nombre: 'Unión por la Patria · Fernando Espinoza', votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
-    { key: 'martinez', nombre: 'La Libertad Avanza · David Adrián Martínez', votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
-    { key: 'creus', nombre: 'Juntos por el Cambio · Lalo Creus', votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
-    { key: 'hernandez', nombre: 'Frente de Izquierda y de Trabajadores-Unidad · Natalia Hernández', votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
-    { key: 'blancos', nombre: 'Votos en blanco', votos: EJECUTIVO_2023_TOTAL.blancos, porcentaje: EJECUTIVO_2023_TOTAL.blancosPct, color: '#64748b' },
-    { key: 'nulos', nombre: 'Votos nulos', votos: EJECUTIVO_2023_TOTAL.nulos, porcentaje: EJECUTIVO_2023_TOTAL.nulosPct, color: '#8b5cf6' },
+    { key: 'espinoza', alianza: 'Unión por la Patria', candidato: 'Fernando Espinoza', votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct, color: COLORES_EJECUTIVO_2023.Espinoza },
+    { key: 'martinez', alianza: 'La Libertad Avanza', candidato: 'David Adrián Martínez', votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct, color: COLORES_EJECUTIVO_2023.Martínez },
+    { key: 'creus', alianza: 'Juntos por el Cambio', candidato: 'Lalo Creus', votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct, color: COLORES_EJECUTIVO_2023.Creus },
+    { key: 'hernandez', alianza: 'Frente de Izquierda y de Trabajadores-Unidad', candidato: 'Natalia Hernández', votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct, color: COLORES_EJECUTIVO_2023.Hernández },
+    { key: 'blancos', alianza: 'Votos en blanco', candidato: '', votos: EJECUTIVO_2023_TOTAL.blancos, porcentaje: EJECUTIVO_2023_TOTAL.blancosPct, color: '#64748b' },
+    { key: 'nulos', alianza: 'Votos nulos', candidato: '', votos: EJECUTIVO_2023_TOTAL.nulos, porcentaje: EJECUTIVO_2023_TOTAL.nulosPct, color: '#8b5cf6' },
   ];
   const seleccionarCircuito = (codigo: string) => {
     setCircuitoSeleccionado(codigo);
@@ -2278,7 +2278,7 @@ export default function Elecciones2027() {
                 <div className="e27-progress-track"><span style={{ width: '79.75%' }} /></div>
                 <div className="e27-public-mini-stats"><article><small>VOTANTES</small><strong>871.048</strong></article><article><small>BLANCOS / NULOS</small><strong>92.627</strong></article></div>
                 <div className="e27-party-results-heading"><div><span className="e27-kicker">RESULTADO MUNICIPAL</span><h3>Votos por candidato</h3></div></div>
-                <div className="e27-party-results-list">{resultadosEjecutivo2023Municipio.map((item) => <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{item.porcentaje.toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{ width: `${item.porcentaje}%`, background: item.color }} /></div><small>{numeroAR(item.votos)} votos</small></article>)}</div>
+                <div className="e27-party-results-list">{resultadosEjecutivo2023Municipio.map((item) => <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{ background: item.color }} /><span className="e27-party-identity"><strong>{item.alianza}</strong>{item.candidato ? <small>Candidato/a: {item.candidato}</small> : null}</span></span><strong>{item.porcentaje.toFixed(2)}%</strong></div><div className="e27-party-result-track"><span style={{ width: `${item.porcentaje}%`, background: item.color }} /></div><small>{numeroAR(item.votos)} votos</small></article>)}</div>
                 <div className="e27-history-note">Resultados ejecutivos 2023 · votos por alianza, candidato y porcentaje sobre votos positivos.</div>
                 </> : <>
                 <span className="e27-kicker">PARTICIPACIÓN GENERAL</span>
