@@ -2924,14 +2924,18 @@ export default function Elecciones2027() {
                           const clave = claveEspacioElectoral(item.nombre);
                           return grupo.claves.some((alias) => clave.includes(alias));
                         });
-                        return actual ? { ...grupo, actual: actual.votos, diferencia: actual.votos - grupo.historico } : null;
+                        return actual ? {
+                          ...grupo, actual: actual.votos, diferencia: actual.votos - grupo.historico,
+                          porcentajeActual: totalVotosEscrutadosCircuito > 0 ? actual.votos / totalVotosEscrutadosCircuito * 100 : 0,
+                          porcentajeHistorico: grupo.etiqueta === 'Unión por la Patria' ? historicoEjecutivoCircuito.espinozaPct : grupo.etiqueta === 'La Libertad Avanza' ? historicoEjecutivoCircuito.martinezPct : grupo.etiqueta === 'Juntos por el Cambio' ? historicoEjecutivoCircuito.creusPct : historicoEjecutivoCircuito.hernandezPct,
+                        } : null;
                       }).filter((item): item is { etiqueta: string; historico: number; claves: string[]; actual: number; diferencia: number } => item !== null);
                       return comparaciones.length ? <section className="e27-history-vote-comparison">
                         <span className="e27-kicker">VARIACIÓN DE VOTOS · 2023 VS. 2027</span>
                         <h3>¿Cuántos votos más o menos?</h3>
                         {comparaciones.map((item) => <div className="e27-history-vote-row" key={item.etiqueta}>
-                          <span><strong>{item.etiqueta}</strong><small>2023: {numeroAR(item.historico)} · 2027: {numeroAR(item.actual)}</small></span>
-                          <strong className={item.diferencia > 0 ? 'is-positive' : item.diferencia < 0 ? 'is-negative' : ''}>{item.diferencia > 0 ? '+' : ''}{numeroAR(item.diferencia)} votos</strong>
+                          <span><strong>{item.etiqueta}</strong><small>2023: {numeroAR(item.historico)} votos ({item.porcentajeHistorico.toFixed(1)}%) · 2027: {numeroAR(item.actual)} votos ({item.porcentajeActual.toFixed(1)}%)</small></span>
+                          <strong className={item.diferencia > 0 ? 'is-positive' : item.diferencia < 0 ? 'is-negative' : ''}>{item.diferencia > 0 ? '+' : ''}{numeroAR(item.diferencia)} votos · {item.porcentajeActual - item.porcentajeHistorico > 0 ? '+' : ''}{(item.porcentajeActual - item.porcentajeHistorico).toFixed(1).replace('.', ',')} pp</strong>
                         </div>)}
                       </section> : null;
                     })()}
@@ -2985,19 +2989,24 @@ export default function Elecciones2027() {
                       {resultadosVotosMunicipio.length ? (
                         <div className="e27-party-results-list">
                           {resultadosVotosMunicipio.map((item) => {
-                            const porcentaje = totalVotosEscrutadosMunicipio > 0
-                              ? (item.votos / totalVotosEscrutadosMunicipio) * 100
-                              : 0;
+                            const porcentaje = totalVotosEscrutadosMunicipio > 0 ? item.votos / totalVotosEscrutadosMunicipio * 100 : 0;
+                            const nombre = item.nombre.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+                            const historico = nombre.includes('union por la patria') || nombre.includes('union patria') ? { votos: EJECUTIVO_2023_TOTAL.espinoza, porcentaje: EJECUTIVO_2023_TOTAL.espinozaPct }
+                              : nombre.includes('libertad avanza') ? { votos: EJECUTIVO_2023_TOTAL.martinez, porcentaje: EJECUTIVO_2023_TOTAL.martinezPct }
+                              : nombre.includes('juntos por el cambio') || nombre.includes('propuesta republicana') || nombre === 'pro' ? { votos: EJECUTIVO_2023_TOTAL.creus, porcentaje: EJECUTIVO_2023_TOTAL.creusPct }
+                              : nombre.includes('frente de izquierda') || nombre.includes('fit') ? { votos: EJECUTIVO_2023_TOTAL.hernandez, porcentaje: EJECUTIVO_2023_TOTAL.hernandezPct }
+                              : item.key === 'votos-blancos' ? { votos: EJECUTIVO_2023_TOTAL.blancos, porcentaje: EJECUTIVO_2023_TOTAL.blancosPct }
+                              : item.key === 'votos-nulos' ? { votos: EJECUTIVO_2023_TOTAL.nulos, porcentaje: EJECUTIVO_2023_TOTAL.nulosPct } : null;
+                            const variacion = historico ? porcentaje - historico.porcentaje : null;
+                            const diferenciaVotos = historico ? item.votos - historico.votos : null;
                             return (
                               <article className="e27-party-result" key={item.key}>
                                 <div className="e27-party-result-line">
-                                  <span><i style={{ background: item.color }} />{item.nombre}</span>
-                                  <strong>{porcentaje.toFixed(1)}%</strong>
+                                  <span><i style={{ background: item.color }} />{nombrePartidoVisible(item.nombre)}</span>
+                                  <strong>{porcentaje.toFixed(1)}% {variacion === null ? <small className="e27-party-delta-na">· sin equivalencia 2023</small> : <small className={variacion >= 0 ? 'e27-party-delta positive' : 'e27-party-delta negative'}>{variacion > 0 ? '+' : ''}{variacion.toFixed(1).replace('.', ',')} pp</small>}</strong>
                                 </div>
-                                <div className="e27-party-result-track">
-                                  <span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} />
-                                </div>
-                                <small>{numeroAR(item.votos)} votos</small>
+                                <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
+                                <small>{numeroAR(item.votos)} votos{diferenciaVotos === null ? '' : ' · ' + (diferenciaVotos > 0 ? '+' : '') + numeroAR(diferenciaVotos) + ' vs. 2023'}</small>
                               </article>
                             );
                           })}
