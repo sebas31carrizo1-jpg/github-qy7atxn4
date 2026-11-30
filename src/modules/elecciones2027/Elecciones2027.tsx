@@ -2185,7 +2185,7 @@ export default function Elecciones2027() {
               ['municipio', 'La Matanza', 'Ganador municipal'],
               ['circuitos', 'Circuitos', 'Resultados territoriales'],
               ['colegios', 'Colegios', 'Establecimientos'],
-              ['comparativa', 'Comparativa 2023 / 2027', 'Resultados y bancas'],
+              ['comparativa', 'Consejo Deliberante', 'Composición de bancas y mapa'],
             ].map(([id, label, desc]) => (
               <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
                 <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
