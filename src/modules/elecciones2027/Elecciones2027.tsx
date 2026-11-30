@@ -2293,12 +2293,22 @@ export default function Elecciones2027() {
                 {resultadosVotosMunicipio.length ? (
                   <div className="e27-party-results-list">
                     {resultadosVotosMunicipio.map((item) => {
-                      const porcentaje = totalVotosEscrutadosMunicipio > 0
-                        ? (item.votos / totalVotosEscrutadosMunicipio) * 100
-                        : 0;
+                      const esBlanco = item.key === 'votos-blancos';
+                      const esNulo = item.key === 'votos-nulos';
+                      const totalPositivos2027 = totalVotosMunicipio;
+                      const porcentaje = esBlanco || esNulo
+                        ? (totalVotosEscrutadosMunicipio > 0 ? item.votos / totalVotosEscrutadosMunicipio * 100 : 0)
+                        : (totalPositivos2027 > 0 ? item.votos / totalPositivos2027 * 100 : 0);
+                      const nombreNormalizado = item.nombre.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+                      const porcentaje2023 = esBlanco ? 88085 / 871048 * 100
+                        : esNulo ? 4542 / 871048 * 100
+                        : nombreNormalizado.includes('union por la patria') ? EJECUTIVO_2023_TOTAL.espinozaPct
+                        : nombreNormalizado.includes('libertad avanza') ? EJECUTIVO_2023_TOTAL.martinezPct
+                        : null;
+                      const variacion = porcentaje2023 === null ? null : porcentaje - porcentaje2023;
                       return (
                         <article className="e27-party-result" key={item.key}>
-                          <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}%</strong></div>
+                          <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}% {variacion === null ? <small className="e27-party-delta-na">· sin equivalencia 2023</small> : <small className={variacion >= 0 ? 'e27-party-delta positive' : 'e27-party-delta negative'}>{variacion > 0 ? '+' : ''}{variacion.toFixed(1).replace('.', ',')} pp</small>}</strong></div>
                           <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
                           <small>{numeroAR(item.votos)} votos</small>
                         </article>
