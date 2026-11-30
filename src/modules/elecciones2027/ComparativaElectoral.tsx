@@ -38,6 +38,8 @@ type Actual = {
 
 type Props = { resultados2027: Actual[] };
 
+function numero(valor: number) { return new Intl.NumberFormat('es-AR').format(valor); }
+
 function Hemiciclo({ bancas, total }: { bancas: Banca[]; total: number }) {
   const dots = useMemo(() => {
     const puntos: Array<{ x: number; y: number; color: string; key: string }> = [];
