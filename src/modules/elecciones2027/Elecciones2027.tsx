@@ -1412,6 +1412,7 @@ export default function Elecciones2027() {
       setMensaje('Ingresá el nombre y la sigla del partido.');
       return;
     }
+    const estabaEditando = Boolean(partidoEditandoId);
     setGuardandoPartido(true);
     setMensaje('');
     try {
@@ -1432,7 +1433,7 @@ export default function Elecciones2027() {
       setPartidoColor('#168eae');
       setPartidoEditandoId(null);
       await cargarPublico(true);
-      setMensaje(partidoEditandoId ? `Se actualizaron los datos de ${nombre}. Se conservó su identificador para mantener vinculadas las listas y los resultados anteriores.` : `El partido ${nombre} quedó guardado en Supabase y ya está disponible para los responsables.`);
+      setMensaje(estabaEditando ? `Se actualizaron los datos de ${nombre}. Se conservó su identificador para mantener vinculadas las listas y los resultados anteriores.` : `El partido ${nombre} quedó guardado en Supabase y ya está disponible para los responsables.`);
     } catch (err) {
       setMensaje(err instanceof Error ? err.message : 'No se pudo guardar el partido.');
     } finally {
