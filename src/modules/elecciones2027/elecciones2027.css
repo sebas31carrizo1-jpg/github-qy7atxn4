@@ -4482,3 +4482,14 @@
  .e27-published-party > span { font-size:11px; }
  .e27-published-party > strong,.e27-published-party > b { font-size:11px; }
 }
+
+
+/* Administración de partidos: edición segura sin perder relaciones */
+.e27-party-edit-note{margin:12px 0 0;color:#607987;font-size:.86rem;line-height:1.55}
+.e27-party-inactive{display:block;color:#b45309;font-size:.72rem;margin-top:3px}
+.admin-party-list .e27-party-row{gap:10px;flex-wrap:wrap}
+.admin-party-list .e27-party-row>span{flex:1;min-width:110px}
+.e27-edit-saved-button{border:1px solid #b9d9e4;background:#f5fbfd;color:#176f89;border-radius:9px;padding:8px 11px;font-weight:700;font-size:.78rem;cursor:pointer}
+.e27-edit-saved-button:hover{background:#e7f5fa}
+.e27-edit-saved-button:focus-visible{outline:3px solid #68b6ce;outline-offset:2px}
+@media(max-width:600px){.admin-party-list .e27-party-row{align-items:center}.e27-edit-saved-button{padding:8px 9px;font-size:.72rem}}
