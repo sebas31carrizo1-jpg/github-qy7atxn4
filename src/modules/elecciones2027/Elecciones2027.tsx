@@ -96,7 +96,7 @@ type Asignacion = {
   elecciones_colegios: Colegio | Colegio[] | null;
 };
 
-type Partido = { id: string; nombre: string; sigla: string; color: string };
+type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean };
 type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; color: string; activo: boolean; orden: number };
 
 type ReportePendiente = {
@@ -574,6 +574,7 @@ export default function Elecciones2027() {
   const [partidoSigla, setPartidoSigla] = useState('');
   const [partidoColor, setPartidoColor] = useState('#2563eb');
   const [guardandoPartido, setGuardandoPartido] = useState(false);
+  const [partidoEditandoId, setPartidoEditandoId] = useState<string | null>(null);
   const [modalidadElectoral, setModalidadElectoral] = useState<'general' | 'paso'>('general');
   const [modalidadPendiente, setModalidadPendiente] = useState<'general' | 'paso'>('general');
   const [guardandoModalidad, setGuardandoModalidad] = useState(false);
@@ -862,7 +863,9 @@ export default function Elecciones2027() {
             return r.json();
           }).catch((e) => { setMensaje(e instanceof Error ? e.message : 'No se pudo cargar la cartografía de circuitos.'); return null; })
         : Promise.resolve(null),
-      supabase.from('elecciones_partidos').select('id,nombre,sigla,color').eq('activo', true),
+      (perfil?.rol === 'administrador_general'
+        ? supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo').order('orden').order('nombre')
+        : supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo').eq('activo', true)),
       supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre'),
       supabase.from('elecciones_configuracion').select('modalidad').eq('id', 1).maybeSingle(),
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
@@ -1412,26 +1415,52 @@ export default function Elecciones2027() {
     setGuardandoPartido(true);
     setMensaje('');
     try {
-      const { data, error: insertError } = await supabase
-        .from('elecciones_partidos')
-        .insert({ nombre, sigla, color: partidoColor, activo: true, orden: partidos.length + 1 })
-        .select('id,nombre,sigla,color')
+      const consultaPartido = partidoEditandoId
+        ? supabase.from('elecciones_partidos').update({ nombre, sigla, color: partidoColor }).eq('id', partidoEditandoId)
+        : supabase.from('elecciones_partidos').insert({ nombre, sigla, color: partidoColor, activo: true, orden: partidos.length + 1 });
+      const { data, error: insertError } = await consultaPartido
+        .select('id,nombre,sigla,color,activo')
         .single();
       if (insertError) {
         if (insertError.code === '23505') throw new Error('Ya existe un partido con ese nombre o sigla.');
         if (insertError.code === '42501') throw new Error('Supabase no autorizó el alta. Revisá la política de Administrador General.');
         throw insertError;
       }
-      setPartidos((actuales) => [...actuales, data as Partido].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+      setPartidos((actuales) => (partidoEditandoId ? actuales.map((p) => p.id === partidoEditandoId ? data as Partido : p) : [...actuales, data as Partido]).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
       setPartidoNombre('');
       setPartidoSigla('');
       setPartidoColor('#168eae');
+      setPartidoEditandoId(null);
       await cargarPublico(true);
-      setMensaje(`El partido ${nombre} quedó guardado en Supabase y ya está disponible para los responsables.`);
+      setMensaje(partidoEditandoId ? `Se actualizaron los datos de ${nombre}. Se conservó su identificador para mantener vinculadas las listas y los resultados anteriores.` : `El partido ${nombre} quedó guardado en Supabase y ya está disponible para los responsables.`);
     } catch (err) {
       setMensaje(err instanceof Error ? err.message : 'No se pudo guardar el partido.');
     } finally {
       setGuardandoPartido(false);
+    }
+  };
+
+  const editarPartido = (partido: Partido) => {
+    setPartidoEditandoId(partido.id);
+    setPartidoNombre(partido.nombre);
+    setPartidoSigla(partido.sigla);
+    setPartidoColor(partido.color || '#168eae');
+    setMensaje('Editando partido existente. Al guardar se conserva su vínculo con listas y resultados.');
+  };
+
+  const cambiarEstadoPartido = async (partido: Partido) => {
+    if (perfil?.rol !== 'administrador_general') return;
+    const nuevoActivo = partido.activo === false;
+    const accion = nuevoActivo ? 'reactivar' : 'desactivar';
+    if (!window.confirm(`¿Querés ${accion} el partido “${partido.nombre}”? No se borrarán sus listas ni resultados históricos.`)) return;
+    try {
+      const { error } = await supabase.from('elecciones_partidos').update({ activo: nuevoActivo }).eq('id', partido.id);
+      if (error) throw error;
+      setPartidos((actuales) => actuales.map((p) => p.id === partido.id ? { ...p, activo: nuevoActivo } : p));
+      await cargarPublico(true);
+      setMensaje(nuevoActivo ? 'Partido reactivado.' : 'Partido desactivado. Se conservaron sus datos históricos.');
+    } catch (err) {
+      setMensaje(err instanceof Error ? err.message : 'No se pudo cambiar el estado del partido.');
     }
   };
 
@@ -3314,15 +3343,19 @@ export default function Elecciones2027() {
                         <small>Modalidad actualmente guardada: {modalidadElectoral === 'paso' ? 'PASO' : 'Elección general'}.</small>
                       </div>
                     </section>
-                    <section className="e27-panel"><span className="e27-kicker">NUEVO PARTIDO POLÍTICO</span>
+                    <section className="e27-panel"><span className="e27-kicker">{partidoEditandoId ? 'EDITAR PARTIDO POLÍTICO' : 'NUEVO PARTIDO POLÍTICO'}</span>
                       <form className="e27-capture-form" onSubmit={guardarPartidoEnSupabase}>
                         <label>Nombre del partido<input value={partidoNombre} onChange={(e) => setPartidoNombre(e.target.value)} placeholder="Nombre completo" required /></label>
                         <label>Sigla<input value={partidoSigla} onChange={(e) => setPartidoSigla(e.target.value.toUpperCase())} placeholder="SIGLA" maxLength={12} required /></label>
                         <label>Color identificatorio<input type="color" value={partidoColor} onChange={(e) => setPartidoColor(e.target.value)} /></label>
                         <div className="e27-winner-line"><i style={{ background: partidoColor }} /><strong>{partidoNombre || 'Vista previa del partido'} {partidoSigla ? `· ${partidoSigla}` : ''}</strong></div>
-                        <button className="e27-white-button" type="submit" disabled={guardandoPartido}>{guardandoPartido ? 'Guardando…' : 'Guardar partido en Supabase'}</button>
+                        <div className="e27-user-edit-buttons">
+                          <button className="e27-white-button" type="submit" disabled={guardandoPartido}>{guardandoPartido ? 'Guardando…' : partidoEditandoId ? 'Guardar cambios' : 'Guardar partido en Supabase'}</button>
+                          {partidoEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setPartidoEditandoId(null); setPartidoNombre(''); setPartidoSigla(''); setPartidoColor('#2563eb'); setMensaje('Edición cancelada.'); }}>Cancelar edición</button>}
+                        </div>
                       </form>
-                      <div className="e27-party-list admin-party-list">{partidos.map((partido) => <div className="e27-party-row" key={partido.id}><i style={{ background: partido.color }} /><span>{partido.nombre}</span><small>{partido.sigla}</small></div>)}{!partidos.length && <div className="e27-empty-state"><strong>No hay partidos registrados</strong><span>Cuando agregues un partido, quedará guardado en Supabase y aparecerá en la carga de escrutinio.</span></div>}</div>
+                      <div className="e27-party-list admin-party-list">{partidos.map((partido) => <div className="e27-party-row" key={partido.id}><i style={{ background: partido.color }} /><span>{partido.nombre}{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}</span><small>{partido.sigla}</small><button type="button" className="e27-edit-saved-button" onClick={() => editarPartido(partido)}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoPartido(partido)}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button></div>)}{!partidos.length && <div className="e27-empty-state"><strong>No hay partidos registrados</strong><span>Cuando agregues un partido, quedará guardado en Supabase y aparecerá en la carga de escrutinio.</span></div>}</div>
+                      <p className="e27-party-edit-note">Para cambiar la denominación de un espacio político, usá “Editar”: se conserva el mismo ID y siguen vinculados sus listas y resultados. Si ya no se presenta, podés desactivarlo sin borrar el historial.</p>
                     </section>
                     <section className="e27-panel">
                       <span className="e27-kicker">ADMINISTRACIÓN DE LISTAS</span>
