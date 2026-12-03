@@ -1179,8 +1179,9 @@ function App() {
               <div className="e27-home-hero-glow" />
               <div className="e27-home-hero-copy">
                 <span className="e27-home-eyebrow"><i /> OBSERVATORIO LA MATANZA · ELECCIONES 2027</span>
-                <div className="e27-home-kicker">PLATAFORMA ELECTORAL DISTRITAL</div>
-                <h1>La Matanza<br /><span>elige su futuro.</span></h1>
+                <div className="e27-home-kicker">PLATAFORMA ELECTORAL MUNICIPAL</div>
+                <h1>Elecciones <span>2027</span></h1>
+                <div className="e27-home-municipio">Municipio de La Matanza</div>
                 <p>Información electoral, participación ciudadana y resultados en un solo lugar. Explorá el territorio, seguí el proceso y consultá cada circuito electoral.</p>
                 <div className="e27-home-actions">
                   <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>Ingresar a Elecciones 2027 <b>→</b></button>
