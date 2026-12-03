@@ -2334,41 +2334,52 @@ export default function Elecciones2027() {
                     const anio=Number(comparativaAnio);
                     // Continuidad de espacios: Unión por la Patria -> Fuerza Patria.
                     // La Libertad Avanza y Juntos por el Cambio mantienen una única identidad histórica.
-                    const base2023=[
-                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:7},
-                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:3},
-                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:2},
+                    // Bancas vigentes al inicio del período 2021-2023, según los datos confirmados.
+                    // Frente de Todos / Unión por la Patria / Fuerza Patria se agrupan como una misma fuerza.
+                    const base2021=[
+                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:6},
+                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:0},
+                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:4},
+                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',bancas:2},
                     ];
+                    const ganadas2023=bancasHistoricas
+                      .filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo)
+                      .map((x:any)=>({
+                        id:x.espacio_clave==='union-por-la-patria'?'fuerza-patria':x.espacio_clave,
+                        partido_nombre:x.partido_nombre==='Unión por la Patria'?'Fuerza Patria':x.partido_nombre,
+                        partido_color:x.partido_color,
+                        bancas:Number(x.bancas||0)
+                      }));
+                    const composicion2023=base2021.map(x=>({...x,bancas:x.bancas+(ganadas2023.find(y=>y.id===x.id)?.bancas||0)}));
                     const ganadas2025=[
                       {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:8},
                       {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:4},
                       {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:0},
+                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',bancas:0},
                     ];
-                    const finales2025=base2023.map(x=>({...x,bancas:x.bancas+(ganadas2025.find(y=>y.id===x.id)?.bancas||0)}));
+                    // En 2025 terminan mandato las 12 bancas elegidas en 2021.
+                    const finales2025=composicion2023.map(x=>({...x,bancas:Math.max(0,x.bancas-(base2021.find(y=>y.id===x.id)?.bancas||0)+(ganadas2025.find(y=>y.id===x.id)?.bancas||0))}));
                     const resultados2027=resultadosHistoricos.filter(x=>x.anio===2027&&x.tipo_eleccion==='general'&&x.categoria==='concejales'&&x.circuito==='TOTAL');
                     const ganadas2027=calcularBancasDHondt(resultados2027,12);
-                    const ganadas=anio===2023
-                      ? bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo)
-                      : anio===2025 ? ganadas2025
-                      : comparativaOrganismo==='concejo_deliberante' ? ganadas2027 : [];
-                    const tabla=anio===2025
-                      ? base2023.map(x=>({...x,previo:x.bancas,renovadas:x.bancas,ganado:ganadas2025.find(y=>y.id===x.id)?.bancas||0,final:x.bancas+(ganadas2025.find(y=>y.id===x.id)?.bancas||0)}))
-                      : anio===2027
-                        ? ganadas2027.map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,previo:null,renovadas:null,ganado:x.bancas,final:null}))
-                        : ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,renovadas:null,ganado:x.bancas,final:null}));
-                    const coloresFinales=anio===2025?finales2025:[];
-                    const asientos=anio===2023
-                      ? ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(12).fill('#d5dee8'))
+                    const ganadas=anio===2023?ganadas2023:anio===2025?ganadas2025:comparativaOrganismo==='concejo_deliberante'?ganadas2027:[];
+                    const composicionActiva=anio===2023?composicion2023:anio===2025?finales2025:[];
+                    const tabla=anio===2023
+                      ? base2021.map(x=>({...x,previo:x.bancas,ganado:ganadas2023.find(y=>y.id===x.id)?.bancas||0,final:x.bancas+(ganadas2023.find(y=>y.id===x.id)?.bancas||0)}))
                       : anio===2025
-                        ? coloresFinales.flatMap(x=>Array.from({length:x.bancas},()=>x.partido_color))
-                        : Array(24).fill('#d5dee8');
+                        ? composicion2023.map(x=>({...x,previo:x.bancas,ganado:ganadas2025.find(y=>y.id===x.id)?.bancas||0,final:finales2025.find(y=>y.id===x.id)?.bancas||0}))
+                        : anio===2027
+                          ? ganadas2027.map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,previo:null,ganado:x.bancas,final:null}))
+                          : [];
+                    const coloresFinales=anio===2025?finales2025:[];
+                    const asientos=anio===2023||anio===2025
+                      ? composicionActiva.flatMap(x=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(Math.max(0,24-composicionActiva.reduce((n,x)=>n+x.bancas,0))).fill('#d5dee8'))
+                      : Array(24).fill('#d5dee8');
                     const totalGanadas=(ganadas as any[]).reduce((n:number,x:any)=>n+Number(x.bancas||0),0);
                     return <>
                       <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>BANCAS RENOVADAS</small><strong>12</strong></div><div><small>BANCAS GANADAS</small><strong>{totalGanadas}</strong></div></div>
                       <div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Composición de 24 bancas del Concejo Deliberante">{Array.from({length:24},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/24);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5dee8'}/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
                       <div className="e27-seat-table"><div className="e27-seat-table-head"><span>FUERZA POLÍTICA</span><span>ANTES</span><span>GANÓ</span><span>FINAL</span></div>{tabla.map((x:any)=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{x.previo===null?'—':x.previo}</strong><strong>{x.ganado>0?'+'+x.ganado:'0'}</strong><strong>{x.final===null?'—':x.final}</strong></div>)}</div>
-                      <small className="e27-data-source">{anio===2023?'Se muestran las bancas adjudicadas en las Generales 2023. La composición previa no está cargada.':anio===2025?'Continuidad de bloques: Unión por la Patria se identifica como Fuerza Patria; La Libertad Avanza y Juntos por el Cambio se cuentan una sola vez. Base previa 7 + 3 + 2; bancas ganadas 8 + 4 + 0.':ganadas.length?'D’Hondt calcula las 12 bancas ganadas en 2027. La composición final requiere identificar cuántas bancas de cada bloque terminan mandato en 2027; no se estiman esas bajas.':'Todavía no hay resultados generales municipales de 2027.'}</small>
-                    </>;
+                      <small className="e27-data-source">{anio===2023?'Composición 2023: se suman las 12 bancas de 2021 a las bancas adjudicadas en las Generales 2023. Frente de Todos, Unión por la Patria y Fuerza Patria se consideran una misma fuerza.':anio===2025?'Composición posterior a 2025: se descuentan las bancas elegidas en 2021 que terminan mandato y se suman las bancas adjudicadas en 2025.':ganadas.length?'D’Hondt calcula las 12 bancas ganadas en 2027. La composición final requiere identificar las bancas que terminan mandato en 2027; no se estiman esas bajas.':'Todavía no hay resultados generales municipales de 2027.'}</small>                    </>;
                   })()}
                 </article>
               </div>
