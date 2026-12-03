@@ -2963,10 +2963,14 @@ export default function Elecciones2027() {
   </div>
 </div>
 
+                <div className="e27-year-switch" role="group" aria-label="Año del mapa de escrutinio">
+                  <button type="button" className={mapaEscrutinioAnio === '2025' ? 'active' : ''} onClick={() => setMapaEscrutinioAnio('2025')} aria-pressed={mapaEscrutinioAnio === '2025'}>2025</button>
+                  <button type="button" className={mapaEscrutinioAnio === '2027' ? 'active' : ''} onClick={() => setMapaEscrutinioAnio('2027')} aria-pressed={mapaEscrutinioAnio === '2027'}>2027</button>
+                </div>
                 <div className="e27-map-wrap e27-map-wrap-circuit-results">
                   <MapaCircuitos
                     data={circuitosGeo}
-                    valores={resultadosCircuitos}
+                    valores={mapaEscrutinioAnio === '2025' ? resultadosCircuitos2025 : resultadosCircuitos}
                     modo="resultados"
                     selectedCircuit={circuitoResultadoSeleccionado}
                     onSeleccionarCircuito={seleccionarCircuito}
@@ -2982,6 +2986,36 @@ export default function Elecciones2027() {
               <aside className={`e27-panel e27-public-summary-panel e27-circuit-results-summary ${circuitoResultadoSeleccionado ? 'has-selected-circuit' : 'has-all-circuits'}`}>
                 <span className="e27-kicker">CONSULTA DE RESULTADOS TERRITORIALES</span>
                 <h2>{circuitoResultadoSeleccionado ? `Información del circuito ${circuitoResultadoSeleccionado}` : 'Resumen municipal · Todos los circuitos'}</h2>
+                {modalidadElectoral !== 'paso' && (
+                  <section className="e27-election-comparison">
+                    <span className="e27-kicker">COMPARACIÓN DE ELECCIONES GENERALES</span>
+                    <h3>{circuitoResultadoSeleccionado ? `Circuito ${circuitoResultadoSeleccionado}` : 'Total municipal'} · 2025 vs. 2027</h3>
+                    {filasComparacion2025.length ? (
+                      <div className="e27-election-comparison-list">
+                        {filasComparacion2025.map((historico) => {
+                          const actual = filasComparacion2027.find((fila) =>
+                            normalizarNombreColegio(fila.nombre) === normalizarNombreColegio(historico.partido_nombre)
+                            || fila.key === historico.espacio_clave
+                          );
+                          const diferencia = actual ? actual.porcentaje - Number(historico.porcentaje) : null;
+                          return (
+                            <article key={historico.id} className="e27-election-comparison-row">
+                              <span><i style={{ background: historico.partido_color }} />{historico.partido_nombre}</span>
+                              <div><small>2025</small><strong>{Number(historico.porcentaje).toFixed(2)}%</strong></div>
+                              <div><small>2027</small><strong>{actual ? `${actual.porcentaje.toFixed(2)}%` : '—'}</strong></div>
+                              <em className={diferencia === null ? 'pending' : diferencia >= 0 ? 'positive' : 'negative'}>
+                                {diferencia === null ? 'Pendiente' : `${diferencia > 0 ? '+' : ''}${diferencia.toFixed(2)} p.p.`}
+                              </em>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="e27-historical-empty"><strong>Referencia 2025 pendiente para este ámbito</strong><span>No hay porcentajes históricos verificados cargados para este circuito.</span></div>
+                    )}
+                    <small className="e27-comparison-note">La comparación usa porcentajes sobre votos escrutados. Los datos no publicados en 2027 se muestran como pendientes.</small>
+                  </section>
+                )}
                 <label className="e27-public-filter">Seleccionar circuito electoral
                   <select
                     value={circuitoResultadoSeleccionado}
