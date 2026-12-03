@@ -439,6 +439,12 @@ function MapaCircuitos({
     const end = [20, 83, 45];
     return `rgb(${start.map((v, i) => Math.round(v + (end[i] - v) * t)).join(',')})`;
   };
+  const mezclarConBlanco = (hex: string, porcentaje: number) => {
+    const limpio = /^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : '1594D2';
+    const rgb = [0, 2, 4].map((i) => parseInt(limpio.slice(i, i + 2), 16));
+    const intensidad = Math.max(0.22, Math.min(1, porcentaje / 65));
+    return `rgb(${rgb.map((v) => Math.round(255 - (255 - v) * intensidad)).join(',')})`;
+  };
 
   return (
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map">
@@ -448,15 +454,16 @@ function MapaCircuitos({
         data={data as never}
         style={(feature) => {
           const props = feature?.properties as Record<string, unknown> | undefined;
-          const codigo = String(props?.circuito ?? props?.CIRCUITO ?? '').trim();
-          const dato = valores[codigo];
+          const codigoOriginal = String(props?.circuito ?? props?.CIRCUITO ?? '').trim();
+          const codigo = codigoOriginal.replace(/^0+/, '');
+          const dato = valores[codigo] || valores[codigoOriginal];
           const seleccionado = Boolean(selectedCircuit) && codigo === selectedCircuit;
           const fill = modo === 'participacion'
             ? colorVerde(dato?.porcentaje ?? 0)
-            : (dato?.color || '#dceef6');
+            : (dato?.color ? mezclarConBlanco(dato.color, dato.porcentaje) : '#e7edf2');
           const intensidad = modo === 'participacion'
             ? 0.85
-            : dato ? 0.28 + Math.min(1, dato.porcentaje / 100) * 0.65 : 0.24;
+            : dato ? 0.92 : 0.55;
           return {
             color: seleccionado ? '#e89a21' : '#526b7e',
             weight: seleccionado ? 4.5 : 1.5,
@@ -467,8 +474,9 @@ function MapaCircuitos({
         }}
         onEachFeature={(feature, layer) => {
           const props = feature.properties as Record<string, unknown> | undefined;
-          const codigo = String(props?.circuito ?? props?.CIRCUITO ?? '').trim() || 'Circuito';
-          const dato = valores[codigo];
+          const codigoOriginal = String(props?.circuito ?? props?.CIRCUITO ?? '').trim() || 'Circuito';
+          const codigo = codigoOriginal.replace(/^0+/, '');
+          const dato = valores[codigo] || valores[codigoOriginal];
           const detalle = modo === 'participacion'
             ? dato
               ? `${dato.porcentaje.toFixed(1)}% de participación · ${numeroAR(dato.votantes || 0)} votantes`
@@ -2293,6 +2301,10 @@ export default function Elecciones2027() {
     return porCircuito;
   }, [historicos2025]);
 
+  const partidosCircuito2025 = circuitoResultadoSeleccionado
+    ? historicos2025.filter((fila) => fila.circuito.replace(/^0+/, '') === circuitoResultadoSeleccionado).sort((a, b) => b.votos - a.votos)
+    : [];
+
   const filasComparacion2025 = historicos2025.filter((fila) =>
     fila.circuito === (circuitoResultadoSeleccionado || 'TOTAL')
   );
@@ -3113,16 +3125,31 @@ export default function Elecciones2027() {
                     </div>
 
                     <div className="e27-circuit-vote-total">
-                      <span>SUMA TOTAL DE VOTOS ESCRUTADOS</span>
-                      <strong>{numeroAR(totalVotosEscrutadosCircuito)}</strong>
+                      <span>{mapaEscrutinioAnio === '2025' ? 'VOTOS REGISTRADOS · ELECCIÓN 2025' : 'SUMA TOTAL DE VOTOS ESCRUTADOS'}</span>
+                      <strong>{mapaEscrutinioAnio === '2025' ? numeroAR(partidosCircuito2025.reduce((s, p) => s + p.votos, 0)) : numeroAR(totalVotosEscrutadosCircuito)}</strong>
                       <small>Partidos + votos en blanco + votos nulos</small>
                     </div>
 
                     <div className="e27-party-results-heading e27-circuit-party-heading">
                       <div><span className="e27-kicker">ESCRUTINIO PUBLICADO</span><h3>Distribución de votos escrutados</h3></div>
-                      <small>{numeroAR(totalVotosEscrutadosCircuito)} votos escrutados</small>
+                      <small>{mapaEscrutinioAnio === '2025' ? 'Resultados históricos por partido' : `${numeroAR(totalVotosEscrutadosCircuito)} votos escrutados`}</small>
                     </div>
-                    {resultadosVotosCircuito.length ? (
+                    {mapaEscrutinioAnio === '2025' ? (
+                      partidosCircuito2025.length ? (
+                        <div className="e27-party-results-list">
+                          {partidosCircuito2025.map((item) => (
+                            <article className="e27-party-result" key={item.id}>
+                              <div className="e27-party-result-line">
+                                <span><i style={{ background: item.partido_color }} />{item.partido_nombre}</span>
+                                <strong>{Number(item.porcentaje).toFixed(2)}%</strong>
+                              </div>
+                              <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, Number(item.porcentaje))}%`, background: item.partido_color }} /></div>
+                              <small>{numeroAR(item.votos)} votos</small>
+                            </article>
+                          ))}
+                        </div>
+                      ) : <div className="e27-empty-state e27-circuit-empty-results"><strong>Sin datos históricos verificados</strong><span>No hay resultados de 2025 cargados para este circuito.</span></div>
+                    ) : resultadosVotosCircuito.length ? (
                       <div className="e27-party-results-list">
                         {resultadosVotosCircuito.map((item) => {
                           const porcentaje = totalVotosEscrutadosCircuito > 0
