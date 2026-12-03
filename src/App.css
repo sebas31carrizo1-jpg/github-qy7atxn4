@@ -5649,3 +5649,30 @@ body,
   .e27-home-municipio { margin-bottom:16px; font-size:24px; line-height:1.2; }
   .e27-home-hero-copy > p { font-size:14px; line-height:1.65; }
 }
+
+
+/* Refuerzo de contraste en la portada móvil: evita que estilos globales apaguen el título */
+.e27-home-hero .e27-home-hero-copy h1,
+.e27-home-hero .e27-home-hero-copy h1:not(span) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .18);
+}
+.e27-home-hero .e27-home-hero-copy h1 span {
+  color: #f3d46c !important;
+  -webkit-text-fill-color: #f3d46c !important;
+}
+.e27-home-hero .e27-home-kicker {
+  color: #8be3ed !important;
+  -webkit-text-fill-color: #8be3ed !important;
+}
+.e27-home-hero .e27-home-municipio {
+  color: #d2f4f7 !important;
+  -webkit-text-fill-color: #d2f4f7 !important;
+}
+.e27-home-hero .e27-home-hero-copy > p {
+  color: #e0edf5 !important;
+  -webkit-text-fill-color: #e0edf5 !important;
+  opacity: 1 !important;
+}
