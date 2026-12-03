@@ -2345,7 +2345,7 @@ export default function Elecciones2027() {
                     const ganadas2023=bancasHistoricas
                       .filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo)
                       .map((x:any)=>({
-                        id:x.espacio_clave==='union-por-la-patria'?'fuerza-patria':x.espacio_clave,
+                        id:x.espacio_clave==='up'?'fuerza-patria':x.espacio_clave==='lla'?'la-libertad-avanza':x.espacio_clave==='jxc'?'juntos-por-el-cambio':x.espacio_clave==='fit-u'?'fit-u':x.espacio_clave,
                         partido_nombre:x.partido_nombre==='Unión por la Patria'?'Fuerza Patria':x.partido_nombre,
                         partido_color:x.partido_color,
                         bancas:Number(x.bancas||0)
