@@ -4507,11 +4507,12 @@
 @media(max-width:520px){.e27-seat-table-2027 .e27-seat-table-head,.e27-seat-table-2027 .e27-seat-table-row{grid-template-columns:minmax(90px,1fr) repeat(5,minmax(29px,auto));gap:2px;padding:9px 4px}.e27-seat-table-2027 .e27-seat-table-head{font-size:6px}.e27-seat-table-2027 .e27-seat-table-row{font-size:9px}.e27-seat-table-2027 .e27-seat-table-row strong{font-size:10px}}
 
 
-/* Selector compacto de mapas históricos y comparación de Generales 2025–2027 */
-.e27-year-switch{display:flex;justify-content:center;gap:10px;margin:0 0 12px}
-.e27-year-switch button{width:48px;height:48px;border:1px solid #3a566e;border-radius:50%;background:#132238;color:#a9bfd1;font-size:12px;font-weight:800;cursor:pointer;transition:all .18s ease}
-.e27-year-switch button:hover{border-color:#62d1c5;color:#eaf8f7}
-.e27-year-switch button.active{border-color:#62d1c5;background:#1b5559;color:#eafffb;box-shadow:0 0 0 3px #62d1c522}
+/* Selector visual de año: dos controles circulares, no botones ovalados */
+.e27-year-switch{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 16px}
+.e27-year-switch button{position:relative;display:grid;place-items:center;width:58px;height:58px;padding:0;border:1px solid #d5e1eb;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff 0%,#edf4f9 72%,#e4edf5 100%);color:#50677d;font-size:14px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 12px #14283a16,inset 0 1px 0 #fff;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.e27-year-switch button::after{content:"";position:absolute;inset:4px;border:1px solid #ffffffb8;border-radius:50%;pointer-events:none}
+.e27-year-switch button:hover{transform:translateY(-2px);box-shadow:0 7px 16px #14283a24;border-color:#93b3ca}
+.e27-year-switch button.active{border-color:#1687b7;background:radial-gradient(circle at 32% 22%,#59c4dc 0%,#1687b7 62%,#12638f 100%);color:#fff;box-shadow:0 5px 15px #087da744,0 0 0 4px #1687b71c}
 .e27-election-comparison{margin:17px 0;padding:14px;border:1px solid #304a62;border-radius:10px;background:#101e31}
 .e27-election-comparison h3{margin:5px 0 12px;color:#eaf3fa;font-size:13px}
 .e27-election-comparison-list{display:flex;flex-direction:column;gap:7px}
@@ -4527,4 +4528,4 @@
 .e27-election-comparison-row em.negative{color:#f08a8a}
 .e27-election-comparison-row em.pending{color:#91a7bd}
 .e27-comparison-note{display:block;margin-top:10px;color:#8299ae;font-size:9px;line-height:1.5}
-@media(max-width:560px){.e27-election-comparison{padding:10px}.e27-election-comparison-row{grid-template-columns:minmax(90px,1.25fr) repeat(2,minmax(48px,.65fr)) minmax(56px,.75fr);gap:5px}.e27-election-comparison-row>span{font-size:9px}.e27-election-comparison-row strong{font-size:10px}.e27-year-switch button{width:44px;height:44px}}
+@media(max-width:560px){.e27-election-comparison{padding:10px}.e27-election-comparison-row{grid-template-columns:minmax(90px,1.25fr) repeat(2,minmax(48px,.65fr)) minmax(56px,.75fr);gap:5px}.e27-election-comparison-row>span{font-size:9px}.e27-election-comparison-row strong{font-size:10px}.e27-year-switch{gap:16px}.e27-year-switch button{width:54px;height:54px;font-size:13px}}
