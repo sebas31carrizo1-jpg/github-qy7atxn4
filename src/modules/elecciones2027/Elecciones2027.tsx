@@ -443,7 +443,7 @@ function MapaCircuitos({
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map">
       <AjustarMapa data={data} circuito={selectedCircuit} />
       <GeoJSON
-        key={`${modo}-${Object.keys(valores).length}-${selectedCircuit}`}
+        key={`${modo}-${Object.entries(valores).map(([codigo, dato]) => `${codigo}:${dato.partido || ""}:${dato.porcentaje}:${dato.votos || 0}`).join("|")}-${selectedCircuit}`}
         data={data as never}
         style={(feature) => {
           const props = feature?.properties as Record<string, unknown> | undefined;
