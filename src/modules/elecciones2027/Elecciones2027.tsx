@@ -488,6 +488,25 @@ function MapaCircuitos({
   );
 }
 
+const RESULTADOS_2025_CONCEJALES: ResultadoComparativo[] = [
+  {id:'2025-fp',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',votos:359389,porcentaje:52.86,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-lla',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',votos:196559,porcentaje:28.91,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-fit',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fit-u',partido_nombre:'Frente de Izquierda y de Trabajadores-Unidad',partido_color:'#D34A4A',votos:52815,porcentaje:7.77,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-na',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'nuevos-aires',partido_nombre:'Nuevos Aires',partido_color:'#159C8C',votos:21671,porcentaje:3.19,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-sba',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'somos-buenos-aires',partido_nombre:'Somos Buenos Aires',partido_color:'#C28A42',votos:10022,porcentaje:1.47,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-uy',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'union-y-libertad',partido_nombre:'Unión y Libertad',partido_color:'#7A8794',votos:7756,porcentaje:1.14,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-pot',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'potencia',partido_nombre:'Potencia',partido_color:'#8C6BB1',votos:6321,porcentaje:0.93,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-po',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'politica-obrera',partido_nombre:'Política Obrera',partido_color:'#B84A4A',votos:5543,porcentaje:0.82,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-ul',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'union-liberal',partido_nombre:'Unión Liberal',partido_color:'#6C8A9E',votos:4098,porcentaje:0.6,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-mas',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'mas',partido_nombre:'Movimiento Avanzada Socialista',partido_color:'#B45C8C',votos:3986,porcentaje:0.59,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-pff',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'patriota-federal',partido_nombre:'Frente Patriota Federal',partido_color:'#8D6572',votos:3227,porcentaje:0.47,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-lib',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'partido-libertario',partido_nombre:'Partido Libertario',partido_color:'#4C8BBD',votos:2254,porcentaje:0.33,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-cp',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'construyendo-porvenir',partido_nombre:'Construyendo Porvenir',partido_color:'#7C9B70',votos:2205,porcentaje:0.32,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-vr',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'valores-republicanos',partido_nombre:'Valores Republicanos',partido_color:'#9A8B52',votos:1873,porcentaje:0.28,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-tdt',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'tiempo-de-todos',partido_nombre:'Tiempo de Todos',partido_color:'#6E8D84',votos:1829,porcentaje:0.27,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'},
+  {id:'2025-ecv',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'es-con-vos',partido_nombre:'Es con Vos, Es con Nosotros',partido_color:'#8C8C8C',votos:326,porcentaje:0.05,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'general'}
+];
+
 function calcularBancasDHondt(filas: ResultadoComparativo[], bancasARepartir: number) {
   const votos = filas.filter(x => Number(x.votos) > 0).map(x => ({ clave:x.espacio_clave, nombre:x.partido_nombre, color:x.partido_color, votos:Number(x.votos), bancas:0 }));
   for (let i=0;i<bancasARepartir;i++) {
@@ -2299,7 +2318,7 @@ export default function Elecciones2027() {
                   <span className="e27-kicker">RESULTADOS MUNICIPALES</span>
                   <h3>{comparativaCategoria === 'concejales' ? 'Concejales' : 'Consejeros escolares'} · {comparativaAnio}</h3>
                   {(() => {
-                    const filas = resultadosHistoricos.filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.categoria===comparativaCategoria&&x.circuito==='TOTAL').sort((a,b)=>b.votos-a.votos);
+                    const filas = [...resultadosHistoricos.filter(x=>!(x.anio===2025&&x.tipo_eleccion==='general'&&x.categoria==='concejales')), ...RESULTADOS_2025_CONCEJALES].filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.categoria===comparativaCategoria&&x.circuito==='TOTAL').sort((a,b)=>b.votos-a.votos);
                     return filas.length ? <div className="e27-historical-results">{filas.map(x=><div className="e27-historical-row" key={x.id}><span><i style={{background:x.partido_color}} />{x.partido_nombre}</span><strong>{Number(x.porcentaje).toFixed(2)}%</strong><small>{numeroAR(Number(x.votos))} votos</small><em>{x.verificado?'Fuente verificada':'Pendiente de verificación'} · {x.fuente||'Sin fuente registrada'}</em></div>)}</div> : <div className="e27-historical-empty"><strong>Datos históricos pendientes</strong><span>No hay resultados cargados para esta combinación de año, instancia y categoría.</span></div>;
                   })()}
                 </article>
@@ -2313,21 +2332,33 @@ export default function Elecciones2027() {
                   </label>
                   {(() => {
                     const anio=Number(comparativaAnio);
-                    const base2023=[{id:'up',partido_nombre:'Unión por la Patria',partido_color:'#1594D2',bancas:7},{id:'lla',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:3},{id:'jxc',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:2}];
-                    const nuevas2025=[{id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:8},{id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:4}];
-                    const consolidar=(items:any[])=>items.reduce((acc:any[],x:any)=>{const id=x.id==='up'?'fuerza-patria':x.id;const nombre=x.id==='up'?'Fuerza Patria':x.partido_nombre;const found=acc.find(y=>y.id===id);if(found)found.bancas+=x.bancas;else acc.push({id,partido_nombre:nombre,partido_color:x.partido_color,bancas:x.bancas});return acc;},[]);
-                    const prev=anio===2025?base2023:anio===2027?consolidar([...base2023,...nuevas2025]):[];
+                    const base2023=[
+                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:13},
+                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:4},
+                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:5},
+                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',bancas:2},
+                    ];
+                    const renovadas2025=[
+                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',previo:13,renovadas:6,ganadas:8,final:15},
+                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',previo:4,renovadas:0,ganadas:4,final:8},
+                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',previo:5,renovadas:4,ganadas:0,final:1},
+                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',previo:2,renovadas:2,ganadas:0,final:0},
+                    ];
                     const resultados2027=resultadosHistoricos.filter(x=>x.anio===2027&&x.tipo_eleccion==='general'&&x.categoria==='concejales'&&x.circuito==='TOTAL');
-                    const ganadas=anio===2023?bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo):anio===2025?nuevas2025:comparativaOrganismo==='concejo_deliberante'?calcularBancasDHondt(resultados2027,12):[];
-                    const finales=anio===2025?consolidar([...base2023,...nuevas2025]):anio===2027&&ganadas.length?consolidar([...prev,...ganadas.map((x:any)=>({id:x.espacio_clave||x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color||x.color,bancas:x.bancas}))]):[];
-                    const tabla=anio===2023?ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,ganado:x.bancas,final:null})): (finales.length?finales:consolidar([...base2023,...nuevas2025])).map((x:any)=>({ ...x, previo:prev.find((y:any)=>y.id===x.id)?.bancas||0, ganado:(ganadas as any[]).find((y:any)=>(y.id||y.espacio_clave)===x.id)?.bancas||0, final:x.bancas }));
-                    const colors=anio===2023?ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)):finales.length?finales.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)):consolidar([...base2023,...nuevas2025]).flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color));
-                    const asientos=anio===2023?colors.concat(Array(12).fill('#d5dee8')):colors.concat(Array(Math.max(0,24-colors.length)).fill('#d5dee8'));
+                    const ganadas2027=calcularBancasDHondt(resultados2027,12);
+                    const ganadas=anio===2023?bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo):anio===2025?renovadas2025.map(x=>({id:x.id,espacio_clave:x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color,bancas:x.ganadas})):comparativaOrganismo==='concejo_deliberante'?ganadas2027:[];
+                    const finales2025=renovadas2025.filter(x=>x.final>0).map(x=>({id:x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color,bancas:x.final}));
+                    const prev2027=finales2025;
+                    const finales2027=ganadas2027.length?prev2027.map(x=>{const nueva=ganadas2027.find(y=>y.clave===x.id);return {...x,bancas:Math.max(0,x.bancas+(nueva?.bancas||0)-(12===12? (x.id==='fuerza-patria'?6:x.id==='juntos-por-el-cambio'?4:x.id==='fit-u'?2:0):0))};}).concat(ganadas2027.filter(x=>!prev2027.some(y=>y.id===x.clave)).map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,bancas:x.bancas}))).filter(x=>x.bancas>0):[];
+                    const filasFinales=anio===2025?finales2025:anio===2027?finales2027:[];
+                    const tabla=anio===2025?renovadas2025.map(x=>({...x,previo:x.previo,ganado:x.ganadas,final:x.final})):anio===2027?filasFinales.map(x=>{const p=prev2027.find(y=>y.id===x.id);const nueva=ganadas2027.find(y=>y.clave===x.id);return {...x,previo:p?.bancas||0,renovadas: p?.id==='fuerza-patria'?6:p?.id==='juntos-por-el-cambio'?4:p?.id==='fit-u'?2:0,ganado:nueva?.bancas||0,final:x.bancas};}):ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,renovadas:null,ganado:x.bancas,final:null}));
+                    const coloresFinales=anio===2025?finales2025:anio===2027?filasFinales:[];
+                    const asientos=anio===2023?ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(12).fill('#d5dee8')):coloresFinales.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(Math.max(0,24-coloresFinales.reduce((n:number,x:any)=>n+x.bancas,0))).fill('#d5dee8'));
                     const totalGanadas=(ganadas as any[]).reduce((n:number,x:any)=>n+Number(x.bancas||0),0);
                     return <>
-                      <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>RENOVACIÓN</small><strong>12</strong></div><div><small>ASIGNADAS EN LA ELECCIÓN</small><strong>{totalGanadas}</strong></div></div>
+                      <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>BANCAS RENOVADAS</small><strong>12</strong></div><div><small>BANCAS GANADAS</small><strong>{totalGanadas}</strong></div></div>
                       <div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Composición de 24 bancas del Concejo Deliberante">{Array.from({length:24},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/24);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5dee8'}/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
-                      <div className="e27-seat-table"><div className="e27-seat-table-head"><span>PARTIDO / BLOQUE</span><span>ANTES</span><span>GANÓ</span><span>FINAL</span></div>{tabla.map((x:any)=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{x.previo===null?'—':x.previo}</strong><strong>{x.ganado>0?'+'+x.ganado:'0'}</strong><strong>{x.final===null?'—':x.final}</strong></div>)}</div>
+                      <div className="e27-seat-table"><div className="e27-seat-table-head"><span>FUERZA POLÍTICA</span><span>ANTES</span><span>RENOVÓ</span><span>GANÓ</span><span>FINAL</span></div>{tabla.map((x:any)=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{x.previo===null?'—':x.previo}</strong><strong>{x.renovadas===null?'—':x.renovadas}</strong><strong>{x.ganado>0?'+'+x.ganado:'0'}</strong><strong>{x.final===null?'—':x.final}</strong></div>)}</div>
                       <small className="e27-data-source">{anio===2023?'Se muestran las 12 bancas asignadas en 2023. El detalle de las 12 bancas previas requiere datos de la composición anterior.':anio===2025?'Composición final: 12 bancas provenientes de 2023 más las 12 adjudicadas en 2025. Unión por la Patria se vincula con Fuerza Patria como continuidad del espacio.':ganadas.length?'La distribución de las 12 bancas de 2027 se calcula mediante D’Hondt con los resultados generales municipales cargados.':'Todavía no hay resultados generales municipales de 2027; se conserva la composición de referencia posterior a 2025.'}</small>
                     </>;
                   })()}
