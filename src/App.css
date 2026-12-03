@@ -5636,3 +5636,16 @@ body,
 .e27-home-stats-note p { margin:0; color:#718899; font-size:10px; line-height:1.7; }
 @media(max-width:850px) { .e27-home-hero { padding:38px 30px 60px; } .e27-home-hero-art { flex-basis:220px; transform:scale(.82); } .e27-home-tools-grid { grid-template-columns:1fr; } .e27-home-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .e27-home-hero { min-height:auto; padding:30px 22px 60px; } .e27-home-hero-art { display:none; } .e27-home-hero h1 { font-size:44px; letter-spacing:-2px; } .e27-home-hero-bottom { padding:12px 22px; gap:8px; font-size:7px; flex-wrap:wrap; } .e27-home-section-heading { display:block; } .e27-home-section-heading p { margin-top:9px; } .e27-home-main-card { gap:13px; padding:16px; } .e27-home-card-icon { flex-basis:52px; height:52px; } .e27-home-card-copy strong { font-size:18px; } .e27-home-stats { grid-template-columns:1fr 1fr; } .e27-home-stats > div { padding:15px; } .e27-home-stats-note { grid-column:1/-1; } }
+
+
+/* Jerarquía del título principal: Elecciones 2027 · Municipio de La Matanza */
+.e27-home-hero-kicker { margin-top:30px; color:#6ed0df; font-size:10px; font-weight:850; letter-spacing:3px; }
+.e27-home-hero h1 { margin:12px 0 8px; color:#f7fbff; font-size:clamp(52px,7vw,82px); line-height:1; letter-spacing:-3px; font-weight:900; }
+.e27-home-hero h1 span { color:#f0d16a; }
+.e27-home-municipio { margin:0 0 18px; color:#b8e7ef; font-size:clamp(21px,3vw,31px); line-height:1.15; font-weight:750; letter-spacing:-.5px; }
+@media(max-width:620px) {
+  .e27-home-kicker { margin-top:27px; font-size:9px; letter-spacing:2.2px; }
+  .e27-home-hero h1 { margin:12px 0 8px; font-size:clamp(48px,13vw,66px); line-height:1.02; letter-spacing:-2px; }
+  .e27-home-municipio { margin-bottom:16px; font-size:24px; line-height:1.2; }
+  .e27-home-hero-copy > p { font-size:14px; line-height:1.65; }
+}
