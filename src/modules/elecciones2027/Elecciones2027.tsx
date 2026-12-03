@@ -2264,13 +2264,18 @@ export default function Elecciones2027() {
                 <p>Resultados, participación y composición legislativa. Las comparaciones se separan por tipo de elección; cuando no hay datos cargados, se informa como pendiente y no se estiman cifras.</p>
                 <div className="e27-comparativa-controls">
                   <label>AÑO
-                    <select value={comparativaAnio} onChange={e=>setComparativaAnio(e.target.value as typeof comparativaAnio)}>
+                    <select value={comparativaAnio} onChange={e=>{
+                      const anio=e.target.value as typeof comparativaAnio;
+                      setComparativaAnio(anio);
+                      if(anio==='2025') setComparativaTipo('general');
+                    }}>
                       <option value="2023">2023</option><option value="2025">2025</option><option value="2027">2027</option>
                     </select>
                   </label>
                   <label>INSTANCIA
-                    <select value={comparativaTipo} onChange={e=>setComparativaTipo(e.target.value as typeof comparativaTipo)}>
-                      <option value="paso">PASO</option><option value="general">Generales</option><option value="balotaje">Balotaje</option>
+                    <select value={comparativaTipo} onChange={e=>setComparativaTipo(e.target.value as 'paso'|'general')}>
+                      {comparativaAnio!=='2025' && <option value="paso">PASO</option>}
+                      <option value="general">Generales</option>
                     </select>
                   </label>
                   <label>CATEGORÍA
