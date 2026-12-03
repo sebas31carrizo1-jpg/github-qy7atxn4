@@ -2997,7 +2997,7 @@ export default function Elecciones2027() {
                 <label className="e27-public-filter">Ver participación
                   <select value={circuitoSeleccionado} onChange={(e) => seleccionarCircuito(e.target.value)}>
                     <option value="">Participación total</option>
-                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>)}
+                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={normalizarCodigoCircuito(codigo)}>{etiquetaCircuito(codigo)}</option>)}
                   </select>
                 </label>
                 {circuitoSeleccionado ? (
