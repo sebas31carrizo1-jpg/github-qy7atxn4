@@ -3131,7 +3131,7 @@ export default function Elecciones2027() {
                     <div className="e27-circuit-vote-total">
                       <span>{mapaEscrutinioAnio === '2025' ? 'VOTOS REGISTRADOS · ELECCIÓN 2025' : 'SUMA TOTAL DE VOTOS ESCRUTADOS'}</span>
                       <strong>{mapaEscrutinioAnio === '2025' ? numeroAR(partidosCircuito2025.reduce((s, p) => s + p.votos, 0)) : numeroAR(totalVotosEscrutadosCircuito)}</strong>
-                      <small>Partidos + votos en blanco + votos nulos</small>
+                      <small>{mapaEscrutinioAnio === '2025' ? 'Votos registrados de los tres partidos' : 'Partidos + votos en blanco + votos nulos'}</small>
                     </div>
 
                     <div className="e27-party-results-heading e27-circuit-party-heading">
@@ -3192,16 +3192,16 @@ export default function Elecciones2027() {
                     </div>
                     )}
 
-                    <div className="e27-public-mini-stats e27-circuit-result-stats">
-                      <article><small>MESAS CONFIGURADAS</small><strong>{numeroAR(mesasCircuitoResultados.length)}</strong></article>
-                      <article><small>MESAS CON ESCRUTINIO</small><strong>{numeroAR(mesasCircuitoConEscrutinio)}</strong></article>
-                      {mapaEscrutinioAnio === '2027' && (
-<article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacionResultado)}</strong></article>
-                      )}
-                      <article><small>ESTABLECIMIENTOS</small><strong>{numeroAR(colegiosCircuitoResultados.length)}</strong></article>
-                    </div>
+                    {mapaEscrutinioAnio === '2027' && (
+                    <>
+                      <div className="e27-public-mini-stats e27-circuit-result-stats">
+                        <article><small>MESAS CONFIGURADAS</small><strong>{numeroAR(mesasCircuitoResultados.length)}</strong></article>
+                        <article><small>MESAS CON ESCRUTINIO</small><strong>{numeroAR(mesasCircuitoConEscrutinio)}</strong></article>
+                        <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacionResultado)}</strong></article>
+                        <article><small>ESTABLECIMIENTOS</small><strong>{numeroAR(colegiosCircuitoResultados.length)}</strong></article>
+                      </div>
 
-                    <div className="e27-selected-circuit-closure">
+                      <div className="e27-selected-circuit-closure">
                       <div className="e27-closure-heading">
                         <div><span className="e27-kicker">CIERRE DE MESAS</span><h3>Avance del escrutinio</h3></div>
                         <strong>{mesasCircuitoResultados.length ? `${(mesasCircuitoConEscrutinio / mesasCircuitoResultados.length * 100).toFixed(1)}%` : '—'}</strong>
@@ -3211,6 +3211,8 @@ export default function Elecciones2027() {
                       </div>
                       <p>{numeroAR(mesasCircuitoConEscrutinio)} de {numeroAR(mesasCircuitoResultados.length)} mesas con escrutinio publicado.</p>
                     </div>
+                    </>
+                    )}
 
 
                   </>
