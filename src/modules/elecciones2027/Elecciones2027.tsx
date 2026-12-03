@@ -2369,7 +2369,7 @@ export default function Elecciones2027() {
                       const actual=finales2025.find(y=>y.id===x.id)?.bancas||0;
                       const renueva=ganadas2023.find(y=>y.id===x.id)?.bancas||0;
                       const conserva=Math.max(0,actual-renueva);
-                      const adquiridas=ganadas2027.find(y=>y.clave===x.id)?.bancas||0;
+                      const adquiridas=ganadas2027.find(y=>(y.clave==='up'?'fuerza-patria':y.clave==='lla'?'la-libertad-avanza':y.clave==='jxc'?'juntos-por-el-cambio':y.clave==='fit-u'?'fit-u':y.clave)===x.id)?.bancas||0;
                       return {...x,actual,renueva,conserva,adquiridas,proyectado:conserva+adquiridas};
                     });
                     const tabla=anio===2023
