@@ -117,6 +117,8 @@ type ReportePendiente = {
   votos_blancos?: number;
   votos_nulos?: number;
   totalVotos?: number;
+  acta_url?: string | null;
+  acta_signed_url?: string | null;
   tipo: 'participacion' | 'escrutinio';
 };
 
@@ -745,6 +747,7 @@ export default function Elecciones2027() {
   const [votos, setVotos] = useState<Record<string, string>>({});
   const [blancos, setBlancos] = useState('0');
   const [nulos, setNulos] = useState('0');
+  const [fotoActa, setFotoActa] = useState<File | null>(null);
   const [estadoConexion, setEstadoConexion] = useState<'comprobando' | 'conectado' | 'error'>('comprobando');
   const [seccionAdmin, setSeccionAdmin] = useState<'inicio' | 'responsables' | 'usuarios' | 'partidos' | 'colegios' | 'escrutinio'>('inicio');
   const [colegioEditandoId, setColegioEditandoId] = useState<string | null>(null);
@@ -1334,7 +1337,7 @@ export default function Elecciones2027() {
         .select('id,mesa_id,user_id,estado,creado_en,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_participacion_franjas(hora,votantes)')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color))')
+        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color))')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
     ]);
     const userIds = [...new Set([...(part.data ?? []), ...(escr.data ?? [])].map((r: any) => String(r.user_id)).filter(Boolean))];
@@ -1370,7 +1373,13 @@ export default function Elecciones2027() {
           tipo,
         } as ReportePendiente;
       });
-    setReportes([...normalizar(part.data, 'participacion'), ...normalizar(escr.data, 'escrutinio')]);
+    const reportesNormalizados = [...normalizar(part.data, 'participacion'), ...normalizar(escr.data, 'escrutinio')];
+    const reportesConActa = await Promise.all(reportesNormalizados.map(async (reporte: any) => {
+      if (reporte.tipo !== 'escrutinio' || !reporte.acta_url) return reporte;
+      const { data } = await supabase.storage.from('elecciones-actas').createSignedUrl(reporte.acta_url, 60 * 30);
+      return { ...reporte, acta_signed_url: data?.signedUrl || null };
+    }));
+    setReportes(reportesConActa);
     if (part.error || escr.error || perfilesResponse.error) setMensaje('No se pudieron consultar todos los datos de los reportes pendientes. Revisá las políticas y relaciones de Supabase.');
   }, []);
 
@@ -1739,12 +1748,21 @@ export default function Elecciones2027() {
 
   const aprobarReporte = async (r: ReportePendiente) => {
     setMensaje('');
+    if (r.tipo === 'escrutinio' && !r.acta_url) {
+      setMensaje('No se puede aprobar: el reporte de escrutinio no tiene una foto del acta adjunta.');
+      return;
+    }
     const tabla = r.tipo === 'participacion' ? 'elecciones_reportes_participacion' : 'elecciones_reportes_escrutinio';
-    const { error: updateError } = await supabase.from(tabla).update({ estado: 'publicado', actualizado_en: new Date().toISOString() }).eq('id', r.id);
+    const { data, error: updateError } = await supabase.from(tabla)
+      .update({ estado: 'publicado', actualizado_en: new Date().toISOString() })
+      .eq('id', r.id).eq('estado', 'pendiente').select('id,estado').maybeSingle();
     if (updateError) { setMensaje(`No se pudo aprobar: ${updateError.message}`); return; }
-    setMensaje('Reporte aprobado y publicado.');
-    await cargarReportesAdmin();
-    await cargarPublico();
+    if (!data || data.estado !== 'publicado') {
+      setMensaje('No se confirmó la publicación. Actualizá los reportes y verificá los permisos de administración.');
+      return;
+    }
+    await Promise.all([cargarReportesAdmin(), cargarPublico(true)]);
+    setMensaje('Reporte aprobado y publicado. El avance territorial y municipal fue actualizado.');
   };
 
   const guardarElectoresMesa = async (mesa: Mesa) => {
