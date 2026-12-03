@@ -305,11 +305,31 @@ function MapaColegios({
     .map(([key, resultado]) => `${key}:${resultado.partido_id}:${resultado.porcentaje.toFixed(2)}`)
     .join('|');
 
+  const anillosMunicipales = (municipio?.features ?? []).flatMap((feature) => {
+    const geometry = feature.geometry;
+    if (geometry.type === 'Polygon') return [geometry.coordinates[0]];
+    if (geometry.type === 'MultiPolygon') return geometry.coordinates.map((polygon) => polygon[0]);
+    return [];
+  });
+  const mascaraExterior: FeatureCollection | null = anillosMunicipales.length ? {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: { tipo: 'mascara-exterior-municipal' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [[-180, -90], [180, -90], [180, 90], [-180, 90], [-180, -90]],
+          ...anillosMunicipales,
+        ],
+      },
+    }],
+  } : null;
+
   return (
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map e27-map-college-only">
       <AjustarMapa data={municipio ?? data} />
       <CentrarPoligonoColegio data={data} colegioSeleccionado={colegioSeleccionado} />
-      {municipio && <GeoJSON data={municipio as never} style={() => ({ color: '#174b67', weight: 2.2, opacity: 0.95, fillColor: '#e8f5fa', fillOpacity: 0.12, interactive: false })} />}
       <GeoJSON
         key={firmaResultados}
         data={data as never}
@@ -348,6 +368,30 @@ function MapaColegios({
           layer.on('click', () => onSeleccionar(name));
         }}
       />
+      {mascaraExterior && <GeoJSON
+        data={mascaraExterior as never}
+        style={() => ({
+          stroke: false,
+          color: '#edf7fa',
+          weight: 0,
+          opacity: 0,
+          fillColor: '#edf7fa',
+          fillOpacity: 1,
+          interactive: false,
+          fillRule: 'evenodd',
+        })}
+      />}
+      {municipio && <GeoJSON
+        data={municipio as never}
+        style={() => ({
+          color: '#174b67',
+          weight: 2.2,
+          opacity: 0.95,
+          fillColor: '#e8f5fa',
+          fillOpacity: 0.12,
+          interactive: false,
+        })}
+      />}
     </MapContainer>
   );
 }
