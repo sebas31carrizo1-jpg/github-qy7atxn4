@@ -2302,8 +2302,11 @@ export default function Elecciones2027() {
     return porCircuito;
   }, [historicos2025]);
 
+  const codigoCircuitoHistoricoSeleccionado = circuitoResultadoSeleccionado.replace(/^0+/, '');
   const partidosCircuito2025 = circuitoResultadoSeleccionado
-    ? historicos2025.filter((fila) => fila.circuito.replace(/^0+/, '') === circuitoResultadoSeleccionado).sort((a, b) => b.votos - a.votos)
+    ? historicos2025
+        .filter((fila) => fila.circuito.replace(/^0+/, '') === codigoCircuitoHistoricoSeleccionado)
+        .sort((a, b) => b.votos - a.votos)
     : [];
 
   const filasComparacion2025 = historicos2025.filter((fila) =>
@@ -3071,7 +3074,7 @@ export default function Elecciones2027() {
                 <div className="e27-party-legend">
                   {partidos.map((partido) => <span key={partido.id}><i style={{ background: partido.color }} />{partido.nombre}</span>)}
                 </div>
-                {!Object.keys(resultadosCircuitos).length && <div className="e27-map-caption">Todavía no hay escrutinios publicados. Al aprobarse las cargas, los circuitos se colorearán según los votos de cada partido.</div>}
+                {mapaEscrutinioAnio === '2027' && !Object.keys(resultadosCircuitos).length && <div className="e27-map-caption">Todavía no hay escrutinios publicados. Al aprobarse las cargas, los circuitos se colorearán según los votos de cada partido.</div>}
                 {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
               </section>
 
@@ -3175,6 +3178,7 @@ export default function Elecciones2027() {
                       </div>
                     )}
 
+                    {mapaEscrutinioAnio === '2027' && (
                     <div className="e27-circuit-turnout-block">
                       <div className="e27-circuit-turnout-number">
                         <strong>{habilitadosCircuitoResultado > 0 ? `${Math.round(porcentajeParticipacionCircuitoResultado)}%` : '—'}</strong>
@@ -3186,11 +3190,14 @@ export default function Elecciones2027() {
                         <span>de {numeroAR(habilitadosCircuitoResultado)} electores habilitados</span>
                       </div>
                     </div>
+                    )}
 
                     <div className="e27-public-mini-stats e27-circuit-result-stats">
                       <article><small>MESAS CONFIGURADAS</small><strong>{numeroAR(mesasCircuitoResultados.length)}</strong></article>
                       <article><small>MESAS CON ESCRUTINIO</small><strong>{numeroAR(mesasCircuitoConEscrutinio)}</strong></article>
-                      <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacionResultado)}</strong></article>
+                      {mapaEscrutinioAnio === '2027' && (
+<article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasCircuitoConParticipacionResultado)}</strong></article>
+                      )}
                       <article><small>ESTABLECIMIENTOS</small><strong>{numeroAR(colegiosCircuitoResultados.length)}</strong></article>
                     </div>
 
