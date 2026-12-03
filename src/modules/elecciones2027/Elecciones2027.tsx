@@ -167,7 +167,7 @@ function AjustarMapa({ data, circuito = '' }: { data: FeatureCollection | null; 
     const features = circuito
       ? data.features.filter((feature) => {
           const props = feature.properties as Record<string, unknown> | null;
-          return String(props?.circuito ?? props?.CIRCUITO ?? '').trim() === circuito;
+          return normalizarCodigoCircuito(String(props?.circuito ?? props?.CIRCUITO ?? '')) === normalizarCodigoCircuito(circuito);
         })
       : data.features;
     if (!features.length) return;
@@ -445,8 +445,12 @@ const LOCALIDADES_POR_CIRCUITO: Record<string, string> = {
   '635F': '20 de Junio',
 };
 
-const etiquetaCircuito = (codigo: string) =>
-  `Circuito ${codigo} (${LOCALIDADES_POR_CIRCUITO[codigo] || 'localidad no especificada'})`;
+const normalizarCodigoCircuito = (codigo: string) => String(codigo || '').trim().replace(/^0+/, '');
+
+const etiquetaCircuito = (codigo: string) => {
+  const codigoNormalizado = normalizarCodigoCircuito(codigo);
+  return `Circuito ${codigoNormalizado} (${LOCALIDADES_POR_CIRCUITO[codigoNormalizado] || 'localidad no especificada'})`;
+};
 
 function MapaCircuitos({
   data,
@@ -486,7 +490,7 @@ function MapaCircuitos({
         style={(feature) => {
           const props = feature?.properties as Record<string, unknown> | undefined;
           const codigoOriginal = String(props?.circuito ?? props?.CIRCUITO ?? '').trim();
-          const codigo = codigoOriginal.replace(/^0+/, '');
+          const codigo = normalizarCodigoCircuito(codigoOriginal);
           const dato = valores[codigo] || valores[codigoOriginal];
           const seleccionado = Boolean(selectedCircuit) && codigo === selectedCircuit;
           const fill = modo === 'participacion'
@@ -506,7 +510,7 @@ function MapaCircuitos({
         onEachFeature={(feature, layer) => {
           const props = feature.properties as Record<string, unknown> | undefined;
           const codigoOriginal = String(props?.circuito ?? props?.CIRCUITO ?? '').trim() || 'Circuito';
-          const codigo = codigoOriginal.replace(/^0+/, '');
+          const codigo = normalizarCodigoCircuito(codigoOriginal);
           const dato = valores[codigo] || valores[codigoOriginal];
           const detalle = modo === 'participacion'
             ? dato
@@ -2105,7 +2109,7 @@ export default function Elecciones2027() {
   };
 
   const colegiosDelCircuito = useMemo(
-    () => colegiosPublicos.filter((colegio) => String(colegio.circuito || '').trim() === circuitoSeleccionado),
+    () => colegiosPublicos.filter((colegio) => normalizarCodigoCircuito(String(colegio.circuito || '')) === circuitoSeleccionado),
     [colegiosPublicos, circuitoSeleccionado],
   );
   const idsColegiosCircuito = useMemo(() => new Set(colegiosDelCircuito.map((colegio) => colegio.id)), [colegiosDelCircuito]);
@@ -2120,7 +2124,7 @@ export default function Elecciones2027() {
 
   // Indicadores territoriales del circuito seleccionado en la vista de resultados.
   const colegiosCircuitoResultados = useMemo(
-    () => colegiosPublicos.filter((colegio) => String(colegio.circuito || '').trim() === circuitoResultadoSeleccionado),
+    () => colegiosPublicos.filter((colegio) => normalizarCodigoCircuito(String(colegio.circuito || '')) === circuitoResultadoSeleccionado),
     [colegiosPublicos, circuitoResultadoSeleccionado],
   );
   const idsColegiosCircuitoResultados = useMemo(
@@ -2155,8 +2159,9 @@ export default function Elecciones2027() {
   ].filter((item) => item.votos > 0);
 
   const seleccionarCircuito = (codigo: string) => {
-    setCircuitoSeleccionado(codigo);
-    setCircuitoResultadoSeleccionado(codigo);
+    const normalizado = normalizarCodigoCircuito(codigo);
+    setCircuitoSeleccionado(normalizado);
+    setCircuitoResultadoSeleccionado(normalizado);
   };
 
   const seleccionarColegioPublico = (colegio: Colegio) => {
@@ -2377,7 +2382,7 @@ export default function Elecciones2027() {
   const avanceCierrePorCircuito = CIRCUITOS_ELECTORALES.map((codigo) => {
     const idsColegios = new Set(
       colegiosPublicos
-        .filter((colegio) => String(colegio.circuito || '').trim() === codigo)
+        .filter((colegio) => normalizarCodigoCircuito(String(colegio.circuito || '')) === normalizarCodigoCircuito(codigo))
         .map((colegio) => colegio.id)
     );
     const mesasDelCircuito = mesasActivasMunicipio.filter((mesa) => idsColegios.has(mesa.colegio_id));
@@ -2976,7 +2981,7 @@ export default function Elecciones2027() {
           ) : vista === 'participacion' ? (
             <div className="e27-public-split e27-participation-layout">
               <section className="e27-panel e27-public-map-panel">
-                <div className="e27-panel-heading"><div><span className="e27-kicker">MAPA DE PARTICIPACIÓN · {circuitoSeleccionado ? `CIRCUITO ${circuitoSeleccionado}` : 'TOTAL MUNICIPAL'}</span><h2>{circuitoSeleccionado ? `Participación del circuito ${circuitoSeleccionado}` : 'Participación total en La Matanza'}</h2><p>La intensidad del verde representa el porcentaje de votantes registrado y publicado en cada circuito.</p></div><span className="e27-map-label">VERDE = PARTICIPACIÓN</span></div>
+                <div className="e27-panel-heading"><div><span className="e27-kicker">MAPA DE PARTICIPACIÓN · {circuitoSeleccionado ? etiquetaCircuito(circuitoSeleccionado).toUpperCase() : 'TOTAL MUNICIPAL'}</span><h2>{circuitoSeleccionado ? `Participación · ${etiquetaCircuito(circuitoSeleccionado)}` : 'Participación total en La Matanza'}</h2><p>La intensidad del verde representa el porcentaje de votantes registrado y publicado en cada circuito.</p></div><span className="e27-map-label">VERDE = PARTICIPACIÓN</span></div>
                 <div className="e27-map-wrap e27-map-wrap-participation"><MapaCircuitos
                     data={circuitosGeo}
                     valores={participacionCircuitos}
@@ -2997,7 +3002,7 @@ export default function Elecciones2027() {
                 </label>
                 {circuitoSeleccionado ? (
                   <>
-                    <div className="e27-selected-school"><strong>Circuito {circuitoSeleccionado}</strong><span>{colegiosDelCircuito.length} establecimientos activos</span></div>
+                    <div className="e27-selected-school"><strong>{etiquetaCircuito(circuitoSeleccionado)}</strong><span>{colegiosDelCircuito.length} establecimientos activos</span></div>
                     <div className="e27-big-turnout"><strong>{habilitadosCircuito ? `${porcentajeCircuitoSeleccionado.toFixed(1)}%` : '—'}</strong><span>de participación del circuito</span></div>
                     <div className="e27-progress-track"><span style={{ width: `${porcentajeCircuitoSeleccionado}%` }} /></div>
                     <div className="e27-public-mini-stats">
@@ -3116,7 +3121,7 @@ export default function Elecciones2027() {
 
               <aside className={`e27-panel e27-public-summary-panel e27-circuit-results-summary ${circuitoResultadoSeleccionado ? 'has-selected-circuit' : 'has-all-circuits'}`}>
                 <span className="e27-kicker">CONSULTA DE RESULTADOS TERRITORIALES</span>
-                <h2>{circuitoResultadoSeleccionado ? `Información del circuito ${circuitoResultadoSeleccionado}` : 'Resumen municipal · Todos los circuitos'}</h2>
+                <h2>{circuitoResultadoSeleccionado ? etiquetaCircuito(circuitoResultadoSeleccionado) : 'Resumen municipal · Todos los circuitos'}</h2>
                 {modalidadElectoral !== 'paso' && (
                   <section className="e27-election-comparison">
                     <span className="e27-kicker">COMPARACIÓN DE ELECCIONES GENERALES</span>
@@ -3153,7 +3158,7 @@ export default function Elecciones2027() {
                     onChange={(e) => seleccionarCircuito(e.target.value)}
                   >
                     <option value="">Todos los circuitos · Total municipal</option>
-                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>Circuito {codigo}</option>)}
+                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={normalizarCodigoCircuito(codigo)}>{etiquetaCircuito(codigo)}</option>)}
                   </select>
                 </label>
 
