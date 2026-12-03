@@ -2316,9 +2316,10 @@ export default function Elecciones2027() {
                 <div className="e27-turnout-comparison">
                   <div><small>PASO 2023</small><strong>63,75%</strong><span>724.990 votantes</span></div>
                   <div><small>GENERALES 2023</small><strong>73,81%</strong><span>871.048 votantes</span></div>
-                  <div><small>SEGUIMIENTO ACTUAL</small><strong>{habilitadosMunicipio?'—':'—'}</strong><span>Los datos se mostrarán al habilitar la elección 2027</span></div>
+                  <div><small>GENERALES 2025</small><strong>58,45%</strong><span>701.641 votantes · 1.200.368 electores</span></div>
+                  <div><small>SEGUIMIENTO 2027</small><strong>—</strong><span>Se mostrará cuando haya datos oficiales publicados</span></div>
                 </div>
-                <p className="e27-data-source">El detalle por circuito de Datina y la comparación 2027 se incorporarán cuando estén disponibles los registros verificados. PASO, Generales y Balotaje permanecen separados.</p>
+                <p className="e27-data-source">Fuente 2025: Junta Electoral de la Provincia de Buenos Aires, escrutinio definitivo del distrito 061 · La Matanza. PASO y Generales se mantienen separados para cada año.</p>
               </article>
             </section>
           ) : vista === 'municipio' ? (
