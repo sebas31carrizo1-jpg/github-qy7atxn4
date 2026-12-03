@@ -488,6 +488,15 @@ function MapaCircuitos({
   );
 }
 
+function calcularBancasDHondt(filas: ResultadoComparativo[], bancasARepartir: number) {
+  const votos = filas.filter(x => Number(x.votos) > 0).map(x => ({ clave:x.espacio_clave, nombre:x.partido_nombre, color:x.partido_color, votos:Number(x.votos), bancas:0 }));
+  for (let i=0;i<bancasARepartir;i++) {
+    const ganador=votos.reduce<(typeof votos)[number]|null>((mejor,actual)=>!mejor||actual.votos/(actual.bancas+1)>mejor.votos/(mejor.bancas+1)?actual:mejor,null);
+    if(ganador) ganador.bancas++;
+  }
+  return votos.filter(x=>x.bancas>0).sort((a,b)=>b.bancas-a.bancas);
+}
+
 function numeroAR(valor: number) {
   return new Intl.NumberFormat('es-AR').format(valor);
 }
@@ -2303,10 +2312,24 @@ export default function Elecciones2027() {
                     </select>
                   </label>
                   {(() => {
-                    const filas=bancasHistoricas.filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.organismo===comparativaOrganismo).sort((a,b)=>b.bancas-a.bancas);
-                    const total=filas[0]?.total_bancas||24;
-                    const asientos=filas.flatMap(x=>Array.from({length:Math.max(0,x.bancas)},()=>x.partido_color));
-                    return filas.length ? <><div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label={`Distribución de ${total} bancas`}>{Array.from({length:total},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/total);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5e0ea'} />;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div><div className="e27-seat-legend">{filas.map(x=><span key={x.id}><i style={{background:x.partido_color}} />{x.partido_nombre}<strong>{x.bancas} bancas</strong></span>)}</div><small className="e27-data-source">{filas.every(x=>x.verificado)?'Composición verificada': 'Composición histórica de referencia; requiere validación oficial'}</small></> : <div className="e27-historical-empty"><strong>Composición pendiente</strong><span>No hay bancas cargadas para esta elección y organismo.</span></div>;
+                    const anio=Number(comparativaAnio);
+                    const base2023=[{id:'up',partido_nombre:'Unión por la Patria',partido_color:'#1594D2',bancas:7},{id:'lla',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:3},{id:'jxc',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:2}];
+                    const nuevas2025=[{id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:8},{id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:4}];
+                    const consolidar=(items:any[])=>items.reduce((acc:any[],x:any)=>{const id=x.id==='up'?'fuerza-patria':x.id;const nombre=x.id==='up'?'Fuerza Patria':x.partido_nombre;const found=acc.find(y=>y.id===id);if(found)found.bancas+=x.bancas;else acc.push({id,partido_nombre:nombre,partido_color:x.partido_color,bancas:x.bancas});return acc;},[]);
+                    const prev=anio===2025?base2023:anio===2027?consolidar([...base2023,...nuevas2025]):[];
+                    const resultados2027=resultadosHistoricos.filter(x=>x.anio===2027&&x.tipo_eleccion==='general'&&x.categoria==='concejales'&&x.circuito==='TOTAL');
+                    const ganadas=anio===2023?bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo):anio===2025?nuevas2025:comparativaOrganismo==='concejo_deliberante'?calcularBancasDHondt(resultados2027,12):[];
+                    const finales=anio===2025?consolidar([...base2023,...nuevas2025]):anio===2027&&ganadas.length?consolidar([...prev,...ganadas.map((x:any)=>({id:x.espacio_clave||x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color||x.color,bancas:x.bancas}))]):[];
+                    const tabla=anio===2023?ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,ganado:x.bancas,final:null})): (finales.length?finales:consolidar([...base2023,...nuevas2025])).map((x:any)=>({ ...x, previo:prev.find((y:any)=>y.id===x.id)?.bancas||0, ganado:(ganadas as any[]).find((y:any)=>(y.id||y.espacio_clave)===x.id)?.bancas||0, final:x.bancas }));
+                    const colors=anio===2023?ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)):finales.length?finales.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)):consolidar([...base2023,...nuevas2025]).flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color));
+                    const asientos=anio===2023?colors.concat(Array(12).fill('#d5dee8')):colors.concat(Array(Math.max(0,24-colors.length)).fill('#d5dee8'));
+                    const totalGanadas=(ganadas as any[]).reduce((n:number,x:any)=>n+Number(x.bancas||0),0);
+                    return <>
+                      <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>RENOVACIÓN</small><strong>12</strong></div><div><small>ASIGNADAS EN LA ELECCIÓN</small><strong>{totalGanadas}</strong></div></div>
+                      <div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Composición de 24 bancas del Concejo Deliberante">{Array.from({length:24},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/24);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5dee8'}/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
+                      <div className="e27-seat-table"><div className="e27-seat-table-head"><span>PARTIDO / BLOQUE</span><span>ANTES</span><span>GANÓ</span><span>FINAL</span></div>{tabla.map((x:any)=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{x.previo===null?'—':x.previo}</strong><strong>{x.ganado>0?'+'+x.ganado:'0'}</strong><strong>{x.final===null?'—':x.final}</strong></div>)}</div>
+                      <small className="e27-data-source">{anio===2023?'Se muestran las 12 bancas asignadas en 2023. El detalle de las 12 bancas previas requiere datos de la composición anterior.':anio===2025?'Composición final: 12 bancas provenientes de 2023 más las 12 adjudicadas en 2025. Unión por la Patria se vincula con Fuerza Patria como continuidad del espacio.':ganadas.length?'La distribución de las 12 bancas de 2027 se calcula mediante D’Hondt con los resultados generales municipales cargados.':'Todavía no hay resultados generales municipales de 2027; se conserva la composición de referencia posterior a 2025.'}</small>
+                    </>;
                   })()}
                 </article>
               </div>
