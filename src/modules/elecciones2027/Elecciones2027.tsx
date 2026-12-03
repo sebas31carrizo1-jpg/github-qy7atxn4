@@ -417,6 +417,37 @@ function MapaMunicipal({ data, color }: { data: FeatureCollection | null; color:
   );
 }
 
+const LOCALIDADES_POR_CIRCUITO: Record<string, string> = {
+  '626': 'San Justo / Villa Luzuriaga',
+  '626A': 'San Justo / Isidro Casanova',
+  '627': 'Lomas del Mirador / San Justo',
+  '628': 'Ramos Mejía / Lomas del Mirador',
+  '629': 'Villa Luzuriaga',
+  '629A': 'Rafael Castillo / Isidro Casanova',
+  '629B': 'Isidro Casanova',
+  '630': 'Ramos Mejía',
+  '631': 'La Tablada / Lomas del Mirador',
+  '631A': 'Ciudad Evita',
+  '631B': 'Ciudad Evita',
+  '631C': 'Isidro Casanova',
+  '631D': 'San Justo',
+  '632': 'Aldo Bonzi',
+  '632A': 'La Tablada',
+  '632B': 'San Justo',
+  '633': 'Tapiales / Villa Madero / Ciudad Celina',
+  '634': 'La Tablada / Lomas del Mirador',
+  '635': 'Rafael Castillo / Gregorio de Laferrere',
+  '635A': 'González Catán',
+  '635B': 'Gregorio de Laferrere',
+  '635C': 'González Catán',
+  '635D': 'Virrey del Pino',
+  '635E': 'Virrey del Pino',
+  '635F': '20 de Junio',
+};
+
+const etiquetaCircuito = (codigo: string) =>
+  `Circuito ${codigo} (${LOCALIDADES_POR_CIRCUITO[codigo] || 'localidad no especificada'})`;
+
 function MapaCircuitos({
   data,
   valores,
@@ -484,7 +515,7 @@ function MapaCircuitos({
             : dato
               ? `${dato.partido} · ${dato.porcentaje.toFixed(1)}% · ${numeroAR(dato.votos || 0)} votos`
               : 'Sin escrutinio publicado';
-          layer.bindTooltip(`<strong>${codigo}</strong><br/>${detalle}<br/><small>Tocá para ver el detalle del circuito</small>`, {
+          layer.bindTooltip(`<strong>${etiquetaCircuito(codigo)}</strong><br/>${detalle}<br/><small>Tocá para ver el detalle del circuito</small>`, {
             sticky: true,
             className: 'e27-map-tooltip',
           });
@@ -2961,7 +2992,7 @@ export default function Elecciones2027() {
                 <label className="e27-public-filter">Ver participación
                   <select value={circuitoSeleccionado} onChange={(e) => seleccionarCircuito(e.target.value)}>
                     <option value="">Participación total</option>
-                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>Circuito {codigo}</option>)}
+                    {CIRCUITOS_ELECTORALES.map((codigo) => <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>)}
                   </select>
                 </label>
                 {circuitoSeleccionado ? (
@@ -3089,7 +3120,7 @@ export default function Elecciones2027() {
                 {modalidadElectoral !== 'paso' && (
                   <section className="e27-election-comparison">
                     <span className="e27-kicker">COMPARACIÓN DE ELECCIONES GENERALES</span>
-                    <h3>{circuitoResultadoSeleccionado ? `Circuito ${circuitoResultadoSeleccionado}` : 'Total municipal'} · 2025 vs. 2027</h3>
+                    <h3>{circuitoResultadoSeleccionado ? etiquetaCircuito(circuitoResultadoSeleccionado) : 'Total municipal'} · 2025 vs. 2027</h3>
                     {filasComparacion2025.length ? (
                       <div className="e27-election-comparison-list">
                         {filasComparacion2025.map((historico) => {
@@ -3129,7 +3160,7 @@ export default function Elecciones2027() {
                 {circuitoResultadoSeleccionado ? (
                   <>
                     <div className="e27-selected-school">
-                      <strong>Circuito {circuitoResultadoSeleccionado}</strong>
+                      <strong>{etiquetaCircuito(circuitoResultadoSeleccionado)}</strong>
                       <span>{numeroAR(colegiosCircuitoResultados.length)} establecimientos activos</span>
                     </div>
 
