@@ -96,6 +96,8 @@ type Asignacion = {
   elecciones_colegios: Colegio | Colegio[] | null;
 };
 
+type ResultadoComparativo = { id:string; anio:number; circuito:string; categoria:'concejales'|'consejeros_escolares'; espacio_clave:string; partido_nombre:string; partido_color:string; votos:number; porcentaje:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
+type BancaComparativa = { id:string; anio:number; organismo:'concejo_deliberante'|'consejo_escolar'; espacio_clave:string; partido_nombre:string; partido_color:string; bancas:number; total_bancas:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
 type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean };
 type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; color: string; activo: boolean; orden: number };
 
@@ -475,7 +477,27 @@ async function textoErrorFuncion(error: unknown, fallback: string) {
 }
 
 export default function Elecciones2027() {
-  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios'>('participacion');
+  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas'>('participacion');
+  const [resultadosHistoricos, setResultadosHistoricos] = useState<ResultadoComparativo[]>([]);
+  const [bancasHistoricas, setBancasHistoricas] = useState<BancaComparativa[]>([]);
+  const [comparativaAnio, setComparativaAnio] = useState<'2023'|'2025'|'2027'>('2023');
+  const [comparativaTipo, setComparativaTipo] = useState<'paso'|'general'|'balotaje'>('general');
+  const [comparativaCategoria, setComparativaCategoria] = useState<'concejales'|'consejeros_escolares'>('concejales');
+  const [comparativaOrganismo, setComparativaOrganismo] = useState<'concejo_deliberante'|'consejo_escolar'>('concejo_deliberante');
+  useEffect(() => {
+    let vigente = true;
+    const cargarComparativas = async () => {
+      const [resultados, bancas] = await Promise.all([
+        supabase.from('elecciones_resultados_comparativos').select('*').order('anio').order('partido_nombre'),
+        supabase.from('elecciones_bancas_comparativas').select('*').order('anio').order('partido_nombre'),
+      ]);
+      if (!vigente) return;
+      if (!resultados.error && resultados.data) setResultadosHistoricos(resultados.data as ResultadoComparativo[]);
+      if (!bancas.error && bancas.data) setBancasHistoricas(bancas.data as BancaComparativa[]);
+    };
+    void cargarComparativas();
+    return () => { vigente = false; };
+  }, []);
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -2180,6 +2202,7 @@ export default function Elecciones2027() {
               ['municipio', 'La Matanza', 'Ganador municipal'],
               ['circuitos', 'Circuitos', 'Resultados territoriales'],
               ['colegios', 'Colegios', 'Establecimientos'],
+              ['comparativas', 'Comparativas', 'Historia electoral 2023–2027'],
             ].map(([id, label, desc]) => (
               <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
                 <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
@@ -2188,7 +2211,68 @@ export default function Elecciones2027() {
             ))}
           </nav>
 
-          {vista === 'municipio' ? (
+
+          {vista === 'comparativas' ? (
+            <section className="e27-comparativas">
+              <div className="e27-panel e27-comparativas-intro">
+                <span className="e27-kicker">OBSERVATORIO ELECTORAL · LA MATANZA</span>
+                <h2>Comparación histórica</h2>
+                <p>Resultados, participación y composición legislativa. Las comparaciones se separan por tipo de elección; cuando no hay datos cargados, se informa como pendiente y no se estiman cifras.</p>
+                <div className="e27-comparativa-controls">
+                  <label>AÑO
+                    <select value={comparativaAnio} onChange={e=>setComparativaAnio(e.target.value as typeof comparativaAnio)}>
+                      <option value="2023">2023</option><option value="2025">2025</option><option value="2027">2027</option>
+                    </select>
+                  </label>
+                  <label>INSTANCIA
+                    <select value={comparativaTipo} onChange={e=>setComparativaTipo(e.target.value as typeof comparativaTipo)}>
+                      <option value="paso">PASO</option><option value="general">Generales</option><option value="balotaje">Balotaje</option>
+                    </select>
+                  </label>
+                  <label>CATEGORÍA
+                    <select value={comparativaCategoria} onChange={e=>setComparativaCategoria(e.target.value as typeof comparativaCategoria)}>
+                      <option value="concejales">Concejales</option><option value="consejeros_escolares">Consejeros escolares</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div className="e27-comparativa-grid">
+                <article className="e27-panel e27-comparativa-card">
+                  <span className="e27-kicker">RESULTADOS MUNICIPALES</span>
+                  <h3>{comparativaCategoria === 'concejales' ? 'Concejales' : 'Consejeros escolares'} · {comparativaAnio}</h3>
+                  {(() => {
+                    const filas = resultadosHistoricos.filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.categoria===comparativaCategoria&&x.circuito==='TOTAL').sort((a,b)=>b.votos-a.votos);
+                    return filas.length ? <div className="e27-historical-results">{filas.map(x=><div className="e27-historical-row" key={x.id}><span><i style={{background:x.partido_color}} />{x.partido_nombre}</span><strong>{Number(x.porcentaje).toFixed(2)}%</strong><small>{numeroAR(Number(x.votos))} votos</small><em>{x.verificado?'Fuente verificada':'Pendiente de verificación'} · {x.fuente||'Sin fuente registrada'}</em></div>)}</div> : <div className="e27-historical-empty"><strong>Datos históricos pendientes</strong><span>No hay resultados cargados para esta combinación de año, instancia y categoría.</span></div>;
+                  })()}
+                </article>
+                <article className="e27-panel e27-comparativa-card">
+                  <span className="e27-kicker">COMPOSICIÓN LEGISLATIVA</span>
+                  <h3>{comparativaOrganismo==='concejo_deliberante'?'Concejo Deliberante':'Consejo Escolar'} · {comparativaAnio}</h3>
+                  <label className="e27-organismo-select">ORGANISMO
+                    <select value={comparativaOrganismo} onChange={e=>setComparativaOrganismo(e.target.value as typeof comparativaOrganismo)}>
+                      <option value="concejo_deliberante">Concejo Deliberante</option><option value="consejo_escolar">Consejo Escolar</option>
+                    </select>
+                  </label>
+                  {(() => {
+                    const filas=bancasHistoricas.filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.organismo===comparativaOrganismo).sort((a,b)=>b.bancas-a.bancas);
+                    const total=filas[0]?.total_bancas||24;
+                    const asientos=filas.flatMap(x=>Array.from({length:Math.max(0,x.bancas)},()=>x.partido_color));
+                    return filas.length ? <><div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label={`Distribución de ${total} bancas`}>{Array.from({length:total},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/total);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5e0ea'} />;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div><div className="e27-seat-legend">{filas.map(x=><span key={x.id}><i style={{background:x.partido_color}} />{x.partido_nombre}<strong>{x.bancas} bancas</strong></span>)}</div><small className="e27-data-source">{filas.every(x=>x.verificado)?'Composición verificada': 'Composición histórica de referencia; requiere validación oficial'}</small></> : <div className="e27-historical-empty"><strong>Composición pendiente</strong><span>No hay bancas cargadas para esta elección y organismo.</span></div>;
+                  })()}
+                </article>
+              </div>
+              <article className="e27-panel e27-comparativa-card">
+                <span className="e27-kicker">PARTICIPACIÓN ELECTORAL · TOTALES MUNICIPALES</span>
+                <h3>Participación 2023 y seguimiento actual</h3>
+                <div className="e27-turnout-comparison">
+                  <div><small>PASO 2023</small><strong>63,75%</strong><span>724.990 votantes</span></div>
+                  <div><small>GENERALES 2023</small><strong>73,81%</strong><span>871.048 votantes</span></div>
+                  <div><small>SEGUIMIENTO ACTUAL</small><strong>{habilitadosMunicipio?'—':'—'}</strong><span>Los datos se mostrarán al habilitar la elección 2027</span></div>
+                </div>
+                <p className="e27-data-source">El detalle por circuito de Datina y la comparación 2027 se incorporarán cuando estén disponibles los registros verificados. PASO, Generales y Balotaje permanecen separados.</p>
+              </article>
+            </section>
+          ) : vista === 'municipio' ? (
             <div className="e27-public-split e27-municipio-layout">
               <section className="e27-panel e27-public-map-panel">
                 <div className="e27-panel-heading">
