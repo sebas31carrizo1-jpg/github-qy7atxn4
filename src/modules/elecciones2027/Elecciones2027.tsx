@@ -2351,7 +2351,6 @@ export default function Elecciones2027() {
                       ? bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo)
                       : anio===2025 ? ganadas2025
                       : comparativaOrganismo==='concejo_deliberante' ? ganadas2027 : [];
-                    const finales=anio===2025?finales2025:[];
                     const tabla=anio===2025
                       ? base2023.map(x=>({...x,previo:x.bancas,renovadas:x.bancas,ganado:ganadas2025.find(y=>y.id===x.id)?.bancas||0,final:x.bancas+(ganadas2025.find(y=>y.id===x.id)?.bancas||0)}))
                       : anio===2027
