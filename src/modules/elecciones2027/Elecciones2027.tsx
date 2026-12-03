@@ -1825,6 +1825,7 @@ export default function Elecciones2027() {
     setVotantesUltimoRegistro(null);
     setHoraUltimoRegistro('');
     setEscrutinioGuardado(null);
+    setFotoActa(null);
     setEscrutinioEditando(false);
     setEscrutinioDeOtraCuenta(false);
     setCargandoFranjas(true);
@@ -1861,7 +1862,7 @@ export default function Elecciones2027() {
       if (tipo === 'escrutinio') {
         const { data: reporte, error: escrutinioError } = await supabase
           .from('elecciones_reportes_escrutinio')
-          .select('id,user_id,estado,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(partido_id,votos),elecciones_escrutinio_listas(lista_id,votos)')
+          .select('id,user_id,estado,votos_blancos,votos_nulos,acta_url,elecciones_escrutinio_partidos(partido_id,votos),elecciones_escrutinio_listas(lista_id,votos)')
           .eq('mesa_id', mesa.id)
           .maybeSingle();
         if (escrutinioError) throw escrutinioError;
@@ -2008,6 +2009,14 @@ export default function Elecciones2027() {
       setMensaje('Este escrutinio pertenece a otra cuenta. Pedile al Administrador General que revise la asignación.');
       return;
     }
+    if (!fotoActa && !escrutinioGuardado) {
+      setMensaje('Adjuntá una foto legible del acta de escrutinio para poder enviar los resultados.');
+      return;
+    }
+    if (fotoActa && (!['image/jpeg', 'image/png', 'image/webp'].includes(fotoActa.type) || fotoActa.size > 10 * 1024 * 1024)) {
+      setMensaje('La foto debe ser JPG, PNG o WEBP y no superar los 10 MB.');
+      return;
+    }
 
     const usandoListas = modalidadElectoral === 'paso';
     const listasActivas = listasElectorales.filter((lista) => lista.activo);
@@ -2050,6 +2059,16 @@ export default function Elecciones2027() {
       if (!resultado?.success || !resultado.reporte_id) {
         throw new Error('Supabase no confirmó el guardado del escrutinio.');
       }
+      if (fotoActa) {
+        const extension = fotoActa.type === 'image/png' ? 'png' : fotoActa.type === 'image/webp' ? 'webp' : 'jpg';
+        const rutaActa = `${perfil.user_id}/${mesaActiva.id}/${resultado.reporte_id}-${Date.now()}.${extension}`;
+        const { error: uploadError } = await supabase.storage.from('elecciones-actas').upload(rutaActa, fotoActa, { contentType: fotoActa.type, upsert: true });
+        if (uploadError) throw new Error(`Se guardaron los votos, pero no se pudo subir la foto del acta: ${uploadError.message}`);
+        const { data: actaActualizada, error: actaError } = await supabase.from('elecciones_reportes_escrutinio')
+          .update({ acta_url: rutaActa, actualizado_en: new Date().toISOString() })
+          .eq('id', resultado.reporte_id).eq('estado', 'pendiente').select('id,acta_url').maybeSingle();
+        if (actaError || !actaActualizada?.acta_url) throw new Error(`Los votos quedaron guardados, pero no se pudo vincular la foto al reporte: ${actaError?.message || 'sin confirmación de Supabase'}`);
+      }
 
       const registro: EscrutinioCargaGuardado = {
         id: resultado.reporte_id,
@@ -2061,6 +2080,7 @@ export default function Elecciones2027() {
         votos_nulos: cantidadNulos,
       };
       setEscrutinioGuardado(registro);
+      setFotoActa(null);
       setEscrutinioEditando(false);
       setVotos(usandoListas ? Object.fromEntries(filasListas.map((fila) => [fila.lista_id, String(fila.votos)])) : Object.fromEntries(filas.map((fila) => [fila.partido_id, String(fila.votos)])));
       setBlancos(String(cantidadBlancos));
@@ -3900,6 +3920,7 @@ export default function Elecciones2027() {
                                 <div className="e27-review-detail">
                                   <div className="e27-review-total"><small>TOTAL DE VOTOS</small><strong>{numeroAR(r.totalVotos || 0)}</strong><span>Blancos: {numeroAR(Number(r.votos_blancos || 0))} · Nulos: {numeroAR(Number(r.votos_nulos || 0))}</span></div>
                                   <div className="e27-review-votes">{(r.votosPartidos ?? []).map((fila: any, index: number) => <span key={`${fila.nombre}-${index}`}><i style={{ background: fila.color || '#168eae' }} /><b>{fila.nombre}</b><strong>{numeroAR(fila.votos)}</strong><em>{r.totalVotos ? `${(fila.votos / r.totalVotos * 100).toFixed(1)}%` : '0.0%'}</em></span>)}</div>
+                                  {r.acta_signed_url ? <a className="e27-acta-review-link" href={r.acta_signed_url} target="_blank" rel="noreferrer">Ver foto del acta de escrutinio ↗</a> : <span className="e27-acta-review-missing">No se adjuntó una foto del acta</span>}
                                 </div>
                               )}
                               <button className="e27-white-button e27-review-approve" onClick={() => aprobarReporte(r)}>Aprobar y publicar</button>
@@ -4339,6 +4360,15 @@ export default function Elecciones2027() {
                           <div className="e27-scrutiny-extras">
                             <label>Votos en blanco<input type="number" min="0" max={votantesUltimoRegistro} step="1" value={blancos} onChange={(e) => setBlancos(e.target.value)} /></label>
                             <label>Votos nulos<input type="number" min="0" max={votantesUltimoRegistro} step="1" value={nulos} onChange={(e) => setNulos(e.target.value)} /></label>
+                          </div>
+                          <div className="e27-acta-upload">
+                            <div><strong>Foto del acta de escrutinio</strong><span>Adjuntá una imagen completa, nítida y legible. Formatos JPG, PNG o WEBP · Máximo 10 MB.</span></div>
+                            <label className="e27-acta-file-label">
+                              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFotoActa(event.target.files?.[0] || null)} required={!escrutinioGuardado} />
+                              <span>{fotoActa ? `✓ ${fotoActa.name}` : escrutinioGuardado ? 'Reemplazar foto del acta' : 'Seleccionar foto del acta'}</span>
+                            </label>
+                            {fotoActa && <small>{(fotoActa.size / 1024 / 1024).toFixed(2)} MB · Foto lista para enviar</small>}
+                            {escrutinioGuardado && !fotoActa && <small>El reporte ya está guardado. Adjuntá una nueva foto si querés reemplazar el acta.</small>}
                           </div>
                           {escrutinioSuperaParticipacion && (
                             <div className="e27-scrutiny-warning" role="alert">
