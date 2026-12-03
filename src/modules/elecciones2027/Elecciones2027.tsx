@@ -2332,34 +2332,43 @@ export default function Elecciones2027() {
                   </label>
                   {(() => {
                     const anio=Number(comparativaAnio);
+                    // Continuidad de espacios: Unión por la Patria -> Fuerza Patria.
+                    // La Libertad Avanza y Juntos por el Cambio mantienen una única identidad histórica.
                     const base2023=[
-                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:13},
+                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:7},
+                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:3},
+                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:2},
+                    ];
+                    const ganadas2025=[
+                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',bancas:8},
                       {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',bancas:4},
-                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:5},
-                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',bancas:2},
+                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',bancas:0},
                     ];
-                    const renovadas2025=[
-                      {id:'fuerza-patria',partido_nombre:'Fuerza Patria',partido_color:'#1594D2',previo:13,renovadas:6,ganadas:8,final:15},
-                      {id:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',previo:4,renovadas:0,ganadas:4,final:8},
-                      {id:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',previo:5,renovadas:4,ganadas:0,final:1},
-                      {id:'fit-u',partido_nombre:'Frente de Izquierda',partido_color:'#D34A4A',previo:2,renovadas:2,ganadas:0,final:0},
-                    ];
+                    const finales2025=base2023.map(x=>({...x,bancas:x.bancas+(ganadas2025.find(y=>y.id===x.id)?.bancas||0)}));
                     const resultados2027=resultadosHistoricos.filter(x=>x.anio===2027&&x.tipo_eleccion==='general'&&x.categoria==='concejales'&&x.circuito==='TOTAL');
                     const ganadas2027=calcularBancasDHondt(resultados2027,12);
-                    const ganadas=anio===2023?bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo):anio===2025?renovadas2025.map(x=>({id:x.id,espacio_clave:x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color,bancas:x.ganadas})):comparativaOrganismo==='concejo_deliberante'?ganadas2027:[];
-                    const finales2025=renovadas2025.filter(x=>x.final>0).map(x=>({id:x.id,partido_nombre:x.partido_nombre,partido_color:x.partido_color,bancas:x.final}));
-                    const prev2027=finales2025;
-                    const finales2027=ganadas2027.length?prev2027.map(x=>{const nueva=ganadas2027.find(y=>y.clave===x.id);return {...x,bancas:Math.max(0,x.bancas+(nueva?.bancas||0)-(12===12? (x.id==='fuerza-patria'?6:x.id==='juntos-por-el-cambio'?4:x.id==='fit-u'?2:0):0))};}).concat(ganadas2027.filter(x=>!prev2027.some(y=>y.id===x.clave)).map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,bancas:x.bancas}))).filter(x=>x.bancas>0):[];
-                    const filasFinales=anio===2025?finales2025:anio===2027?finales2027:[];
-                    const tabla=anio===2025?renovadas2025.map(x=>({...x,previo:x.previo,ganado:x.ganadas,final:x.final})):anio===2027?filasFinales.map(x=>{const p=prev2027.find(y=>y.id===x.id);const nueva=ganadas2027.find(y=>y.clave===x.id);return {...x,previo:p?.bancas||0,renovadas: p?.id==='fuerza-patria'?6:p?.id==='juntos-por-el-cambio'?4:p?.id==='fit-u'?2:0,ganado:nueva?.bancas||0,final:x.bancas};}):ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,renovadas:null,ganado:x.bancas,final:null}));
-                    const coloresFinales=anio===2025?finales2025:anio===2027?filasFinales:[];
-                    const asientos=anio===2023?ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(12).fill('#d5dee8')):coloresFinales.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(Math.max(0,24-coloresFinales.reduce((n:number,x:any)=>n+x.bancas,0))).fill('#d5dee8'));
+                    const ganadas=anio===2023
+                      ? bancasHistoricas.filter(x=>x.anio===2023&&x.tipo_eleccion==='general'&&x.organismo===comparativaOrganismo)
+                      : anio===2025 ? ganadas2025
+                      : comparativaOrganismo==='concejo_deliberante' ? ganadas2027 : [];
+                    const finales=anio===2025?finales2025:[];
+                    const tabla=anio===2025
+                      ? base2023.map(x=>({...x,previo:x.bancas,renovadas:x.bancas,ganado:ganadas2025.find(y=>y.id===x.id)?.bancas||0,final:x.bancas+(ganadas2025.find(y=>y.id===x.id)?.bancas||0)}))
+                      : anio===2027
+                        ? ganadas2027.map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,previo:null,renovadas:null,ganado:x.bancas,final:null}))
+                        : ganadas.map((x:any)=>({id:x.espacio_clave,partido_nombre:x.partido_nombre,partido_color:x.partido_color,previo:null,renovadas:null,ganado:x.bancas,final:null}));
+                    const coloresFinales=anio===2025?finales2025:[];
+                    const asientos=anio===2023
+                      ? ganadas.flatMap((x:any)=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(12).fill('#d5dee8'))
+                      : anio===2025
+                        ? coloresFinales.flatMap(x=>Array.from({length:x.bancas},()=>x.partido_color))
+                        : Array(24).fill('#d5dee8');
                     const totalGanadas=(ganadas as any[]).reduce((n:number,x:any)=>n+Number(x.bancas||0),0);
                     return <>
                       <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>BANCAS RENOVADAS</small><strong>12</strong></div><div><small>BANCAS GANADAS</small><strong>{totalGanadas}</strong></div></div>
                       <div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Composición de 24 bancas del Concejo Deliberante">{Array.from({length:24},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/24);return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={asientos[i]||'#d5dee8'}/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
                       <div className="e27-seat-table"><div className="e27-seat-table-head"><span>FUERZA POLÍTICA</span><span>ANTES</span><span>RENOVÓ</span><span>GANÓ</span><span>FINAL</span></div>{tabla.map((x:any)=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{x.previo===null?'—':x.previo}</strong><strong>{x.renovadas===null?'—':x.renovadas}</strong><strong>{x.ganado>0?'+'+x.ganado:'0'}</strong><strong>{x.final===null?'—':x.final}</strong></div>)}</div>
-                      <small className="e27-data-source">{anio===2023?'Se muestran las 12 bancas asignadas en 2023. El detalle de las 12 bancas previas requiere datos de la composición anterior.':anio===2025?'Composición final: 12 bancas provenientes de 2023 más las 12 adjudicadas en 2025. Unión por la Patria se vincula con Fuerza Patria como continuidad del espacio.':ganadas.length?'La distribución de las 12 bancas de 2027 se calcula mediante D’Hondt con los resultados generales municipales cargados.':'Todavía no hay resultados generales municipales de 2027; se conserva la composición de referencia posterior a 2025.'}</small>
+                      <small className="e27-data-source">{anio===2023?'Se muestran las bancas adjudicadas en las Generales 2023. La composición previa no está cargada.':anio===2025?'Continuidad de bloques: Unión por la Patria se identifica como Fuerza Patria; La Libertad Avanza y Juntos por el Cambio se cuentan una sola vez. Base previa 7 + 3 + 2; bancas ganadas 8 + 4 + 0.':ganadas.length?'D’Hondt calcula las 12 bancas ganadas en 2027. La composición final requiere identificar cuántas bancas de cada bloque terminan mandato en 2027; no se estiman esas bajas.':'Todavía no hay resultados generales municipales de 2027.'}</small>
                     </>;
                   })()}
                 </article>
