@@ -55,6 +55,7 @@ type EscrutinioCargaGuardado = {
   id: string;
   user_id: string;
   estado: string;
+  acta_url?: string | null;
   votos_partidos: Record<string, number>;
   votos_listas?: Record<string, number>;
   votos_blancos: number;
@@ -1879,6 +1880,7 @@ export default function Elecciones2027() {
             id: reporte.id,
             user_id: reporte.user_id,
             estado: reporte.estado,
+            acta_url: reporte.acta_url || null,
             votos_partidos: votosGuardados,
             votos_listas: votosListasGuardados,
             votos_blancos: Number(reporte.votos_blancos ?? 0),
@@ -2009,7 +2011,7 @@ export default function Elecciones2027() {
       setMensaje('Este escrutinio pertenece a otra cuenta. Pedile al Administrador General que revise la asignación.');
       return;
     }
-    if (!fotoActa && !escrutinioGuardado) {
+    if (!fotoActa && !escrutinioGuardado?.acta_url) {
       setMensaje('Adjuntá una foto legible del acta de escrutinio para poder enviar los resultados.');
       return;
     }
@@ -3920,7 +3922,7 @@ export default function Elecciones2027() {
                                 <div className="e27-review-detail">
                                   <div className="e27-review-total"><small>TOTAL DE VOTOS</small><strong>{numeroAR(r.totalVotos || 0)}</strong><span>Blancos: {numeroAR(Number(r.votos_blancos || 0))} · Nulos: {numeroAR(Number(r.votos_nulos || 0))}</span></div>
                                   <div className="e27-review-votes">{(r.votosPartidos ?? []).map((fila: any, index: number) => <span key={`${fila.nombre}-${index}`}><i style={{ background: fila.color || '#168eae' }} /><b>{fila.nombre}</b><strong>{numeroAR(fila.votos)}</strong><em>{r.totalVotos ? `${(fila.votos / r.totalVotos * 100).toFixed(1)}%` : '0.0%'}</em></span>)}</div>
-                                  {r.acta_signed_url ? <a className="e27-acta-review-link" href={r.acta_signed_url} target="_blank" rel="noreferrer">Ver foto del acta de escrutinio ↗</a> : <span className="e27-acta-review-missing">No se adjuntó una foto del acta</span>}
+                                  {r.acta_signed_url ? <a className="e27-acta-review-link" href={r.acta_signed_url} target="_blank" rel="noreferrer"><img src={r.acta_signed_url} alt={`Acta de escrutinio de la mesa ${r.mesa}`} /><span>Ver foto del acta en tamaño completo ↗</span></a> : <span className="e27-acta-review-missing">No se adjuntó una foto del acta</span>}
                                 </div>
                               )}
                               <button className="e27-white-button e27-review-approve" onClick={() => aprobarReporte(r)}>Aprobar y publicar</button>
@@ -4364,7 +4366,7 @@ export default function Elecciones2027() {
                           <div className="e27-acta-upload">
                             <div><strong>Foto del acta de escrutinio</strong><span>Adjuntá una imagen completa, nítida y legible. Formatos JPG, PNG o WEBP · Máximo 10 MB.</span></div>
                             <label className="e27-acta-file-label">
-                              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFotoActa(event.target.files?.[0] || null)} required={!escrutinioGuardado} />
+                              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFotoActa(event.target.files?.[0] || null)} required={!escrutinioGuardado?.acta_url} />
                               <span>{fotoActa ? `✓ ${fotoActa.name}` : escrutinioGuardado ? 'Reemplazar foto del acta' : 'Seleccionar foto del acta'}</span>
                             </label>
                             {fotoActa && <small>{(fotoActa.size / 1024 / 1024).toFixed(2)} MB · Foto lista para enviar</small>}
