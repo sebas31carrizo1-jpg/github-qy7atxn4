@@ -3431,6 +3431,31 @@ export default function Elecciones2027() {
                       <article className="e27-metric-card e27-metric-maps"><span className="e27-metric-icon">⌖</span><div><small>COLEGIOS CARTOGRAFIADOS</small><strong>{numeroAR(cantidadColegiosCartografiados)}</strong><em>Con polígono KML asociado</em></div></article>
                       <article className="e27-metric-card e27-metric-tables"><span className="e27-metric-icon">▤</span><div><small>MESAS ACTIVAS</small><strong>{numeroAR(cantidadMesasActivas)}</strong><em>Mesas configuradas</em></div></article>
                     </div>
+                    <section className="e27-admin-turnout-panel">
+                      <div className="e27-admin-turnout-heading">
+                        <div><span className="e27-kicker">SEGUIMIENTO DE LA JORNADA</span><h3>Participación por circuito electoral</h3><p>Porcentaje calculado con los últimos reportes de participación aprobados y publicados.</p></div>
+                        <span className="e27-admin-turnout-total">{(() => {
+                          const datos = Object.values(participacionCircuitos);
+                          const votantes = datos.reduce((s, d) => s + Number(d.votantes || 0), 0);
+                          const habilitados = datos.reduce((s, d) => s + Number(d.habilitados || 0), 0);
+                          return habilitados ? `${(votantes / habilitados * 100).toFixed(1)}%` : '—';
+                        })()}<small>PARTICIPACIÓN MUNICIPAL</small></span>
+                      </div>
+                      <div className="e27-admin-turnout-grid">
+                        {CIRCUITOS_ELECTORALES.map((codigo) => {
+                          const dato = Object.entries(participacionCircuitos).find(([clave]) => normalizarCodigoCircuito(clave) === normalizarCodigoCircuito(codigo))?.[1];
+                          const votantes = Number(dato?.votantes || 0);
+                          const habilitados = Number(dato?.habilitados || 0);
+                          const porcentaje = habilitados ? Math.min(100, votantes / habilitados * 100) : 0;
+                          return <article className="e27-admin-turnout-card" key={codigo}>
+                            <div className="e27-admin-turnout-card-top"><strong>{etiquetaCircuito(codigo)}</strong><b>{habilitados ? `${porcentaje.toFixed(1)}%` : '—'}</b></div>
+                            <div className="e27-admin-turnout-track"><span style={{ width: `${porcentaje}%` }} /></div>
+                            <small>{habilitados ? `${numeroAR(votantes)} votantes · ${numeroAR(habilitados)} electores` : 'Sin padrón habilitado'}</small>
+                          </article>;
+                        })}
+                      </div>
+                      <div className="e27-admin-turnout-footnote">Se muestra el último registro aprobado de cada mesa. Los circuitos sin reportes aparecen sin porcentaje hasta recibir datos validados.</div>
+                    </section>
                     <div className="e27-admin-actions-heading"><div><span className="e27-kicker">HERRAMIENTAS DE GESTIÓN</span><h3>¿Qué necesitás administrar?</h3></div><span>Seleccioná una opción para continuar</span></div>
                     <nav className="e27-tabs e27-admin-nav" aria-label="Opciones de administración">
                       <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('responsables')}><span className="e27-action-icon">♙</span><div><strong>Responsables de escuela</strong><small>Crear cuentas y asignar establecimientos</small></div><b>→</b></button>
