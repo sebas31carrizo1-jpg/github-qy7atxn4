@@ -591,6 +591,7 @@ export default function Elecciones2027() {
   const [reportesEscrutinioPublicos, setReportesEscrutinioPublicos] = useState<any[]>([]);
   const [circuitoSeleccionado, setCircuitoSeleccionado] = useState('');
   const [circuitoResultadoSeleccionado, setCircuitoResultadoSeleccionado] = useState('');
+  const [mapaEscrutinioAnio, setMapaEscrutinioAnio] = useState<'2025'|'2027'>('2027');
   const [colegioSeleccionadoPublico, setColegioSeleccionadoPublico] = useState('');
   const [colegioPoligonoSeleccionado, setColegioPoligonoSeleccionado] = useState('');
   const [busquedaColegio, setBusquedaColegio] = useState('');
@@ -2177,6 +2178,57 @@ export default function Elecciones2027() {
     (total, mesa) => total + (escrutinioPublicoPorMesa.get(mesa.id)?.votos_nulos || 0), 0,
   );
   const totalVotosEscrutadosMunicipio = totalVotosMunicipio + votosBlancosMunicipio + votosNulosMunicipio;
+
+  // Referencia histórica 2025: solo Generales y categoría concejales.
+  // Los circuitos se toman de la tabla histórica; el total municipal usa la
+  // transcripción definitiva que ya utiliza la sección Comparativas.
+  const historicos2025 = useMemo(() => {
+    const base = [
+      ...resultadosHistoricos.filter((x) => x.anio === 2025 && x.tipo_eleccion === 'general' && x.categoria === 'concejales'),
+      ...RESULTADOS_2025_CONCEJALES,
+    ];
+    const unicos = new Map<string, ResultadoComparativo>();
+    for (const fila of base) {
+      const clave = `${fila.circuito}|${fila.espacio_clave}`;
+      if (!unicos.has(clave) || fila.circuito === 'TOTAL') unicos.set(clave, fila);
+    }
+    return Array.from(unicos.values());
+  }, [resultadosHistoricos]);
+
+  const resultadosCircuitos2025 = useMemo(() => {
+    const porCircuito: Record<string, DatoCircuito> = {};
+    const grupos = new Map<string, ResultadoComparativo[]>();
+    for (const fila of historicos2025.filter((item) => item.circuito !== 'TOTAL')) {
+      const codigo = String(fila.circuito).replace(/^0+/, '');
+      const grupo = grupos.get(codigo) || [];
+      grupo.push(fila);
+      grupos.set(codigo, grupo);
+    }
+    for (const [codigo, grupo] of grupos) {
+      const ganador = [...grupo].sort((a, b) => Number(b.votos) - Number(a.votos))[0];
+      if (ganador) porCircuito[codigo] = {
+        circuito: codigo, partido: ganador.partido_nombre, color: ganador.partido_color,
+        votos: Number(ganador.votos), porcentaje: Number(ganador.porcentaje),
+      };
+    }
+    return porCircuito;
+  }, [historicos2025]);
+
+  const filasComparacion2025 = historicos2025.filter((fila) =>
+    fila.circuito === (circuitoResultadoSeleccionado || 'TOTAL')
+  );
+  const filasComparacion2027 = circuitoResultadoSeleccionado
+    ? partidosCircuitoResultados.map((partido) => ({
+        key: partido.partido_id, nombre: partido.nombre, color: partido.color,
+        votos: partido.votos,
+        porcentaje: totalVotosEscrutadosCircuito > 0 ? partido.votos / totalVotosEscrutadosCircuito * 100 : 0,
+      }))
+    : partidosMunicipio.map((partido) => ({
+        key: partido.partido_id, nombre: partido.nombre, color: partido.color,
+        votos: partido.votos,
+        porcentaje: totalVotosEscrutadosMunicipio > 0 ? partido.votos / totalVotosEscrutadosMunicipio * 100 : 0,
+      }));
+
   const resultadosVotosMunicipio = [
     ...partidosMunicipio.map((partido) => ({
       key: partido.partido_id,
