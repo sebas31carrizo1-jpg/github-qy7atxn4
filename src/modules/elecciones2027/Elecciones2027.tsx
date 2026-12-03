@@ -2370,7 +2370,6 @@ export default function Elecciones2027() {
                         : anio===2027
                           ? ganadas2027.map(x=>({id:x.clave,partido_nombre:x.nombre,partido_color:x.color,previo:null,ganado:x.bancas,final:null}))
                           : [];
-                    const coloresFinales=anio===2025?finales2025:[];
                     const asientos=anio===2023||anio===2025
                       ? composicionActiva.flatMap(x=>Array.from({length:x.bancas},()=>x.partido_color)).concat(Array(Math.max(0,24-composicionActiva.reduce((n,x)=>n+x.bancas,0))).fill('#d5dee8'))
                       : Array(24).fill('#d5dee8');
