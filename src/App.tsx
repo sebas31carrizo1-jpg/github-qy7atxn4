@@ -1219,14 +1219,15 @@ function App() {
 
                 <nav className="olm-home-options" aria-label="Secciones principales">
                   <button
-                    className="olm-home-option"
-                    onClick={() => {
-                      irASeccion('Datos La Matanza');
-                    }}
+                    className="olm-home-option olm-home-option-disabled"
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Sección próximamente disponible"
                   >
                     <span className="olm-option-number">01</span>
                     <span className="olm-option-copy">
-                      <small>OBSERVATORIO DISTRITAL</small>
+                      <small>OBSERVATORIO DISTRITAL · PRÓXIMAMENTE</small>
                       <strong>Datos La Matanza</strong>
                       <em>Historia electoral, política, territorio e indicadores.</em>
                     </span>
