@@ -2309,6 +2309,11 @@ export default function Elecciones2027() {
         .sort((a, b) => b.votos - a.votos)
     : [];
 
+  const partidosMunicipio2025 = historicos2025
+    .filter((fila) => fila.circuito === 'TOTAL')
+    .sort((a, b) => b.votos - a.votos);
+  const totalVotosMunicipio2025 = partidosMunicipio2025.reduce((total, fila) => total + Number(fila.votos || 0), 0);
+
   const filasComparacion2025 = historicos2025.filter((fila) =>
     fila.circuito === (circuitoResultadoSeleccionado || 'TOTAL')
   );
@@ -3229,9 +3234,24 @@ export default function Elecciones2027() {
                           <span className="e27-kicker">ESCRUTINIO PUBLICADO</span>
                           <h3>Distribución de votos escrutados</h3>
                         </div>
-                        <small>{numeroAR(totalVotosEscrutadosMunicipio)} votos escrutados</small>
+                        <small>{mapaEscrutinioAnio === '2025' ? `${numeroAR(totalVotosMunicipio2025)} votos registrados · 2025` : `${numeroAR(totalVotosEscrutadosMunicipio)} votos escrutados`}</small>
                       </div>
-                      {resultadosVotosMunicipio.length ? (
+                      {mapaEscrutinioAnio === '2025' ? (
+                        partidosMunicipio2025.length ? (
+                          <div className="e27-party-results-list">
+                            {partidosMunicipio2025.map((item) => (
+                              <article className="e27-party-result" key={item.id}>
+                                <div className="e27-party-result-line">
+                                  <span><i style={{ background: item.partido_color }} />{item.partido_nombre}</span>
+                                  <strong>{Number(item.porcentaje).toFixed(2)}%</strong>
+                                </div>
+                                <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, Number(item.porcentaje))}%`, background: item.partido_color }} /></div>
+                                <small>{numeroAR(item.votos)} votos</small>
+                              </article>
+                            ))}
+                          </div>
+                        ) : <div className="e27-empty-state"><strong>Sin datos históricos municipales</strong><span>No hay resultados generales de 2025 cargados.</span></div>
+                      ) : resultadosVotosMunicipio.length ? (
                         <div className="e27-party-results-list">
                           {resultadosVotosMunicipio.map((item) => {
                             const porcentaje = totalVotosEscrutadosMunicipio > 0
@@ -3239,24 +3259,14 @@ export default function Elecciones2027() {
                               : 0;
                             return (
                               <article className="e27-party-result" key={item.key}>
-                                <div className="e27-party-result-line">
-                                  <span><i style={{ background: item.color }} />{item.nombre}</span>
-                                  <strong>{porcentaje.toFixed(1)}%</strong>
-                                </div>
-                                <div className="e27-party-result-track">
-                                  <span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} />
-                                </div>
+                                <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}%</strong></div>
+                                <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
                                 <small>{numeroAR(item.votos)} votos</small>
                               </article>
                             );
                           })}
                         </div>
-                      ) : (
-                        <div className="e27-empty-state e27-circuit-empty-results">
-                          <strong>No hay escrutinios publicados en el municipio</strong>
-                          <span>Los resultados aparecerán cuando se aprueben los escrutinios de las mesas.</span>
-                        </div>
-                      )}
+                      ) : <div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
                     </section>
 
                     <section className="e27-all-circuit-turnout">
