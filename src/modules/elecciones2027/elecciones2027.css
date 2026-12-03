@@ -4529,3 +4529,45 @@
 .e27-election-comparison-row em.pending{color:#91a7bd}
 .e27-comparison-note{display:block;margin-top:10px;color:#8299ae;font-size:9px;line-height:1.5}
 @media(max-width:560px){.e27-election-comparison{padding:10px}.e27-election-comparison-row{grid-template-columns:minmax(90px,1.25fr) repeat(2,minmax(48px,.65fr)) minmax(56px,.75fr);gap:5px}.e27-election-comparison-row>span{font-size:9px}.e27-election-comparison-row strong{font-size:10px}.e27-year-switch{gap:16px}.e27-year-switch button{width:54px;height:54px;font-size:13px}}
+
+
+/* PANEL ADMINISTRADOR — jerarquía visual y distribución */
+.e27-admin-dashboard { padding:24px; border:1px solid #cfe3ec; border-radius:18px; background:linear-gradient(180deg,#f8fcfe 0%,#fff 100%); box-shadow:0 10px 30px rgba(21,68,94,.06); }
+.e27-admin-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.e27-admin-dashboard-heading h2 { margin:7px 0 5px; color:#183f5a; font-size:25px; letter-spacing:-.7px; }
+.e27-admin-dashboard-heading p { margin:0; color:#71899a; font-size:12px; line-height:1.6; }
+.e27-admin-dashboard-tag { padding:8px 12px; border:1px solid #c9e2ed; border-radius:999px; background:#eaf6fb; color:#287b9b; font-size:8px; font-weight:850; letter-spacing:1px; white-space:nowrap; }
+.e27-admin-dashboard .e27-database-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:0 0 29px; }
+.e27-admin-dashboard .e27-metric-card { display:flex; align-items:center; gap:14px; min-width:0; padding:18px; border:1px solid #dbe9ef; border-radius:14px; background:#fff; }
+.e27-admin-dashboard .e27-metric-icon { flex:0 0 42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#e9f5fa; color:#287f9f; font-size:22px; font-weight:800; }
+.e27-admin-dashboard .e27-metric-card > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.e27-admin-dashboard .e27-metric-card small { color:#7690a0; font-size:8px; font-weight:850; letter-spacing:.8px; line-height:1.4; }
+.e27-admin-dashboard .e27-metric-card strong { color:#173e59; font-size:29px; line-height:1.1; letter-spacing:-1px; }
+.e27-admin-dashboard .e27-metric-card em { color:#91a3af; font-size:9px; font-style:normal; }
+.e27-admin-dashboard .e27-metric-schools { border-top:3px solid #36a0bd; }
+.e27-admin-dashboard .e27-metric-maps { border-top:3px solid #d1b34e; }
+.e27-admin-dashboard .e27-metric-tables { border-top:3px solid #6c91bc; }
+.e27-admin-actions-heading { display:flex; align-items:end; justify-content:space-between; gap:15px; margin:0 0 13px; }
+.e27-admin-actions-heading h3 { margin:5px 0 0; color:#214862; font-size:17px; }
+.e27-admin-actions-heading > span { color:#91a1ad; font-size:9px; }
+.e27-admin-dashboard .e27-admin-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; padding:0; border:0; background:transparent; }
+.e27-admin-dashboard .e27-admin-action { display:flex; align-items:center; gap:13px; min-width:0; min-height:78px; padding:15px 16px; border:1px solid #d6e7ee !important; border-radius:13px; background:#fff !important; color:#1c435d !important; text-align:left; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.e27-admin-dashboard .e27-admin-action:hover { transform:translateY(-2px); border-color:#8dc9dc !important; box-shadow:0 9px 20px rgba(28,94,123,.09); }
+.e27-admin-dashboard .e27-action-icon { flex:0 0 42px; height:42px; display:grid; place-items:center; border-radius:11px; background:#eaf5f9; color:#267e9e; font-size:21px; }
+.e27-admin-dashboard .e27-admin-action > div { display:flex; flex:1; flex-direction:column; gap:5px; min-width:0; }
+.e27-admin-dashboard .e27-admin-action strong { color:#21465f; font-size:12px; font-weight:800; }
+.e27-admin-dashboard .e27-admin-action small { color:#8297a5; font-size:9px; line-height:1.5; }
+.e27-admin-dashboard .e27-admin-action > b { color:#3d91ad; font-size:18px; font-weight:500; }
+.e27-admin-dashboard .e27-admin-action-featured { grid-column:1/-1; background:linear-gradient(100deg,#edf8fb,#fff) !important; border-left:4px solid #d1b34e !important; }
+.e27-admin-dashboard .e27-admin-action-featured .e27-action-icon { background:#173f5c; color:#f0d36e; }
+@media(max-width:720px) {
+ .e27-admin-dashboard { padding:16px; }
+ .e27-admin-dashboard-heading { display:block; }
+ .e27-admin-dashboard-tag { display:inline-block; margin-top:12px; }
+ .e27-admin-dashboard .e27-database-metrics { grid-template-columns:1fr; gap:9px; }
+ .e27-admin-dashboard .e27-metric-card { padding:13px; }
+ .e27-admin-actions-heading { display:block; }
+ .e27-admin-actions-heading > span { display:block; margin-top:6px; }
+ .e27-admin-dashboard .e27-admin-nav { grid-template-columns:1fr; }
+ .e27-admin-dashboard .e27-admin-action-featured { grid-column:auto; }
+}
