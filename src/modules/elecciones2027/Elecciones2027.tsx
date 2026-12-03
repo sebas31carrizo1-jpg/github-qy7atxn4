@@ -2365,7 +2365,6 @@ export default function Elecciones2027() {
                     const composicionActiva=anio===2023?composicion2023:anio===2025?finales2025:[];
                     const totalBancas=24;
                     const totalRenovadas=12;
-                    const claves2027=ganadas2027.map(y=>y.clave==='up'?'fuerza-patria':y.clave==='lla'?'la-libertad-avanza':y.clave==='jxc'?'juntos-por-el-cambio':y.clave==='fit-u'?'fit-u':y.clave);
                     const fuerzas2027=[...base2021,...ganadas2027.filter(y=>!base2021.some(x=>x.id===(y.clave==='up'?'fuerza-patria':y.clave==='lla'?'la-libertad-avanza':y.clave==='jxc'?'juntos-por-el-cambio':y.clave==='fit-u'?'fit-u':y.clave))).map(y=>({id:y.clave==='up'?'fuerza-patria':y.clave==='lla'?'la-libertad-avanza':y.clave==='jxc'?'juntos-por-el-cambio':y.clave==='fit-u'?'fit-u':y.clave,partido_nombre:y.nombre,partido_color:y.color,bancas:0}))];
                     const filasBase=fuerzas2027.map(x=>{
                       const actual=finales2025.find(y=>y.id===x.id)?.bancas||0;
