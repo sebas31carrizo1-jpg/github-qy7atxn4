@@ -2272,6 +2272,7 @@ export default function Elecciones2027() {
   const historicos2025 = useMemo(() => {
     const base = [
       ...resultadosHistoricos.filter((x) => x.anio === 2025 && x.tipo_eleccion === 'general' && x.categoria === 'concejales'),
+      ...RESULTADOS_2025_CIRCUITOS,
       ...RESULTADOS_2025_CONCEJALES,
     ];
     const unicos = new Map<string, ResultadoComparativo>();
