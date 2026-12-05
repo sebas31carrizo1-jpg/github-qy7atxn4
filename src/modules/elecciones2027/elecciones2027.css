@@ -4641,3 +4641,50 @@
 .e27-mesa-vote-extras span { display:flex; flex-direction:column; gap:5px; padding:11px; border-radius:9px; background:#1a3048; color:#a9bfd2; font-size:9px; }
 .e27-mesa-vote-extras b { color:#f5f8fb; font-size:17px; }
 @media(max-width:700px) { .e27-mesas-filters { grid-template-columns:1fr; } .e27-mesa-stats { grid-template-columns:1fr; } .e27-mesa-vote-extras { grid-template-columns:1fr; } .e27-mesa-detail-heading { align-items:flex-start; flex-direction:column; } .e27-mesa-section-title h4 { font-size:15px; } .e27-mesa-section-title > strong { font-size:21px; } }
+
+
+/* Mejora de contraste en la consulta pública de mesas */
+.e27-mesa-participation,
+.e27-mesa-results {
+  background:linear-gradient(145deg,#173a56,#102b43) !important;
+  border-color:#41647d !important;
+}
+.e27-mesa-participation .e27-kicker,
+.e27-mesa-results .e27-kicker {
+  color:#79d9e8 !important;
+}
+.e27-mesa-participation .e27-mesa-section-title h4,
+.e27-mesa-results .e27-mesa-section-title h4 {
+  color:#f7fbff !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.2);
+}
+.e27-mesa-stats article,
+.e27-mesa-party,
+.e27-mesa-vote-extras span {
+  background:#23445f !important;
+  border-color:#52718a !important;
+}
+.e27-mesa-stats small,
+.e27-mesa-note,
+.e27-mesa-party > small,
+.e27-mesa-vote-extras span {
+  color:#d0e2ee !important;
+}
+.e27-mesa-stats b,
+.e27-mesa-party > div:first-child span,
+.e27-mesa-party > div:first-child b,
+.e27-mesa-vote-extras b {
+  color:#ffffff !important;
+}
+.e27-mesa-section-title > strong {
+  color:#ffdf72 !important;
+}
+.e27-mesa-participation .e27-published-track,
+.e27-mesa-results .e27-published-track {
+  background:#49677e !important;
+}
+.e27-mesas-empty {
+  background:#23445f !important;
+  border-color:#66859b !important;
+  color:#f0f7fc !important;
+}
