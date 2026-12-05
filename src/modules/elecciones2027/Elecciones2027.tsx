@@ -1171,11 +1171,20 @@ export default function Elecciones2027() {
       });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'No se pudo eliminar la mesa.');
+      // Verificar en la base que la fila realmente haya desaparecido antes de informar éxito.
+      const { data: mesaRestante, error: verificacionError } = await supabase
+        .from('elecciones_mesas').select('id').eq('id', mesaId).maybeSingle();
+      if (verificacionError) throw new Error('La eliminación fue solicitada, pero no se pudo verificar el resultado: ' + verificacionError.message);
+      if (mesaRestante) throw new Error('Supabase respondió correctamente, pero la mesa todavía existe. No se marcará como eliminada.');
+      setConfiguracionMesasUsuario((actual) => Object.fromEntries(
+        Object.entries(actual).map(([key, mesas]) => [key, mesas.filter((mesa) => mesa.id !== mesaId)])
+      ));
+      setDirectorioMesasAdmin((actual) => actual.filter((mesa) => mesa.id !== mesaId));
       setMensaje(data.mensaje || 'Se eliminó la mesa y sus reportes asociados.');
       setMesaEliminarConfirmando(null);
       setConfirmacionEliminarMesa('');
       setUsuarioMesasEditando(null);
-      await Promise.all([cargarUsuariosAdmin(), cargarPublico()]);
+      await Promise.all([cargarUsuariosAdmin(), cargarColegiosMesasAdmin(), cargarPublico(true)]);
     } catch (err) {
       setMensaje(await textoErrorFuncion(err, 'No se pudo eliminar la mesa.'));
     } finally {
