@@ -2864,12 +2864,24 @@ export default function Elecciones2027() {
                 <aside className="e27-panel e27-dashboard-results">
                   {panelPublico==='participacion' ? <>
                     <span className="e27-kicker">PARTICIPACIÓN ELECTORAL</span>
-                    <h3>{mapaPrincipal==='municipio'?'La Matanza · Total':mapaPrincipal==='circuitos'?etiquetaCircuito(circuitoResultadoSeleccionado||circuitoSeleccionado):mapaPrincipal==='colegios'?(colegioPublicoActivo?.nombre||'Seleccioná un colegio'):(mesaSeleccionadaPublica?'Mesa '+(mesasPublicas.find(m=>m.id===mesaSeleccionadaPublica)?.numero||''):'Participación por mesa')}</h3>
+                    <h3>{mapaPrincipal==='municipio'?'La Matanza · Total':mapaPrincipal==='circuitos'?(circuitoResultadoSeleccionado?etiquetaCircuito(circuitoResultadoSeleccionado):'La Matanza · Total'):mapaPrincipal==='colegios'?(colegioPoligonoSeleccionado?(colegiosPublicos.find(c=>c.id===colegioSeleccionadoPublico)?.nombre||colegioPublicoActivo?.nombre||'Colegio seleccionado'):'La Matanza · Total'):(mesaSeleccionadaPublica?'Mesa '+(mesasPublicas.find(m=>m.id===mesaSeleccionadaPublica)?.numero||''):'Participación por mesa')}</h3>
+                    {mapaPrincipal==='circuitos'&&<label className="e27-public-filter e27-territory-filter">Consultar participación
+                      <select value={circuitoResultadoSeleccionado} onChange={e=>{setCircuitoResultadoSeleccionado(e.target.value);setCircuitoSeleccionado(e.target.value);}}>
+                        <option value="">La Matanza · Total</option>
+                        {CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}
+                      </select>
+                    </label>}
+                    {mapaPrincipal==='colegios'&&<label className="e27-public-filter e27-territory-filter">Consultar participación
+                      <select value={colegioSeleccionadoPublico} onChange={e=>{const id=e.target.value;setColegioSeleccionadoPublico(id);const c=colegiosPublicos.find(x=>x.id===id);const poligono=c?String(c.identificador_kml||c.nombre_normalizado||c.nombre).trim():'';setColegioPoligonoSeleccionado(poligono);}}>
+                        <option value="">La Matanza · Total</option>
+                        {colegiosPublicos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
+                      </select>
+                    </label>}
                     {(() => {
                       const mesa = mesasPublicas.find(m=>m.id===mesaSeleccionadaPublica);
-                      const mesasFoco = mapaPrincipal==='municipio'?mesasPublicas:mapaPrincipal==='circuitos'?mesasCircuitoResultados:mapaPrincipal==='colegios'?mesasDelColegio:(mesa?[mesa]:[]);
-                      const votantesFoco = mapaPrincipal==='municipio'?votantesMunicipio:mapaPrincipal==='circuitos'?votantesCircuitoResultado:mapaPrincipal==='colegios'?votantesColegio:(mesa?(participacionPublicaPorMesa.get(mesa.id)?.votantes||0):0);
-                      const habilitadosFoco = mapaPrincipal==='municipio'?habilitadosMunicipio:mapaPrincipal==='circuitos'?habilitadosCircuitoResultado:mapaPrincipal==='colegios'?habilitadosColegio:(mesa?Number(mesa.electores_habilitados||0):0);
+                      const mesasFoco = mapaPrincipal==='municipio'||(mapaPrincipal==='circuitos'&&!circuitoResultadoSeleccionado)||(mapaPrincipal==='colegios'&&!colegioSeleccionadoPublico)?mesasPublicas:mapaPrincipal==='circuitos'?mesasCircuitoResultados:mapaPrincipal==='colegios'?mesasDelColegio:(mesa?[mesa]:[]);
+                      const votantesFoco = mapaPrincipal==='municipio'||(mapaPrincipal==='circuitos'&&!circuitoResultadoSeleccionado)||(mapaPrincipal==='colegios'&&!colegioSeleccionadoPublico)?votantesMunicipio:mapaPrincipal==='circuitos'?votantesCircuitoResultado:mapaPrincipal==='colegios'?votantesColegio:(mesa?(participacionPublicaPorMesa.get(mesa.id)?.votantes||0):0);
+                      const habilitadosFoco = mapaPrincipal==='municipio'||(mapaPrincipal==='circuitos'&&!circuitoResultadoSeleccionado)||(mapaPrincipal==='colegios'&&!colegioSeleccionadoPublico)?habilitadosMunicipio:mapaPrincipal==='circuitos'?habilitadosCircuitoResultado:mapaPrincipal==='colegios'?habilitadosColegio:(mesa?Number(mesa.electores_habilitados||0):0);
                       const porcentajeFoco = habilitadosFoco?Math.min(100,votantesFoco/habilitadosFoco*100):0;
                       const horaFoco = mesasFoco.map(m=>participacionPublicaPorMesa.get(m.id)?.hora||'').filter(Boolean).sort().at(-1)||'Sin registros';
                       return <><div className="e27-participation-hero"><strong>{numeroAR(votantesFoco)}</strong><span>personas que votaron</span></div><div className="e27-participation-stat"><span>Electores habilitados</span><strong>{numeroAR(habilitadosFoco)}</strong></div><div className="e27-participation-stat"><span>Participación</span><strong>{porcentajeFoco.toFixed(1)}%</strong><div className="e27-dashboard-progress"><span style={{width:String(porcentajeFoco)+'%'}}/></div></div><div className="e27-participation-stat"><span>Último horario informado</span><strong>{horaFoco}</strong></div><small className="e27-dashboard-caption">{mesasFoco.filter(m=>participacionPublicaPorMesa.has(m.id)).length} de {mesasFoco.length} mesas con datos de participación</small></>;
