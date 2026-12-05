@@ -762,6 +762,9 @@ export default function Elecciones2027() {
   const [busquedaDirectorioAdmin, setBusquedaDirectorioAdmin] = useState('');
   const [filtroCircuitoMesasAdmin, setFiltroCircuitoMesasAdmin] = useState('');
   const [filtroColegioMesasAdmin, setFiltroColegioMesasAdmin] = useState('');
+  const [mesaDirectorioEditandoId, setMesaDirectorioEditandoId] = useState<string | null>(null);
+  const [mesaDirectorioNumero, setMesaDirectorioNumero] = useState('');
+  const [mesaDirectorioElectores, setMesaDirectorioElectores] = useState('');
   const [colegioEditandoId, setColegioEditandoId] = useState<string | null>(null);
   const [colegioNombreEditado, setColegioNombreEditado] = useState('');
   const [guardandoColegio, setGuardandoColegio] = useState<string | null>(null);
@@ -909,37 +912,99 @@ export default function Elecciones2027() {
   const cargarColegiosMesasAdmin = useCallback(async () => {
     if (perfil?.rol !== 'administrador_general') return;
     setCargandoDirectorioAdmin(true);
-    try {
-      const [colegiosResp, mesasResp, asignacionesResp] = await Promise.all([
-        supabase.from('elecciones_colegios').select('id,nombre,circuito,activo').order('circuito').order('nombre'),
-        supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id,activo').order('colegio_id').order('numero'),
-        supabase.from('elecciones_usuario_colegios').select('colegio_id,user_id,elecciones_perfiles(nombre,email,activo)'),
-      ]);
-      if (colegiosResp.error) throw colegiosResp.error;
-      if (mesasResp.error) throw mesasResp.error;
-      if (asignacionesResp.error) throw asignacionesResp.error;
-      const colegiosData = (colegiosResp.data ?? []) as Array<{id:string;nombre:string;circuito:string|null;activo:boolean}>;
-      const colegiosPorId = new Map(colegiosData.map((c) => [c.id, c]));
-      setDirectorioColegiosAdmin(colegiosData);
-      setDirectorioMesasAdmin((mesasResp.data ?? []).map((m: any) => ({
-        id: String(m.id), numero: Number(m.numero), electores_habilitados: Number(m.electores_habilitados || 0),
-        colegio_id: String(m.colegio_id), activo: Boolean(m.activo),
-        colegio_nombre: colegiosPorId.get(String(m.colegio_id))?.nombre || 'Colegio no encontrado',
-        circuito: colegiosPorId.get(String(m.colegio_id))?.circuito || null,
-      })));
+    setMensaje('');
+    // Cada directorio se carga por separado: un problema de asignaciones no debe ocultar colegios ni mesas.
+    const [colegiosResp, mesasResp, asignacionesResp] = await Promise.all([
+      supabase.from('elecciones_colegios').select('id,nombre,circuito,activo').order('circuito').order('nombre'),
+      supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id,activo').order('colegio_id').order('numero'),
+      supabase.from('elecciones_usuario_colegios')
+        .select('colegio_id,user_id,elecciones_perfiles!elecciones_usuario_colegios_user_id_fkey(nombre,email,activo)'),
+    ]);
+    const errores: string[] = [];
+    if (colegiosResp.error) errores.push('Colegios: ' + colegiosResp.error.message);
+    if (mesasResp.error) errores.push('Mesas: ' + mesasResp.error.message);
+    if (asignacionesResp.error) errores.push('Responsables: ' + asignacionesResp.error.message);
+    const colegiosData = (colegiosResp.data ?? []) as Array<{id:string;nombre:string;circuito:string|null;activo:boolean}>;
+    const colegiosPorId = new Map(colegiosData.map((colegio) => [colegio.id, colegio]));
+    if (!colegiosResp.error) setDirectorioColegiosAdmin(colegiosData);
+    if (!mesasResp.error) setDirectorioMesasAdmin((mesasResp.data ?? []).map((mesa: any) => ({
+      id: String(mesa.id), numero: Number(mesa.numero), electores_habilitados: Number(mesa.electores_habilitados || 0),
+      colegio_id: String(mesa.colegio_id), activo: Boolean(mesa.activo),
+      colegio_nombre: colegiosPorId.get(String(mesa.colegio_id))?.nombre || 'Colegio no encontrado',
+      circuito: colegiosPorId.get(String(mesa.colegio_id))?.circuito || null,
+    })));
+    if (!asignacionesResp.error) {
       const responsables: Record<string, Array<{nombre:string;email:string}>> = {};
-      (asignacionesResp.data ?? []).forEach((a: any) => {
-        const p = Array.isArray(a.elecciones_perfiles) ? a.elecciones_perfiles[0] : a.elecciones_perfiles;
-        if (!p || p.activo === false) return;
-        (responsables[String(a.colegio_id)] ??= []).push({ nombre: p.nombre || 'Responsable sin nombre', email: p.email || '' });
+      (asignacionesResp.data ?? []).forEach((asignacion: any) => {
+        const perfilResponsable = Array.isArray(asignacion.elecciones_perfiles) ? asignacion.elecciones_perfiles[0] : asignacion.elecciones_perfiles;
+        if (!perfilResponsable || perfilResponsable.activo === false) return;
+        (responsables[String(asignacion.colegio_id)] ??= []).push({
+          nombre: perfilResponsable.nombre || 'Responsable sin nombre',
+          email: perfilResponsable.email || '',
+        });
       });
       setResponsablesPorColegioAdmin(responsables);
-    } catch (err) {
-      setMensaje(err instanceof Error ? err.message : 'No se pudo cargar el directorio de colegios y mesas.');
-    } finally {
-      setCargandoDirectorioAdmin(false);
     }
+    setMensaje(errores.length ? 'El directorio se cargó parcialmente. ' + errores.join(' · ') : '');
+    setCargandoDirectorioAdmin(false);
   }, [perfil]);
+
+  const guardarColegioDirectorio = async (colegioId: string) => {
+    const nombre = colegioNombreEditado.trim().replace(/\\s+/g, ' ');
+    if (nombre.length < 3) { setMensaje('El nombre debe tener al menos 3 caracteres.'); return; }
+    setGuardandoColegio(colegioId);
+    try {
+      const { error } = await supabase.from('elecciones_colegios').update({ nombre }).eq('id', colegioId);
+      if (error) throw error;
+      setMensaje('Se actualizó el nombre del colegio. Se conservaron circuito, mesas y reportes.');
+      setColegioEditandoId(null);
+      setColegioNombreEditado('');
+      await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
+    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo editar el colegio.'); }
+    finally { setGuardandoColegio(null); }
+  };
+
+  const cambiarEstadoColegioDirectorio = async (colegio: {id:string;nombre:string;activo:boolean}) => {
+    const accion = colegio.activo ? 'desactivar' : 'reactivar';
+    if (!window.confirm(`¿Querés ${accion} “${colegio.nombre}”? ${colegio.activo ? 'No se borrarán sus mesas, responsables ni reportes; dejará de aparecer en las consultas activas.' : 'Volverá a estar disponible en las consultas activas.'}`)) return;
+    try {
+      const { error } = await supabase.from('elecciones_colegios').update({ activo: !colegio.activo }).eq('id', colegio.id);
+      if (error) throw error;
+      setMensaje(`Colegio ${colegio.activo ? 'desactivado' : 'reactivado'}; los datos relacionados se conservaron.`);
+      await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
+    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo cambiar el estado del colegio.'); }
+  };
+
+  const guardarMesaDirectorio = async (mesaId: string) => {
+    const numero = Number(mesaDirectorioNumero), electores = Number(mesaDirectorioElectores);
+    if (!Number.isInteger(numero) || numero < 1 || !Number.isInteger(electores) || electores < 0) {
+      setMensaje('Ingresá un número de mesa válido y una cantidad de electores igual o mayor a cero.'); return;
+    }
+    const actual = directorioMesasAdmin.find((mesa) => mesa.id === mesaId);
+    if (actual && directorioMesasAdmin.some((mesa) => mesa.id !== mesaId && mesa.colegio_id === actual.colegio_id && mesa.numero === numero)) {
+      setMensaje('Ese colegio ya tiene otra mesa con ese número. Corregí la numeración antes de guardar.'); return;
+    }
+    setEliminandoElemento(mesaId);
+    try {
+      const { error } = await supabase.from('elecciones_mesas').update({ numero, electores_habilitados: electores }).eq('id', mesaId);
+      if (error) throw error;
+      setMensaje('Se actualizaron el número de mesa y los electores habilitados.');
+      setMesaDirectorioEditandoId(null);
+      await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
+    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo editar la mesa.'); }
+    finally { setEliminandoElemento(null); }
+  };
+
+  const cambiarEstadoMesaDirectorio = async (mesa: {id:string;numero:number;activo:boolean}) => {
+    const accion = mesa.activo ? 'desactivar' : 'reactivar';
+    if (!window.confirm(`¿Querés ${accion} la Mesa ${mesa.numero}? No se eliminarán actas, reportes ni resultados vinculados.`)) return;
+    try {
+      const { error } = await supabase.from('elecciones_mesas').update({ activo: !mesa.activo }).eq('id', mesa.id);
+      if (error) throw error;
+      setMensaje(`Mesa ${mesa.numero} ${mesa.activo ? 'desactivada' : 'reactivada'}; se conservaron sus registros históricos.`);
+      await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
+    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo cambiar el estado de la mesa.'); }
+  };
 
   const cargarUsuariosAdmin = useCallback(async () => {
     if (perfil?.rol !== 'administrador_general') return;
