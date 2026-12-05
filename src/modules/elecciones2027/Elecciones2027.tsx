@@ -732,7 +732,6 @@ export default function Elecciones2027() {
   const [rolElegido, setRolElegido] = useState<'administrador_general' | 'responsable_escuela'>('administrador_general');
   const [errorMunicipio, setErrorMunicipio] = useState('');
   const [colegiosKml, setColegiosKml] = useState<FeatureCollection | null>(null);
-  const [colorGanador, setColorGanador] = useState('#E5E7EB');
 
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [actualizandoDatos, setActualizandoDatos] = useState(false);
