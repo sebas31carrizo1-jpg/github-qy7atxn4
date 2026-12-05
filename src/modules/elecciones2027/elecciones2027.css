@@ -4737,3 +4737,31 @@
 .e27-mesas-consulta .e27-mesas-empty {
   color:#38586d !important;
 }
+
+
+/* Panel de auditoría Colegios - Mesas: conserva la paleta celeste y azul del observatorio */
+.e27-college-mesas-audit { background:#fff; border:1px solid #c7e0e9; border-radius:18px; padding:22px; }
+.e27-college-mesas-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.e27-college-mesas-summary article { display:flex; flex-direction:column; gap:5px; padding:16px; border:1px solid #c7e0e9; border-radius:12px; background:#eef8fb; }
+.e27-college-mesas-summary strong { color:#174b67; font-size:1.55rem; }
+.e27-college-mesas-summary span,.e27-audit-card small,.e27-audit-muted { color:#567286; }
+.e27-college-mesas-tabs { display:flex; gap:8px; border-bottom:1px solid #d7e7ed; margin:18px 0; padding-bottom:10px; }
+.e27-college-mesas-tabs button { border:1px solid #b9dce8; background:#f1f8fb; color:#174b67; border-radius:10px; padding:10px 22px; font-weight:700; cursor:pointer; text-transform:capitalize; }
+.e27-college-mesas-tabs button.is-active { background:#d8f0f7; border-color:#55b8d0; color:#075d78; box-shadow:inset 0 -2px #168eae; }
+.e27-audit-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.e27-audit-card { border:1px solid #cfe1e9; border-radius:12px; padding:14px; background:#fff; min-width:0; }
+.e27-audit-card-main { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.e27-audit-card-main>div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.e27-audit-card-main strong { color:#173b56; }
+.e27-audit-card-meta { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; color:#42677d; font-size:.86rem; }
+.e27-audit-responsables { display:flex; flex-direction:column; gap:4px; margin-top:10px; color:#24556d; font-size:.86rem; overflow-wrap:anywhere; }
+.e27-audit-status { flex:none; border-radius:999px; padding:5px 9px; font-size:.72rem; font-weight:800; }
+.e27-audit-status.is-ok { color:#176346; background:#e3f5ec; }
+.e27-audit-status.is-pending { color:#855b0b; background:#fff4d6; }
+.e27-audit-status.is-muted { color:#526b7e; background:#edf2f5; }
+.e27-audit-duplicate-summary { margin:12px 0; color:#315b72; font-weight:700; }
+.e27-audit-mesa.is-duplicate { border-color:#e4bd68; background:#fffaf0; }
+.e27-mesa-audit-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.e27-mesa-audit-filters label { display:flex; flex-direction:column; gap:6px; color:#315b72; font-weight:700; }
+.e27-mesa-audit-filters select { width:100%; min-height:42px; border:1px solid #bfd9e4; border-radius:9px; padding:8px 10px; color:#173b56; background:#fff; }
+@media(max-width:760px) { .e27-college-mesas-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .e27-audit-list,.e27-mesa-audit-filters { grid-template-columns:1fr; } .e27-college-mesas-audit { padding:14px; } }
