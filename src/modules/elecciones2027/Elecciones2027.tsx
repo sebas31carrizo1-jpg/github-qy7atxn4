@@ -1340,7 +1340,6 @@ export default function Elecciones2027() {
           }
         }
       }
-      const ganador = Object.values(totales).sort((a, b) => b.votos - a.votos)[0];
       const porCircuitoMap: Record<string, DatoCircuito> = {};
       for (const [codigo, partidosCircuito] of Object.entries(porCircuito)) {
         const lista = Object.values(partidosCircuito).sort((a, b) => b.votos - a.votos);
