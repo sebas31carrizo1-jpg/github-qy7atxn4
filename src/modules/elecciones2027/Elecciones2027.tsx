@@ -674,7 +674,7 @@ async function textoErrorFuncion(error: unknown, fallback: string) {
 }
 
 export default function Elecciones2027() {
-  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas'>('participacion');
+  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas' | 'mesas'>('participacion');
   const [mesaCircuitoFiltro, setMesaCircuitoFiltro] = useState('');
   const [mesaColegioFiltro, setMesaColegioFiltro] = useState('');
   const [mesaSeleccionadaPublica, setMesaSeleccionadaPublica] = useState('');
