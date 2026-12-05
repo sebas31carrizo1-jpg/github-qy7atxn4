@@ -4989,3 +4989,22 @@
 .e27-party-result{padding:12px!important}
 .e27-variation-pill{font-size:9px;padding:4px 7px}
 }
+/* Escrutinio 2027: matriz de tres categorías, optimizada para pantallas móviles */
+.e27-multicategory-table-wrap{width:100%;overflow-x:auto;border:1px solid #c8e2ec;border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
+.e27-multicategory-table{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;font-size:14px}
+.e27-multicategory-table th,.e27-multicategory-table td{padding:10px 8px;border-bottom:1px solid #e3eef3;text-align:center}
+.e27-multicategory-table thead th{position:sticky;top:0;background:#e8f5fa;color:#176f8c;font-weight:800}
+.e27-multicategory-table thead th:first-child{text-align:left;min-width:175px}
+.e27-multicategory-table tbody th{position:sticky;left:0;background:#fff;text-align:left;min-width:175px;z-index:1;font-weight:700}
+.e27-multicategory-table td{min-width:105px}
+.e27-multicategory-table input{width:100%;min-width:78px;min-height:46px;padding:8px;border:1px solid #c6dce6;border-radius:10px;text-align:center;font-size:17px;font-weight:700;color:#19415b;background:#fbfdfe}
+.e27-matrix-party{display:flex;align-items:center;gap:8px}
+.e27-matrix-party i{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%}
+.e27-matrix-party small{display:block;font-size:11px;color:#607d8e;font-weight:500}
+.e27-multicategory-table .e27-matrix-neutral th{background:#f2f8fa}
+.e27-multicategory-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.e27-multicategory-totals>div{padding:12px 8px;border:1px solid #c8e2ec;border-radius:12px;background:#f3f9fb;display:flex;flex-direction:column;gap:4px}
+.e27-multicategory-totals span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#537386;font-weight:800}
+.e27-multicategory-totals strong{font-size:15px;color:#176f8c}
+.e27-multicategory-totals small{font-size:11px;color:#607d8e}
+@media(max-width:560px){.e27-multicategory-totals{grid-template-columns:1fr}.e27-multicategory-table th,.e27-multicategory-table td{padding:8px 6px}}
