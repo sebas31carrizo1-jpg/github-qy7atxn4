@@ -675,6 +675,9 @@ async function textoErrorFuncion(error: unknown, fallback: string) {
 
 export default function Elecciones2027() {
   const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas'>('participacion');
+  const [mesaCircuitoFiltro, setMesaCircuitoFiltro] = useState('');
+  const [mesaColegioFiltro, setMesaColegioFiltro] = useState('');
+  const [mesaSeleccionadaPublica, setMesaSeleccionadaPublica] = useState('');
   const [resultadosHistoricos, setResultadosHistoricos] = useState<ResultadoComparativo[]>([]);
   const [bancasHistoricas, setBancasHistoricas] = useState<BancaComparativa[]>([]);
   const [comparativaAnio, setComparativaAnio] = useState<'2023'|'2025'|'2027'>('2023');
@@ -2503,6 +2506,7 @@ export default function Elecciones2027() {
               ['circuitos', 'Circuitos', 'Resultados territoriales'],
               ['colegios', 'Colegios', 'Establecimientos'],
               ['comparativas', 'Comparativas', 'Historia electoral 2023–2027'],
+              ['mesas', 'Mesas Electorales', 'Participación y escrutinio por mesa'],
             ].map(([id, label, desc]) => (
               <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
                 <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
@@ -2512,7 +2516,75 @@ export default function Elecciones2027() {
           </nav>
 
 
-          {vista === 'comparativas' ? (
+          {vista === 'mesas' ? (
+            <section className="e27-comparativas e27-mesas-consulta">
+              <div className="e27-panel e27-comparativas-intro">
+                <span className="e27-kicker">CONSULTA DETALLADA · ELECCIONES 2027</span>
+                <h2>Mesas Electorales</h2>
+                <p>Seleccioná un circuito, un establecimiento y una mesa para consultar el padrón, la participación registrada y los resultados del escrutinio publicado.</p>
+                <div className="e27-mesas-filters">
+                  <label>CIRCUITO ELECTORAL
+                    <select value={mesaCircuitoFiltro} onChange={e=>{setMesaCircuitoFiltro(e.target.value);setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>
+                      <option value="">Seleccionar circuito</option>
+                      {CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}
+                    </select>
+                  </label>
+                  <label>COLEGIO
+                    <select value={mesaColegioFiltro} onChange={e=>{setMesaColegioFiltro(e.target.value);setMesaSeleccionadaPublica('');}} disabled={!mesaCircuitoFiltro}>
+                      <option value="">Seleccionar colegio</option>
+                      {colegiosPublicos.filter(colegio=>normalizarCodigoCircuito(String(colegio.circuito||''))===mesaCircuitoFiltro).map(colegio=><option key={colegio.id} value={colegio.id}>{colegio.nombre}</option>)}
+                    </select>
+                  </label>
+                  <label>MESA
+                    <select value={mesaSeleccionadaPublica} onChange={e=>setMesaSeleccionadaPublica(e.target.value)} disabled={!mesaColegioFiltro}>
+                      <option value="">Seleccionar mesa</option>
+                      {mesasPublicas.filter(mesa=>mesa.colegio_id===mesaColegioFiltro).sort((a,b)=>a.numero-b.numero).map(mesa=><option key={mesa.id} value={mesa.id}>Mesa {mesa.numero}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {!mesaCircuitoFiltro && <div className="e27-mesas-empty">Elegí un circuito electoral para comenzar la consulta.</div>}
+                {mesaCircuitoFiltro && !mesaColegioFiltro && <div className="e27-mesas-empty">Hay {colegiosPublicos.filter(colegio=>normalizarCodigoCircuito(String(colegio.circuito||''))===mesaCircuitoFiltro).length} establecimientos activos en este circuito. Seleccioná uno para continuar.</div>}
+                {mesaColegioFiltro && !mesaSeleccionadaPublica && <div className="e27-mesas-empty">Seleccioná una mesa del establecimiento para consultar su información.</div>}
+                {mesaSeleccionadaPublica && (() => {
+                  const mesa=mesasPublicas.find(item=>item.id===mesaSeleccionadaPublica);
+                  const colegio=colegiosPublicos.find(item=>item.id===mesaColegioFiltro);
+                  if(!mesa) return <div className="e27-mesas-empty">No se encontró la mesa seleccionada.</div>;
+                  const participacion=participacionPublicaPorMesa.get(mesa.id);
+                  const escrutinio=escrutinioPublicoPorMesa.get(mesa.id);
+                  const habilitados=Number(mesa.electores_habilitados||0);
+                  const votantesRegistrados=participacion?.votantes ?? null;
+                  const porcentaje=votantesRegistrados!==null&&habilitados>0?Math.min(100,votantesRegistrados/habilitados*100):null;
+                  const partidosMesa=escrutinio?.partidos||[];
+                  const blancos=Number(escrutinio?.votos_blancos||0);
+                  const nulos=Number(escrutinio?.votos_nulos||0);
+                  const totalPartidos=partidosMesa.reduce((suma,item)=>suma+item.votos,0);
+                  const totalEscrutado=totalPartidos+blancos+nulos;
+                  return <div className="e27-mesa-detail">
+                    <div className="e27-mesa-detail-heading"><div><span className="e27-kicker">DETALLE DE LA MESA</span><h3>{colegio?.nombre||'Establecimiento'} · Mesa {mesa.numero}</h3><p>{etiquetaCircuito(mesaCircuitoFiltro)}</p></div><span className="e27-mesa-status">{escrutinio?'Escrutinio publicado':'En seguimiento'}</span></div>
+                    <section className="e27-mesa-participation">
+                      <div className="e27-mesa-section-title"><div><span className="e27-kicker">PARTICIPACIÓN</span><h4>Participación de la mesa</h4></div><strong>{porcentaje===null?'—':porcentaje.toFixed(1)+'%'}</strong></div>
+                      <div className="e27-mesa-stats">
+                        <article><small>PERSONAS EN EL PADRÓN</small><b>{habilitados?numeroAR(habilitados):'Sin dato'}</b></article>
+                        <article><small>PERSONAS QUE VOTARON</small><b>{votantesRegistrados===null?'Sin reporte':numeroAR(votantesRegistrados)}</b></article>
+                        <article><small>ÚLTIMO HORARIO REGISTRADO</small><b>{participacion?.hora||'Sin reporte'}</b></article>
+                      </div>
+                      <div className="e27-published-track"><span style={{width:porcentaje===null?'0%':`${porcentaje}%`}} /></div>
+                      <small className="e27-mesa-note">Se muestra el último registro de participación aprobado y publicado para esta mesa.</small>
+                    </section>
+                    <section className="e27-mesa-results">
+                      <div className="e27-mesa-section-title"><div><span className="e27-kicker">ESCRUTINIO</span><h4>Resultados de la mesa</h4></div><strong>{escrutinio?numeroAR(totalEscrutado)+' votos':'—'}</strong></div>
+                      {escrutinio ? <>
+                        <div className="e27-mesa-party-list">
+                          {partidosMesa.map(item=>{const pct=totalEscrutado>0?item.votos/totalEscrutado*100:0;return <article className="e27-mesa-party" key={item.partido_id}><div><i style={{background:item.color}}/><span>{item.nombre}</span><b>{pct.toFixed(1)}%</b></div><div className="e27-published-track"><span style={{width:`${Math.min(100,pct)}%`,background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small></article>;})}
+                        </div>
+                        <div className="e27-mesa-vote-extras"><span>Votos en blanco <b>{numeroAR(blancos)}</b></span><span>Votos nulos <b>{numeroAR(nulos)}</b></span><span>Total escrutado <b>{numeroAR(totalEscrutado)}</b></span></div>
+                      </> : <div className="e27-mesas-empty">Todavía no hay un escrutinio aprobado y publicado para esta mesa. Los resultados aparecerán cuando se valide el acta.</div>}
+                    </section>
+                  </div>;
+                })()}
+              </div>
+            </section>
+          ) : vista === 'comparativas' ? (
             <section className="e27-comparativas">
               <div className="e27-panel e27-comparativas-intro">
                 <span className="e27-kicker">OBSERVATORIO ELECTORAL · LA MATANZA</span>
