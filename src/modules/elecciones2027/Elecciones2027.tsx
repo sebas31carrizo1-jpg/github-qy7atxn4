@@ -807,6 +807,7 @@ export default function Elecciones2027() {
   const [pestanaEscrutinio, setPestanaEscrutinio] = useState<'carga' | 'pendientes' | 'publicados'>('carga');
   const [circuitoDashboard, setCircuitoDashboard] = useState('');
   const [categoriaDashboard, setCategoriaDashboard] = useState<'gobernador'|'senadores'|'intendente'>('gobernador');
+  const [categoriaPublica, setCategoriaPublica] = useState<'gobernador'|'senadores'|'intendente'>('gobernador');
   const [responsableNombre, setResponsableNombre] = useState('');
   const [responsableEmail, setResponsableEmail] = useState('');
   const [responsableColegio, setResponsableColegio] = useState('');
@@ -2282,25 +2283,29 @@ export default function Elecciones2027() {
     const mapa = new Map<string, EscrutinioPublicoMesa>();
     for (const reporte of reportesEscrutinioPublicos) {
       if (!reporte.mesa_id) continue;
-      const partidosMesa: ResultadoPartidoPublico[] = (reporte.elecciones_escrutinio_partidos ?? []).map((fila: any) => {
+      const categoria = (reporte.elecciones_escrutinio_categorias ?? []).find((item: any) => item.categoria === categoriaPublica);
+      if (!categoria) continue;
+      const partidosAcumulados = new Map<string, ResultadoPartidoPublico>();
+      for (const fila of categoria.elecciones_escrutinio_categoria_votos ?? []) {
         const partido = Array.isArray(fila.elecciones_partidos) ? fila.elecciones_partidos[0] : fila.elecciones_partidos;
-        if (!partido) return null;
-        return {
-          partido_id: String(fila.partido_id),
-          nombre: String(partido.nombre || 'Partido'),
-          color: String(partido.color || '#168eae'),
-          votos: Number(fila.votos || 0),
-        };
-      }).filter(Boolean) as ResultadoPartidoPublico[];
+        const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
+        const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || fila.lista_id || lista?.id || '');
+        if (!partidoId) continue;
+        const nombre = lista ? String(lista.nombre || 'Lista') : String(partido?.nombre || 'Partido');
+        const color = String(lista?.color || partido?.color || '#168eae');
+        const actual = partidosAcumulados.get(partidoId);
+        if (actual) actual.votos += Number(fila.votos || 0);
+        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, votos: Number(fila.votos || 0) });
+      }
       mapa.set(String(reporte.mesa_id), {
         mesa_id: String(reporte.mesa_id),
-        votos_blancos: Number(reporte.votos_blancos || 0),
-        votos_nulos: Number(reporte.votos_nulos || 0),
-        partidos: partidosMesa.sort((a, b) => b.votos - a.votos),
+        votos_blancos: Number(categoria.votos_blancos || 0),
+        votos_nulos: Number(categoria.votos_nulos || 0),
+        partidos: Array.from(partidosAcumulados.values()).sort((a, b) => b.votos - a.votos),
       });
     }
     return mapa;
-  }, [reportesEscrutinioPublicos]);
+  }, [reportesEscrutinioPublicos, categoriaPublica]);
 
   const sumarPartidos = (mesasParaSumar: Mesa[]) => {
     const acumulados = new Map<string, ResultadoPartidoPublico>();
@@ -2887,7 +2892,11 @@ export default function Elecciones2027() {
                       return <><div className="e27-participation-hero"><strong>{numeroAR(votantesFoco)}</strong><span>personas que votaron</span></div><div className="e27-participation-stat"><span>Electores habilitados</span><strong>{numeroAR(habilitadosFoco)}</strong></div><div className="e27-participation-stat"><span>Participación</span><strong>{porcentajeFoco.toFixed(1)}%</strong><div className="e27-dashboard-progress"><span style={{width:String(porcentajeFoco)+'%'}}/></div></div><div className="e27-participation-stat"><span>Último horario informado</span><strong>{horaFoco}</strong></div><small className="e27-dashboard-caption">{mesasFoco.filter(m=>participacionPublicaPorMesa.has(m.id)).length} de {mesasFoco.length} mesas con datos de participación</small></>;
                     })()}
                   </> : <>
-                    <span className="e27-kicker">ESCRUTINIO PUBLICADO</span><h3>Resultados en La Matanza</h3>
+                    <span className="e27-kicker">ESCRUTINIO PUBLICADO</span>
+                    <div className="e27-dashboard-category-tabs" role="group" aria-label="Categoría electoral">
+                      {([['gobernador','Gobernador/a'],['senadores','Senadores/as'],['intendente','Intendente/a']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={categoriaPublica===id} className={categoriaPublica===id?'is-active':''} onClick={()=>setCategoriaPublica(id)}>{label}</button>)}
+                    </div>
+                    <h3>Resultados en La Matanza · {categoriaPublica==='gobernador'?'Gobernador/a':categoriaPublica==='senadores'?'Senadores/as':'Intendente/a'}</h3>
                     <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosEscrutadosMunicipio)}</strong><span>votos escrutados</span></div>
                     <div className="e27-dashboard-progress"><span style={{width:String(porcentajeMesasCerradasMunicipio)+'%'}}/></div>
                     <small className="e27-dashboard-caption">{numeroAR(mesasMunicipioConEscrutinio)} de {numeroAR(mesasActivasMunicipio.length)} mesas con escrutinio publicado · {porcentajeMesasCerradasMunicipio.toFixed(1)}%</small>
