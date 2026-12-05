@@ -29,6 +29,7 @@ type ResultadoPartidoPublico = {
   nombre: string;
   color: string;
   votos: number;
+  candidato?: string;
 };
 
 type ParticipacionPublicaMesa = {
@@ -1242,7 +1243,7 @@ export default function Elecciones2027() {
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color),elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
+        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente),elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
         .eq('estado', 'publicado'),
       supabase.from('elecciones_reportes_participacion')
         .select('id,mesa_id,elecciones_participacion_franjas(votantes,hora),elecciones_mesas(id,numero,colegio_id,electores_habilitados,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
@@ -1828,7 +1829,26 @@ export default function Elecciones2027() {
         .select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente')
         .single();
       if (insertError) {
-        if (insertError.code === '23505') throw new Error('Ya existe un partido con ese nombre o sigla.');
+        if (insertError.code === '23505' && !partidoEditandoId) {
+          const { data: existentes, error: consultaError } = await supabase.from('elecciones_partidos')
+            .select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente');
+          if (consultaError) throw consultaError;
+          const existente = (existentes || []).find((p: any) => String(p.nombre || '').trim().toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es') || String(p.sigla || '').trim().toLocaleLowerCase('es') === sigla.toLocaleLowerCase('es'));
+          if (!existente) throw new Error('Hay un conflicto de nombre o sigla en la base de datos. Revisá los partidos existentes.');
+          const { data: reactivado, error: reactivarError } = await supabase.from('elecciones_partidos')
+            .update({ nombre, sigla, color: partidoColor, activo: true, candidato_gobernador: candidatoGobernador.trim(), candidato_senador: candidatoSenador.trim(), candidato_intendente: candidatoIntendente.trim() })
+            .eq('id', existente.id)
+            .select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente').single();
+          if (reactivarError) throw reactivarError;
+          setPartidos(actuales => [...actuales.filter(p => p.id !== existente.id), reactivado as Partido].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')));
+          setPartidoNombre(''); setPartidoSigla(''); setPartidoColor('#168eae');
+          setCandidatoGobernador(''); setCandidatoSenador(''); setCandidatoIntendente(''); setPartidoEditandoId(null);
+          await cargarPublico(true);
+          setMensaje(`El partido ${nombre} ya estaba registrado pero inactivo. Se reactivó y se guardaron sus candidatos por categoría.`);
+          return;
+        }
+        if (insertError.code === '23505') throw new Error('Ya existe un partido con ese nombre o sigla. Podés editarlo o reactivarlo desde el listado.');
+
         if (insertError.code === '42501') throw new Error('Supabase no autorizó el alta. Revisá la política de Administrador General.');
         throw insertError;
       }
@@ -2296,11 +2316,13 @@ export default function Elecciones2027() {
         const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
         const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || fila.lista_id || lista?.id || '');
         if (!partidoId) continue;
-        const nombre = lista ? String(lista.nombre || 'Lista') : String(partido?.nombre || 'Partido');
-        const color = String(lista?.color || partido?.color || '#168eae');
+        const nombre = String(partido?.nombre || lista?.nombre || 'Partido');
+        const color = String(partido?.color || lista?.color || '#168eae');
+        const campoCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : 'candidato_intendente';
+        const candidato = String(lista?.candidato_principal || partido?.[campoCandidato] || '').trim();
         const actual = partidosAcumulados.get(partidoId);
         if (actual) actual.votos += Number(fila.votos || 0);
-        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, votos: Number(fila.votos || 0) });
+        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, candidato, votos: Number(fila.votos || 0) });
       }
       mapa.set(String(reporte.mesa_id), {
         mesa_id: String(reporte.mesa_id),
@@ -2318,7 +2340,7 @@ export default function Elecciones2027() {
       const resultado = escrutinioPublicoPorMesa.get(mesa.id);
       for (const partido of resultado?.partidos ?? []) {
         const actual = acumulados.get(partido.partido_id);
-        if (actual) actual.votos += partido.votos;
+        if (actual) { actual.votos += partido.votos; if (!actual.candidato && partido.candidato) actual.candidato = partido.candidato; }
         else acumulados.set(partido.partido_id, { ...partido });
       }
     }
