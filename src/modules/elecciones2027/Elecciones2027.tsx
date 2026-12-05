@@ -3654,6 +3654,18 @@ export default function Elecciones2027() {
                       <div><span className="e27-kicker">ADMINISTRACIÓN CENTRAL</span><h2>Centro de operaciones</h2><p>Gestioná la estructura electoral y el seguimiento de las Elecciones 2027.</p></div>
                       <span className="e27-admin-dashboard-tag">PANEL ADMINISTRADOR</span>
                     </div>
+                    <div className="e27-admin-workspace">
+                      <nav className="e27-admin-sidebar" aria-label="Menú de administración">
+                        <span className="e27-admin-sidebar-label">GESTIÓN ELECTORAL</span>
+                        <button type="button" className="is-current" onClick={() => setSeccionAdmin('inicio')}><span>⌂</span><strong>Resumen</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('responsables')}><span>♙</span><strong>Responsables</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('usuarios')}><span>♧</span><strong>Administrar usuarios</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('colegios')}><span>⌂</span><strong>Establecimientos</strong></button>
+                        <button type="button" onClick={() => { setPestanaColegiosMesas('colegios'); setBusquedaDirectorioAdmin(''); setFiltroCircuitoMesasAdmin(''); setFiltroColegioMesasAdmin(''); setSeccionAdmin('colegios-mesas'); }}><span>▦</span><strong>Colegios y mesas</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('partidos')}><span>◈</span><strong>Partidos políticos</strong></button>
+                        <button type="button" onClick={() => { setSeccionAdmin('escrutinio'); setPestanaEscrutinio('carga'); }}><span>▤</span><strong>Registro de escrutinio</strong></button>
+                      </nav>
+                      <div className="e27-admin-workspace-main">
                     <div className="e27-database-metrics" aria-label="Resumen de datos guardados en Supabase">
                       <article className="e27-metric-card e27-metric-schools"><span className="e27-metric-icon">⌂</span><div><small>ESTABLECIMIENTOS ACTIVOS</small><strong>{numeroAR(cantidadColegiosActivos)}</strong><em>Colegios registrados</em></div></article>
                       <article className="e27-metric-card e27-metric-maps"><span className="e27-metric-icon">⌖</span><div><small>COLEGIOS CARTOGRAFIADOS</small><strong>{numeroAR(cantidadColegiosCartografiados)}</strong><em>Con polígono KML asociado</em></div></article>
@@ -3684,15 +3696,8 @@ export default function Elecciones2027() {
                       </div>
                       <div className="e27-admin-turnout-footnote">Se muestra el último registro aprobado de cada mesa. Los circuitos sin reportes aparecen sin porcentaje hasta recibir datos validados.</div>
                     </section>
-                    <div className="e27-admin-actions-heading"><div><span className="e27-kicker">HERRAMIENTAS DE GESTIÓN</span><h3>¿Qué necesitás administrar?</h3></div><span>Seleccioná una opción para continuar</span></div>
-                    <nav className="e27-tabs e27-admin-nav" aria-label="Opciones de administración">
-                      <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('responsables')}><span className="e27-action-icon">♙</span><div><strong>Responsables de escuela</strong><small>Crear cuentas y asignar establecimientos</small></div><b>→</b></button>
-                      <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('usuarios')}><span className="e27-action-icon">♧</span><div><strong>Administrar usuarios</strong><small>Consultar cuentas, contraseñas y mesas</small></div><b>→</b></button>
-                      <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('colegios')}><span className="e27-action-icon">⌂</span><div><strong>Establecimientos</strong><small>Editar colegios, nombres y mesas</small></div><b>→</b></button>
-                      <button className="e27-tab e27-admin-action" onClick={() => { setPestanaColegiosMesas('colegios'); setBusquedaDirectorioAdmin(''); setFiltroCircuitoMesasAdmin(''); setFiltroColegioMesasAdmin(''); setSeccionAdmin('colegios-mesas'); }}><span className="e27-action-icon">▦</span><div><strong>Colegios - Mesas</strong><small>Responsables asignados, mesas registradas y duplicados</small></div><b>→</b></button>
-                      <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('partidos')}><span className="e27-action-icon">◈</span><div><strong>Partidos políticos</strong><small>Configurar nombres, siglas y colores</small></div><b>→</b></button>
-                      <button className="e27-tab e27-admin-action e27-admin-action-featured" onClick={() => { setSeccionAdmin('escrutinio'); setPestanaEscrutinio('carga'); }}><span className="e27-action-icon">▤</span><div><strong>Registro de escrutinio</strong><small>Cargar, revisar, aprobar y publicar resultados</small></div><b>→</b></button>
-                    </nav>
+                      </div>
+                    </div>
                   </section>
                 </>
               ) : (
