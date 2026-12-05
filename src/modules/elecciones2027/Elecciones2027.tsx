@@ -1981,6 +1981,9 @@ export default function Elecciones2027() {
     setVotos({});
     setBlancos('0');
     setNulos('0');
+    setVotosPorCategoria({ gobernador: {}, senadores: {}, intendente: {} });
+    setBlancosPorCategoria({ gobernador: '0', senadores: '0', intendente: '0' });
+    setNulosPorCategoria({ gobernador: '0', senadores: '0', intendente: '0' });
     setFranjasGuardadas({});
     setFranjaHora(HORARIOS_PARTICIPACION[0]);
     setFranjaEditando(false);
@@ -2025,7 +2028,7 @@ export default function Elecciones2027() {
       if (tipo === 'escrutinio') {
         const { data: reporte, error: escrutinioError } = await supabase
           .from('elecciones_reportes_escrutinio')
-          .select('id,user_id,estado,votos_blancos,votos_nulos,acta_url,elecciones_escrutinio_partidos(partido_id,votos),elecciones_escrutinio_listas(lista_id,votos)')
+          .select('id,user_id,estado,votos_blancos,votos_nulos,acta_url,elecciones_escrutinio_partidos(partido_id,votos),elecciones_escrutinio_listas(lista_id,votos),elecciones_escrutinio_categorias(id,categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(partido_id,lista_id,votos))')
           .eq('mesa_id', mesa.id)
           .maybeSingle();
         if (escrutinioError) throw escrutinioError;
@@ -2050,6 +2053,31 @@ export default function Elecciones2027() {
           };
           setEscrutinioGuardado(registro);
           setEscrutinioDeOtraCuenta(reporte.user_id !== perfil?.user_id);
+          const categoriasGuardadas = (reporte as any).elecciones_escrutinio_categorias ?? [];
+          const mapasVotos: Record<string, Record<string, string>> = { gobernador: {}, senadores: {}, intendente: {} };
+          const mapasBlancos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0' };
+          const mapasNulos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0' };
+          for (const categoria of categoriasGuardadas) {
+            const clave = String(categoria.categoria);
+            if (!(clave in mapasVotos)) continue;
+            mapasBlancos[clave] = String(categoria.votos_blancos ?? 0);
+            mapasNulos[clave] = String(categoria.votos_nulos ?? 0);
+            for (const fila of categoria.elecciones_escrutinio_categoria_votos ?? []) {
+              const id = String(fila.lista_id || fila.partido_id || '');
+              if (id) mapasVotos[clave][id] = String(fila.votos ?? 0);
+            }
+          }
+          if (categoriasGuardadas.length) {
+            setVotosPorCategoria(mapasVotos);
+            setBlancosPorCategoria(mapasBlancos);
+            setNulosPorCategoria(mapasNulos);
+          } else {
+            // Compatibilidad de lectura con reportes históricos de una sola categoría.
+            const legacy = Object.fromEntries(Object.entries(Object.keys(votosListasGuardados).length ? votosListasGuardados : votosGuardados).map(([id, cantidad]) => [id, String(cantidad)]));
+            setVotosPorCategoria({ gobernador: legacy, senadores: { ...legacy }, intendente: { ...legacy } });
+            setBlancosPorCategoria({ gobernador: String(registro.votos_blancos), senadores: String(registro.votos_blancos), intendente: String(registro.votos_blancos) });
+            setNulosPorCategoria({ gobernador: String(registro.votos_nulos), senadores: String(registro.votos_nulos), intendente: String(registro.votos_nulos) });
+          }
           setVotos(Object.fromEntries(Object.entries(Object.keys(votosListasGuardados).length ? votosListasGuardados : votosGuardados).map(([id, cantidad]) => [id, String(cantidad)])));
           setBlancos(String(registro.votos_blancos));
           setNulos(String(registro.votos_nulos));
@@ -2563,12 +2591,16 @@ export default function Elecciones2027() {
   const votantesActuales = hayValorEnEdicion
     ? Number(votantes)
     : acumuladoPreviaSeleccionada ?? (ultimoHorarioGuardado ? Number(franjasGuardadas[ultimoHorarioGuardado]) : 0);
-  const totalVotosPartidosActual = modalidadElectoral === 'paso'
-    ? listasElectorales.filter((lista) => lista.activo).reduce((total, lista) => total + (Number(votos[lista.id] || 0) || 0), 0)
-    : partidos.reduce((total, partido) => total + (Number(votos[partido.id] || 0) || 0), 0);
-  const totalEscrutinioActual = totalVotosPartidosActual + (Number(blancos || 0) || 0) + (Number(nulos || 0) || 0);
-  const escrutinioSuperaParticipacion = votantesUltimoRegistro !== null
-    && (totalVotosPartidosActual > votantesUltimoRegistro || totalEscrutinioActual > votantesUltimoRegistro);
+  const totalesPorCategoria = (['gobernador','senadores','intendente'] as const).map((categoria) => {
+    const votosCategoria = votosPorCategoria[categoria] || {};
+    const fuerzas = modalidadElectoral === 'paso'
+      ? listasElectorales.filter((lista) => lista.activo).reduce((total, lista) => total + (Number(votosCategoria[lista.id] || 0) || 0), 0)
+      : partidos.filter((partido) => partido.activo).reduce((total, partido) => total + (Number(votosCategoria[partido.id] || 0) || 0), 0);
+    const total = fuerzas + (Number(blancosPorCategoria[categoria] || 0) || 0) + (Number(nulosPorCategoria[categoria] || 0) || 0);
+    return { categoria, fuerzas, total, disponibles: Math.max(0,(votantesUltimoRegistro ?? 0)-total) };
+  });
+  const totalEscrutinioActual = Math.max(...totalesPorCategoria.map((item) => item.total), 0);
+  const escrutinioSuperaParticipacion = votantesUltimoRegistro !== null && totalesPorCategoria.some((item) => item.total > votantesUltimoRegistro || item.fuerzas > votantesUltimoRegistro);
   const porcentajeParticipacionActual = electoresMesaActiva > 0 && Number.isFinite(votantesActuales)
     ? Math.max(0, Math.min(100, (votantesActuales / electoresMesaActiva) * 100))
     : 0;
@@ -4647,8 +4679,7 @@ export default function Elecciones2027() {
                           </div>
                           <div className="e27-scrutiny-live-total">
                             <span>Votantes registrados: <strong>{votantesUltimoRegistro.toLocaleString('es-AR')}</strong></span>
-                            <span>Votos cargados: <strong>{totalEscrutinioActual.toLocaleString('es-AR')}</strong></span>
-                            <span>Disponibles: <strong>{Math.max(0, votantesUltimoRegistro - totalEscrutinioActual).toLocaleString('es-AR')}</strong></span>
+                            {totalesPorCategoria.map((item) => <span key={item.categoria}>{item.categoria === 'gobernador' ? 'Gobernador' : item.categoria === 'senadores' ? 'Senadores' : 'Intendente'}: <strong>{item.total.toLocaleString('es-AR')} votos · {item.disponibles.toLocaleString('es-AR')} disponibles</strong></span>)}
                           </div>
                           <div className="e27-multicategory-table-wrap">
                             <table className="e27-multicategory-table">
