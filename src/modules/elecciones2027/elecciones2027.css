@@ -4688,3 +4688,52 @@
   border-color:#66859b !important;
   color:#f0f7fc !important;
 }
+
+
+/* Mesas Electorales: tarjetas claras y tipografía oscura de alto contraste */
+.e27-mesas-consulta .e27-mesa-participation,
+.e27-mesas-consulta .e27-mesa-results {
+  background:#ffffff !important;
+  border:1px solid #c8dce8 !important;
+  box-shadow:0 5px 18px rgba(20,55,80,.07);
+}
+.e27-mesas-consulta .e27-mesa-section-title h4 {
+  color:#173b56 !important;
+  text-shadow:none !important;
+}
+.e27-mesas-consulta .e27-mesa-section-title .e27-kicker {
+  color:#1686a3 !important;
+}
+.e27-mesas-consulta .e27-mesa-section-title > strong {
+  color:#173b56 !important;
+}
+.e27-mesas-consulta .e27-mesa-stats article,
+.e27-mesas-consulta .e27-mesa-party,
+.e27-mesas-consulta .e27-mesa-vote-extras span,
+.e27-mesas-consulta .e27-mesas-empty {
+  background:#f1f7fa !important;
+  border:1px solid #d4e4ec !important;
+}
+.e27-mesas-consulta .e27-mesa-stats small,
+.e27-mesas-consulta .e27-mesa-note,
+.e27-mesas-consulta .e27-mesa-party > small,
+.e27-mesas-consulta .e27-mesa-vote-extras span {
+  color:#536f82 !important;
+}
+.e27-mesas-consulta .e27-mesa-stats b,
+.e27-mesas-consulta .e27-mesa-party > div:first-child span,
+.e27-mesas-consulta .e27-mesa-party > div:first-child b,
+.e27-mesas-consulta .e27-mesa-vote-extras b {
+  color:#173b56 !important;
+}
+.e27-mesas-consulta .e27-mesa-status {
+  color:#17617a !important;
+  background:#e7f5fa !important;
+  border-color:#b9dce8 !important;
+}
+.e27-mesas-consulta .e27-published-track {
+  background:#dceaf0 !important;
+}
+.e27-mesas-consulta .e27-mesas-empty {
+  color:#38586d !important;
+}
