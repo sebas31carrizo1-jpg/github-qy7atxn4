@@ -4606,3 +4606,38 @@
 .e27-admin-turnout-footnote { margin-top:13px; color:#8a9da8; font-size:9px; line-height:1.5; }
 @media(max-width:900px) { .e27-admin-turnout-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:620px) { .e27-admin-turnout-panel { padding:15px; } .e27-admin-turnout-heading { align-items:flex-start; flex-direction:column; } .e27-admin-turnout-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .e27-admin-turnout-total { width:100%; } }
+
+
+/* Consulta pública de mesas electorales */
+.e27-mesas-consulta { display:grid; gap:16px; }
+.e27-mesas-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.e27-mesas-filters label { display:grid; gap:7px; color:#a9c0d4; font-size:9px; font-weight:850; letter-spacing:.8px; }
+.e27-mesas-filters select { width:100%; min-width:0; min-height:43px; padding:0 12px; border:1px solid #3a5875; border-radius:9px; background:#172d46; color:#f4f8fc; font-size:12px; }
+.e27-mesas-filters select:disabled { opacity:.45; cursor:not-allowed; }
+.e27-mesas-empty { margin-top:16px; padding:16px; border:1px dashed #49627b; border-radius:11px; background:#172b42; color:#b7c9d9; font-size:12px; line-height:1.6; }
+.e27-mesa-detail { display:grid; gap:14px; margin-top:22px; }
+.e27-mesa-detail-heading,.e27-mesa-section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.e27-mesa-detail-heading { padding-bottom:13px; border-bottom:1px solid #304963; }
+.e27-mesa-detail-heading h3,.e27-mesa-section-title h4 { margin:5px 0; color:#f4f8fc; font-size:18px; }
+.e27-mesa-detail-heading p { margin:0; color:#a9bfd2; font-size:11px; }
+.e27-mesa-status { flex:none; padding:7px 10px; border:1px solid #3a5875; border-radius:99px; color:#b9d8e5; background:#1c3852; font-size:9px; font-weight:800; }
+.e27-mesa-participation,.e27-mesa-results { padding:17px; border:1px solid #304963; border-radius:13px; background:#14283e; }
+.e27-mesa-section-title { margin-bottom:14px; }
+.e27-mesa-section-title > strong { color:#f1d36e; font-size:25px; font-weight:900; white-space:nowrap; }
+.e27-mesa-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:14px; }
+.e27-mesa-stats article { display:grid; gap:7px; min-width:0; padding:12px; border:1px solid #304963; border-radius:10px; background:#1a3048; }
+.e27-mesa-stats small { color:#9eb4c8; font-size:8px; font-weight:850; letter-spacing:.5px; line-height:1.4; }
+.e27-mesa-stats b { color:#f5f8fb; font-size:20px; overflow-wrap:anywhere; }
+.e27-mesa-note { display:block; margin-top:9px; color:#9eb4c8; font-size:10px; line-height:1.5; }
+.e27-mesa-party-list { display:grid; gap:10px; }
+.e27-mesa-party { padding:11px; border:1px solid #304963; border-radius:10px; background:#1a3048; }
+.e27-mesa-party > div:first-child { display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center; gap:8px; }
+.e27-mesa-party > div:first-child i { width:9px; height:9px; border-radius:50%; }
+.e27-mesa-party > div:first-child span { color:#eaf3fa; font-size:12px; font-weight:750; }
+.e27-mesa-party > div:first-child b { color:#f5f8fb; font-size:12px; }
+.e27-mesa-party .e27-published-track { margin:9px 0 5px; }
+.e27-mesa-party > small { color:#9eb4c8; font-size:10px; }
+.e27-mesa-vote-extras { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.e27-mesa-vote-extras span { display:flex; flex-direction:column; gap:5px; padding:11px; border-radius:9px; background:#1a3048; color:#a9bfd2; font-size:9px; }
+.e27-mesa-vote-extras b { color:#f5f8fb; font-size:17px; }
+@media(max-width:700px) { .e27-mesas-filters { grid-template-columns:1fr; } .e27-mesa-stats { grid-template-columns:1fr; } .e27-mesa-vote-extras { grid-template-columns:1fr; } .e27-mesa-detail-heading { align-items:flex-start; flex-direction:column; } .e27-mesa-section-title h4 { font-size:15px; } .e27-mesa-section-title > strong { font-size:21px; } }
