@@ -4685,7 +4685,7 @@ export default function Elecciones2027() {
                             <table className="e27-multicategory-table">
                               <thead><tr><th>Fuerza / votos</th><th>Gob.</th><th>Sen.</th><th>Int.</th></tr></thead>
                               <tbody>
-                                {(modalidadElectoral === 'paso' ? listasActivas : partidos).map((item: any) => {
+                                {(modalidadElectoral === 'paso' ? listasElectorales.filter((lista) => lista.activo) : partidos.filter((partido) => partido.activo)).map((item: any) => {
                                   const id = item.id;
                                   const nombre = modalidadElectoral === 'paso' ? item.nombre : item.nombre;
                                   const subtitulo = modalidadElectoral === 'paso' ? (partidos.find((p) => p.id === item.partido_id)?.nombre || '') : '';
