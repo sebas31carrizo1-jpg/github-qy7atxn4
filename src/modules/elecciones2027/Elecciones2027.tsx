@@ -2882,14 +2882,35 @@ export default function Elecciones2027() {
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
-                  <div className="e27-panel-heading"><div><span className="e27-kicker">VISUALIZACIÓN TERRITORIAL</span><h3>{mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Mesas electorales'}</h3></div><span className="e27-map-label">LA MATANZA</span></div>
-                  <div className="e27-dashboard-map-controls">
-                    {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button key={id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>{label}</button>)}
+                  <div className="e27-panel-heading"><div><span className="e27-kicker">{mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
+                  <div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
+                    {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={mapaPrincipal===id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>{label}</button>)}
                   </div>
-                  {mapaPrincipal==='municipio'?<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={panelPublico==='participacion'?'#d8f3df':colorGanador}/></div>
-                  :mapaPrincipal==='circuitos'?<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={resultadosCircuitos} modo={panelPublico==='participacion'?'participacion':'resultados'} selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={codigo=>{seleccionarCircuito(codigo);setMapaPrincipal('circuitos');}}/></div>
-                  :mapaPrincipal==='colegios'?<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKml} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={nombre=>{seleccionarPoligonoColegio(nombre);setMapaPrincipal('colegios');}}/></div>
-                  :<div className="e27-mesa-selector-panel"><p>Elegí un circuito y un establecimiento para consultar las mesas.</p><label className="e27-public-filter">Circuito<select value={mesaCircuitoFiltro} onChange={e=>{setMesaCircuitoFiltro(e.target.value);setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}><option value="">Seleccionar circuito</option>{CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}</select></label><label className="e27-public-filter">Colegio<select value={mesaColegioFiltro} onChange={e=>{setMesaColegioFiltro(e.target.value);setMesaSeleccionadaPublica('');}} disabled={!mesaCircuitoFiltro}><option value="">Seleccionar colegio</option>{colegiosPublicos.filter(c=>!mesaCircuitoFiltro||normalizarCodigoCircuito(String(c.circuito||''))===mesaCircuitoFiltro).map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>{mesaColegioFiltro&&<div className="e27-mesa-cards">{mesasPublicas.filter(m=>m.colegio_id===mesaColegioFiltro).sort((x,y)=>x.numero-y.numero).map(m=>{const dato=participacionPublicaPorMesa.get(m.id);const pct=m.electores_habilitados?Math.min(100,(dato?.votantes||0)/m.electores_habilitados*100):0;return <button type="button" className={mesaSeleccionadaPublica===m.id?'is-selected':''} key={m.id} onClick={()=>setMesaSeleccionadaPublica(m.id)}><strong>Mesa {m.numero}</strong><b>{pct.toFixed(1)}%</b><span>{numeroAR(dato?.votantes||0)} / {numeroAR(m.electores_habilitados)} votantes</span></button>;})}</div>}</div>}
+                  {mapaPrincipal==='mesas' ? <div className="e27-mesa-selector-panel">
+                    <div className="e27-mesa-filter-grid">
+                      <label className="e27-public-filter">Circuito electoral
+                        <select value={mesaCircuitoFiltro} onChange={e=>{setMesaCircuitoFiltro(e.target.value);setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>
+                          <option value="">Seleccionar circuito</option>
+                          {CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}
+                        </select>
+                      </label>
+                      <label className="e27-public-filter">Colegio electoral
+                        <select value={mesaColegioFiltro} onChange={e=>{setMesaColegioFiltro(e.target.value);setMesaSeleccionadaPublica('');}} disabled={!mesaCircuitoFiltro}>
+                          <option value="">Seleccionar colegio</option>
+                          {colegiosPublicos.filter(c=>normalizarCodigoCircuito(String(c.circuito||''))===mesaCircuitoFiltro).map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    {!mesaCircuitoFiltro ? <div className="e27-mesa-selector-empty">Primero seleccioná un circuito electoral.</div>
+                    : !mesaColegioFiltro ? <div className="e27-mesa-selector-empty">Ahora seleccioná un colegio para ver las mesas disponibles.</div>
+                    : <><div className="e27-mesa-selector-title"><strong>{colegiosPublicos.find(c=>c.id===mesaColegioFiltro)?.nombre||'Colegio seleccionado'}</strong><span>{mesasPublicas.filter(m=>m.colegio_id===mesaColegioFiltro).length} mesas</span></div>
+                      <div className="e27-mesa-cards">{mesasPublicas.filter(m=>m.colegio_id===mesaColegioFiltro).sort((x,y)=>x.numero-y.numero).map(m=>{const dato=participacionPublicaPorMesa.get(m.id);const pct=m.electores_habilitados?Math.min(100,(dato?.votantes||0)/Number(m.electores_habilitados)*100):0;return <button type="button" className={mesaSeleccionadaPublica===m.id?'is-selected':''} key={m.id} aria-pressed={mesaSeleccionadaPublica===m.id} onClick={()=>setMesaSeleccionadaPublica(m.id)}><span className="e27-mesa-card-label">MESA</span><strong>{m.numero}</strong><b>{pct.toFixed(1)}%</b><small>{numeroAR(dato?.votantes||0)} de {numeroAR(Number(m.electores_habilitados||0))} votantes</small></button>;})}</div>
+                    </>}
+                  </div> : <>
+                    {mapaPrincipal==='municipio'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={panelPublico==='participacion'?'#d8f3df':colorGanador}/></div>}
+                    {mapaPrincipal==='circuitos'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={panelPublico==='participacion'?participacionCircuitos:resultadosCircuitos} modo={panelPublico==='participacion'?'participacion':'resultados'} selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={codigo=>{seleccionarCircuito(codigo);setMapaPrincipal('circuitos');}}/></div>}
+                    {mapaPrincipal==='colegios'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKml} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={nombre=>{seleccionarPoligonoColegio(nombre);setMapaPrincipal('colegios');}}/></div>}
+                  </>}
                   {errorMunicipio&&<div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
                 </section>
               </div>
