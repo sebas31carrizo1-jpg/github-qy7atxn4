@@ -674,7 +674,8 @@ async function textoErrorFuncion(error: unknown, fallback: string) {
 }
 
 export default function Elecciones2027() {
-  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas' | 'mesas'>('participacion');
+  const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas' | 'mesas'>('municipio');
+  const [mapaPrincipal, setMapaPrincipal] = useState<'municipio' | 'circuitos' | 'colegios' | 'mesas'>('municipio');
   const [mesaCircuitoFiltro, setMesaCircuitoFiltro] = useState('');
   const [mesaColegioFiltro, setMesaColegioFiltro] = useState('');
   const [mesaSeleccionadaPublica, setMesaSeleccionadaPublica] = useState('');
@@ -2651,20 +2652,12 @@ export default function Elecciones2027() {
 
       {!perfil ? (
         <>
-          <nav className="e27-tabs" aria-label="Secciones públicas">
-            {[
-              ['participacion', 'Participación', 'Votantes y participación'],
-              ['municipio', 'La Matanza', 'Ganador municipal'],
-              ['circuitos', 'Circuitos', 'Resultados territoriales'],
-              ['colegios', 'Colegios', 'Establecimientos'],
-              ['comparativas', 'Comparativas', 'Historia electoral 2023–2027'],
-              ['mesas', 'Mesas Electorales', 'Participación y escrutinio por mesa'],
-            ].map(([id, label, desc]) => (
-              <button key={id} className={`e27-tab ${vista === id ? 'selected' : ''}`} onClick={() => setVista(id as typeof vista)}>
-                <span>{id === 'municipio' ? '▰' : id === 'colegios' ? '▦' : id === 'circuitos' ? '⌖' : '◉'}</span>
-                <div><strong>{label}</strong><small>{desc}</small></div>
-              </button>
-            ))}
+          <nav className="e27-public-topnav" aria-label="Secciones del observatorio">
+            <button className={`e27-public-nav-primary ${vista === 'municipio' ? 'is-active' : ''}`} onClick={() => setVista('municipio')}>Escrutinio 2027</button>
+            <div className="e27-public-nav-secondary">
+              <button className={vista === 'comparativas' ? 'is-active' : ''} onClick={() => { setComparativaCategoria('concejales'); setVista('comparativas'); }}>Concejales</button>
+              <button className={vista === 'comparativas' && comparativaCategoria !== 'concejales' ? 'is-active' : ''} onClick={() => setVista('comparativas')}>Comparativa histórica</button>
+            </div>
           </nav>
 
 
@@ -2858,44 +2851,33 @@ export default function Elecciones2027() {
               </article>
             </section>
           ) : vista === 'municipio' ? (
-            <div className="e27-public-split e27-municipio-layout">
-              <section className="e27-panel e27-public-map-panel">
-                <div className="e27-panel-heading">
-                  <div><span className="e27-kicker">MAPA MUNICIPAL · LA MATANZA</span><h2>Resultados municipales</h2><p>El municipio se muestra como una única unidad territorial. El color identifica al partido con más votos publicados.</p></div>
-                  <span className="e27-map-label">LA MATANZA</span>
-                </div>
-                <div className="e27-map-wrap e27-map-wrap-municipio"><MapaMunicipal data={municipio} color={colorGanador} /></div>
-                {errorMunicipio && <div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
-                <div className="e27-winner-line"><i style={{ background: colorGanador }} /><strong>{nombreGanador}</strong></div>
-              </section>
-              <aside className="e27-panel e27-public-summary-panel">
-                <span className="e27-kicker">PARTICIPACIÓN GENERAL</span>
-                <div className="e27-big-turnout"><strong>{habilitadosMunicipio ? `${Math.round(porcentajeMunicipio)}%` : '—'}</strong><span>del padrón habilitado votó</span></div>
-                <div className="e27-progress-track"><span style={{ width: `${porcentajeMunicipio}%` }} /></div>
-                <div className="e27-public-mini-stats">
-                  <article><small>VOTANTES REGISTRADOS</small><strong>{numeroAR(votantesMunicipio)}</strong></article>
-                  <article><small>MESAS CON PARTICIPACIÓN</small><strong>{numeroAR(mesasMunicipioConParticipacion)} / {numeroAR(mesasActivasMunicipio.length)}</strong></article>
-                </div>
-                <div className="e27-party-results-heading"><div><span className="e27-kicker">ESCRUTINIO PUBLICADO</span><h3>Distribución de votos escrutados</h3></div><small>{numeroAR(totalVotosEscrutadosMunicipio)} votos escrutados</small></div>
-                {resultadosVotosMunicipio.length ? (
-                  <div className="e27-party-results-list">
-                    {resultadosVotosMunicipio.map((item) => {
-                      const porcentaje = totalVotosEscrutadosMunicipio > 0
-                        ? (item.votos / totalVotosEscrutadosMunicipio) * 100
-                        : 0;
-                      return (
-                        <article className="e27-party-result" key={item.key}>
-                          <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}%</strong></div>
-                          <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
-                          <small>{numeroAR(item.votos)} votos</small>
-                        </article>
-                      );
-                    })}
-                  </div>
-                ) : <div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
-                {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
-              </aside>
-            </div>
+            <section className="e27-main-dashboard">
+              <div className="e27-dashboard-heading">
+                <div><span className="e27-kicker">OBSERVATORIO ELECTORAL · LA MATANZA</span><h2>Escrutinio 2027</h2><p>Resultados publicados y lectura territorial en un único tablero.</p></div>
+                <span className="e27-live-indicator">Datos publicados</span>
+              </div>
+              <div className="e27-dashboard-map-controls" role="group" aria-label="Nivel del mapa">
+                {([['municipio','Total Matanza'],['circuitos','Circuitos electorales'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label]) => <button key={id} className={mapaPrincipal===id?'is-active':''} onClick={()=>setMapaPrincipal(id)}>{label}</button>)}
+              </div>
+              <div className="e27-main-dashboard-grid">
+                <aside className="e27-panel e27-dashboard-results">
+                  <span className="e27-kicker">ESCRUTINIO PUBLICADO</span>
+                  <h3>Resultados en La Matanza</h3>
+                  <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosEscrutadosMunicipio)}</strong><span>votos escrutados</span></div>
+                  <div className="e27-dashboard-progress"><span style={{width:`${porcentajeMesasCerradasMunicipio}%`}} /></div>
+                  <small className="e27-dashboard-caption">{numeroAR(mesasMunicipioConEscrutinio)} de {numeroAR(mesasActivasMunicipio.length)} mesas con escrutinio publicado · {porcentajeMesasCerradasMunicipio.toFixed(1)}%</small>
+                  {resultadosVotosMunicipio.length ? <div className="e27-party-results-list">{resultadosVotosMunicipio.map(item=>{const porcentaje=totalVotosEscrutadosMunicipio>0?item.votos/totalVotosEscrutadosMunicipio*100:0;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><strong>{porcentaje.toFixed(1)}%</strong></div><div className="e27-party-result-track"><span style={{width:`${Math.min(100,porcentaje)}%`,background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small></article>;})}</div> : <div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
+                  <div className="e27-dashboard-turnout"><span className="e27-kicker">PARTICIPACIÓN REGISTRADA</span><strong>{habilitadosMunicipio ? `${porcentajeMunicipio.toFixed(1)}%` : '—'}</strong><small>{numeroAR(votantesMunicipio)} votantes sobre {numeroAR(habilitadosMunicipio)} electores habilitados</small></div>
+                  {errorDatosPublicos && <div className="e27-public-data-warning">{errorDatosPublicos}</div>}
+                </aside>
+                <section className="e27-panel e27-dashboard-map">
+                  <div className="e27-panel-heading"><div><span className="e27-kicker">VISUALIZACIÓN TERRITORIAL</span><h3>{mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Mesas electorales'}</h3><p>{mapaPrincipal==='municipio'?'Vista general del distrito.':mapaPrincipal==='circuitos'?'Seleccioná un circuito para consultar su avance.':mapaPrincipal==='colegios'?'Polígonos de establecimientos electorales.':'Estado de publicación del escrutinio por mesa.'}</p></div><span className="e27-map-label">LA MATANZA</span></div>
+                  {mapaPrincipal==='municipio' ? <div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={colorGanador}/></div> : mapaPrincipal==='circuitos' ? <div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={resultadosCircuitos} modo="resultados" selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={setCircuitoResultadoSeleccionado}/></div> : mapaPrincipal==='colegios' ? <div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKml} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={seleccionarPoligonoColegio}/></div> : <div className="e27-dashboard-mesa-list">{avanceCierrePorCircuito.map(item=><article key={item.codigo}><div><strong>{etiquetaCircuito(item.codigo)}</strong><span>{item.cerradas} / {item.total} mesas publicadas</span></div><div className="e27-dashboard-progress"><span style={{width:`${item.porcentaje}%`}}/></div><b>{item.porcentaje.toFixed(1)}%</b></article>)}</div>}
+                  {mapaPrincipal==='municipio' && <div className="e27-winner-line"><i style={{background:colorGanador}}/><strong>{nombreGanador}</strong></div>}
+                  {errorMunicipio && <div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
+                </section>
+              </div>
+            </section>
           ) : vista === 'colegios' ? (
             <div
               className="e27-public-split e27-college-layout"
