@@ -5014,3 +5014,39 @@
 .e27-dashboard-category-tabs button.is-active{background:#176f8c;border-color:#176f8c;color:#fff}
 .e27-review-category{margin:12px 0;padding:12px;border:1px solid #d7e6ed;border-radius:12px}
 .e27-review-category h5{margin:0 0 10px;color:#176f8c}
+
+
+/* Tablero público unificado de escrutinio */
+.e27-public-topnav{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 22px;padding:10px 12px;border:1px solid #d4e5ec;border-radius:15px;background:#fff}
+.e27-public-nav-primary,.e27-public-nav-secondary button{border:1px solid #c8dce6;border-radius:10px;background:#f5fafc;color:#315b70;padding:10px 16px;font-weight:800;cursor:pointer}
+.e27-public-nav-primary.is-active,.e27-public-nav-secondary button.is-active{background:#176f8c;border-color:#176f8c;color:#fff}
+.e27-public-nav-secondary{display:flex;gap:8px;flex-wrap:wrap}
+.e27-main-dashboard{display:flex;flex-direction:column;gap:16px}
+.e27-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.e27-dashboard-heading h2{margin:5px 0;color:#173b56;font-size:clamp(23px,3vw,32px)}
+.e27-dashboard-heading p{margin:0;color:#607d8e}
+.e27-live-indicator{padding:7px 11px;border-radius:999px;background:#e8f5fa;color:#176f8c;font-size:11px;font-weight:800;white-space:nowrap}
+.e27-dashboard-map-controls{display:flex;gap:8px;flex-wrap:wrap}
+.e27-dashboard-map-controls button{border:1px solid #c7dce6;border-radius:999px;background:#fff;color:#315b70;padding:9px 15px;font-weight:800;cursor:pointer}
+.e27-dashboard-map-controls button.is-active{background:#176f8c;border-color:#176f8c;color:#fff}
+.e27-main-dashboard-grid{display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr);gap:16px;align-items:stretch}
+.e27-dashboard-results,.e27-dashboard-map{min-width:0;padding:20px}
+.e27-dashboard-results h3,.e27-dashboard-map h3{margin:5px 0 12px;color:#173b56}
+.e27-dashboard-total{display:flex;align-items:baseline;gap:8px;margin:12px 0}
+.e27-dashboard-total strong{font-size:clamp(28px,4vw,40px);color:#176f8c}
+.e27-dashboard-total span,.e27-dashboard-caption{color:#607d8e;font-size:12px}
+.e27-dashboard-progress{height:9px;overflow:hidden;border-radius:999px;background:#e6eef2}
+.e27-dashboard-progress span{display:block;height:100%;border-radius:inherit;background:#168eae}
+.e27-dashboard-caption{display:block;margin:7px 0 14px}
+.e27-dashboard-turnout{display:flex;flex-direction:column;gap:5px;margin-top:18px;padding:14px;border:1px solid #d5e6ed;border-radius:12px;background:#f5fafc}
+.e27-dashboard-turnout strong{font-size:27px;color:#176f8c}
+.e27-dashboard-turnout small{color:#607d8e}
+.e27-dashboard-map-wrap{height:clamp(420px,48vw,620px);min-height:380px;margin-top:12px;overflow:hidden;border-radius:14px}
+.e27-dashboard-mesa-list{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.e27-dashboard-mesa-list article{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.7fr) 48px;align-items:center;gap:12px;padding:12px;border:1px solid #dce9ee;border-radius:11px}
+.e27-dashboard-mesa-list article>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.e27-dashboard-mesa-list article strong{font-size:12px;color:#234d64}
+.e27-dashboard-mesa-list article span{font-size:10px;color:#6a8493}
+.e27-dashboard-mesa-list article>b{text-align:right;color:#176f8c;font-size:12px}
+@media(max-width:900px){.e27-main-dashboard-grid{grid-template-columns:minmax(0,1fr)}.e27-dashboard-map-wrap{height:clamp(340px,65vw,480px);min-height:320px}.e27-dashboard-results{order:0}.e27-dashboard-map{order:1}}
+@media(max-width:560px){.e27-public-topnav{align-items:stretch;flex-direction:column;margin:12px 0 16px}.e27-public-nav-primary{width:100%}.e27-public-nav-secondary{display:grid;grid-template-columns:1fr 1fr}.e27-public-nav-secondary button{padding:9px 8px;font-size:11px}.e27-dashboard-heading{align-items:flex-start;flex-direction:column}.e27-dashboard-results,.e27-dashboard-map{padding:14px}.e27-dashboard-map-wrap{height:310px;min-height:280px}.e27-dashboard-map-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.e27-dashboard-map-controls button{padding:9px 7px;font-size:11px}.e27-dashboard-mesa-list article{grid-template-columns:1fr 42px}.e27-dashboard-mesa-list article .e27-dashboard-progress{grid-column:1/-1;grid-row:2}.e27-dashboard-mesa-list article>b{grid-column:2;grid-row:1}}
