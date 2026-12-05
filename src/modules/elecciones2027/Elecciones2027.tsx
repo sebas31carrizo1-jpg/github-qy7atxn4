@@ -2618,6 +2618,7 @@ export default function Elecciones2027() {
       key: partido.partido_id,
       nombre: partido.nombre,
       color: partido.color,
+      candidato: partido.candidato,
       votos: partido.votos,
     })),
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosMunicipio },
