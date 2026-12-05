@@ -4765,3 +4765,27 @@
 .e27-mesa-audit-filters label { display:flex; flex-direction:column; gap:6px; color:#315b72; font-weight:700; }
 .e27-mesa-audit-filters select { width:100%; min-height:42px; border:1px solid #bfd9e4; border-radius:9px; padding:8px 10px; color:#173b56; background:#fff; }
 @media(max-width:760px) { .e27-college-mesas-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .e27-audit-list,.e27-mesa-audit-filters { grid-template-columns:1fr; } .e27-college-mesas-audit { padding:14px; } }
+
+
+/* Nuevo espacio de trabajo del administrador: navegación lateral y contenido */
+.e27-admin-workspace { display:grid; grid-template-columns:228px minmax(0,1fr); gap:18px; align-items:start; }
+.e27-admin-sidebar { position:sticky; top:16px; display:flex; flex-direction:column; gap:6px; padding:14px; border:1px solid #cfe3ec; border-radius:15px; background:#f4fafc; }
+.e27-admin-sidebar-label { padding:5px 9px 10px; color:#6f91a2; font-size:8px; font-weight:900; letter-spacing:1.1px; }
+.e27-admin-sidebar button { display:flex; align-items:center; gap:10px; min-height:43px; padding:8px 10px; border:1px solid transparent; border-radius:9px; background:transparent; color:#557487; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
+.e27-admin-sidebar button span { display:grid; place-items:center; flex:0 0 27px; height:27px; border-radius:8px; background:#e2f1f6; color:#247e9e; font-size:15px; }
+.e27-admin-sidebar button strong { color:inherit; font-size:10px; font-weight:750; }
+.e27-admin-sidebar button:hover,.e27-admin-sidebar button.is-current { border-color:#c6e2ec; background:#dff1f7; color:#174b65; }
+.e27-admin-sidebar button.is-current span { background:#1b7897; color:#fff; }
+.e27-admin-workspace-main { min-width:0; }
+.e27-admin-workspace-main .e27-admin-turnout-panel { margin-top:0; }
+@media(max-width:900px) {
+ .e27-admin-workspace { grid-template-columns:190px minmax(0,1fr); gap:12px; }
+ .e27-admin-sidebar { padding:10px; }
+}
+@media(max-width:720px) {
+ .e27-admin-workspace { grid-template-columns:1fr; }
+ .e27-admin-sidebar { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+ .e27-admin-sidebar-label { grid-column:1/-1; padding-bottom:3px; }
+ .e27-admin-sidebar button { min-height:48px; padding:7px; gap:7px; }
+ .e27-admin-sidebar button strong { font-size:9px; }
+}
