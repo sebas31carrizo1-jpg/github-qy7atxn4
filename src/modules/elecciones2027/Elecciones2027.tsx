@@ -803,6 +803,7 @@ export default function Elecciones2027() {
   const [eliminandoElemento, setEliminandoElemento] = useState<string | null>(null);
   const [pestanaEscrutinio, setPestanaEscrutinio] = useState<'carga' | 'pendientes' | 'publicados'>('carga');
   const [circuitoDashboard, setCircuitoDashboard] = useState('');
+  const [categoriaDashboard, setCategoriaDashboard] = useState<'gobernador'|'senadores'|'intendente'>('gobernador');
   const [responsableNombre, setResponsableNombre] = useState('');
   const [responsableEmail, setResponsableEmail] = useState('');
   const [responsableColegio, setResponsableColegio] = useState('');
@@ -1234,7 +1235,7 @@ export default function Elecciones2027() {
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id)),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
+        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color),elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
         .eq('estado', 'publicado'),
       supabase.from('elecciones_reportes_participacion')
         .select('id,mesa_id,elecciones_participacion_franjas(votantes,hora),elecciones_mesas(id,numero,colegio_id,electores_habilitados,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
