@@ -5008,3 +5008,9 @@
 .e27-multicategory-totals strong{font-size:15px;color:#176f8c}
 .e27-multicategory-totals small{font-size:11px;color:#607d8e}
 @media(max-width:560px){.e27-multicategory-totals{grid-template-columns:1fr}.e27-multicategory-table th,.e27-multicategory-table td{padding:8px 6px}}
+
+.e27-dashboard-category-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.e27-dashboard-category-tabs button{border:1px solid #c8e2ec;border-radius:999px;background:#fff;color:#28566b;padding:10px 16px;font-weight:800;cursor:pointer}
+.e27-dashboard-category-tabs button.is-active{background:#176f8c;border-color:#176f8c;color:#fff}
+.e27-review-category{margin:12px 0;padding:12px;border:1px solid #d7e6ed;border-radius:12px}
+.e27-review-category h5{margin:0 0 10px;color:#176f8c}
