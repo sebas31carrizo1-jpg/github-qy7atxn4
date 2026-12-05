@@ -748,9 +748,9 @@ export default function Elecciones2027() {
   const [escrutinioGuardado, setEscrutinioGuardado] = useState<EscrutinioCargaGuardado | null>(null);
   const [escrutinioEditando, setEscrutinioEditando] = useState(false);
   const [escrutinioDeOtraCuenta, setEscrutinioDeOtraCuenta] = useState(false);
-  const [votos, setVotos] = useState<Record<string, string>>({});
-  const [blancos, setBlancos] = useState('0');
-  const [nulos, setNulos] = useState('0');
+  const [, setVotos] = useState<Record<string, string>>({});
+  const [, setBlancos] = useState('0');
+  const [, setNulos] = useState('0');
   const [votosPorCategoria, setVotosPorCategoria] = useState<Record<string, Record<string, string>>>({ gobernador: {}, senadores: {}, intendente: {} });
   const [blancosPorCategoria, setBlancosPorCategoria] = useState<Record<string, string>>({ gobernador: '0', senadores: '0', intendente: '0' });
   const [nulosPorCategoria, setNulosPorCategoria] = useState<Record<string, string>>({ gobernador: '0', senadores: '0', intendente: '0' });
@@ -2607,7 +2607,6 @@ export default function Elecciones2027() {
     const total = fuerzas + (Number(blancosPorCategoria[categoria] || 0) || 0) + (Number(nulosPorCategoria[categoria] || 0) || 0);
     return { categoria, fuerzas, total, disponibles: Math.max(0,(votantesUltimoRegistro ?? 0)-total) };
   });
-  const totalEscrutinioActual = Math.max(...totalesPorCategoria.map((item) => item.total), 0);
   const escrutinioSuperaParticipacion = votantesUltimoRegistro !== null && totalesPorCategoria.some((item) => item.total > votantesUltimoRegistro || item.fuerzas > votantesUltimoRegistro);
   const porcentajeParticipacionActual = electoresMesaActiva > 0 && Number.isFinite(votantesActuales)
     ? Math.max(0, Math.min(100, (votantesActuales / electoresMesaActiva) * 100))
