@@ -950,7 +950,7 @@ export default function Elecciones2027() {
   }, [perfil]);
 
   const guardarColegioDirectorio = async (colegioId: string) => {
-    const nombre = colegioNombreEditado.trim().replace(/\\s+/g, ' ');
+    const nombre = colegioNombreEditado.trim().replace(/\s+/g, ' ');
     if (nombre.length < 3) { setMensaje('El nombre debe tener al menos 3 caracteres.'); return; }
     setGuardandoColegio(colegioId);
     try {
@@ -3687,6 +3687,13 @@ export default function Elecciones2027() {
                                 <div className="e27-audit-card-main"><div><strong>{c.nombre}</strong><small>Circuito {c.circuito || '—'} · {c.activo ? 'Colegio activo' : 'Colegio inactivo'}</small></div><span className={asignados.length ? 'e27-audit-status is-ok' : 'e27-audit-status is-pending'}>{asignados.length ? 'Con responsable' : 'Sin responsable'}</span></div>
                                 <div className="e27-audit-card-meta"><span>{activas.length} mesas activas</span><span>{mesasColegio.length} registros totales</span></div>
                                 {asignados.length ? <div className="e27-audit-responsables">{asignados.map((a,i) => <span key={c.id+'-'+i}>{a.nombre}{a.email ? ' · '+a.email : ''}</span>)}</div> : <small className="e27-audit-muted">Todavía no tiene un responsable activo asignado.</small>}
+                                {colegioEditandoId === c.id ? <form className="e27-college-edit-form" onSubmit={e => { e.preventDefault(); void guardarColegioDirectorio(c.id); }}>
+                                  <label>Nombre del colegio<input value={colegioNombreEditado} onChange={e => setColegioNombreEditado(e.target.value)} required maxLength={180}/></label>
+                                  <div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setColegioEditandoId(null)}>Cancelar</button><button type="submit" className="e27-white-button" disabled={guardandoColegio === c.id}>{guardandoColegio === c.id ? 'Guardando…' : 'Guardar cambios'}</button></div>
+                                </form> : <div className="e27-college-edit-actions">
+                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setColegioEditandoId(c.id); setColegioNombreEditado(c.nombre); }}>✎ Editar</button>
+                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoColegioDirectorio(c)}>{c.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                </div>}
                               </article>;
                             })}
                           </div>
@@ -3709,6 +3716,13 @@ export default function Elecciones2027() {
                                   const repetida = (conteos.get(m.colegio_id+'|'+m.numero)||0)>1;
                                   return <article className={'e27-audit-card e27-audit-mesa '+(repetida?'is-duplicate':'')} key={m.id}>
                                     <div className="e27-audit-card-main"><div><strong>{m.colegio_nombre} · Mesa {m.numero}</strong><small>Circuito {m.circuito || '—'} · {m.electores_habilitados.toLocaleString('es-AR')} electores · ID {m.id.slice(0,8)}</small></div><span className={repetida?'e27-audit-status is-pending':m.activo?'e27-audit-status is-ok':'e27-audit-status is-muted'}>{repetida?'Posible duplicada':m.activo?'Activa':'Inactiva'}</span></div>
+                                    {mesaDirectorioEditandoId === m.id ? <div className="e27-college-edit-form"><div className="e27-mesa-audit-filters">
+                                      <label>Número de mesa<input type="number" min="1" value={mesaDirectorioNumero} onChange={e => setMesaDirectorioNumero(e.target.value)}/></label>
+                                      <label>Electores habilitados<input type="number" min="0" value={mesaDirectorioElectores} onChange={e => setMesaDirectorioElectores(e.target.value)}/></label>
+                                    </div><div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setMesaDirectorioEditandoId(null)}>Cancelar</button><button type="button" className="e27-white-button" onClick={() => void guardarMesaDirectorio(m.id)} disabled={eliminandoElemento === m.id}>{eliminandoElemento === m.id ? 'Guardando…' : 'Guardar mesa'}</button></div></div> : <div className="e27-college-edit-actions">
+                                      <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setMesaDirectorioEditandoId(m.id);setMesaDirectorioNumero(String(m.numero));setMesaDirectorioElectores(String(m.electores_habilitados));}}>✎ Editar</button>
+                                      <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoMesaDirectorio(m)}>{m.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                    </div>}
                                   </article>;
                                 })}
                                 {!mesasFiltradas.length && <div className="e27-empty-state"><strong>No hay mesas para este filtro</strong><span>Probá con otro circuito o colegio.</span></div>}
