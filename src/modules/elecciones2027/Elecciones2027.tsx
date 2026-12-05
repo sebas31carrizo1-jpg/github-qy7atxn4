@@ -677,6 +677,7 @@ export default function Elecciones2027() {
   const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas' | 'mesas'>('municipio');
   const [mapaPrincipal, setMapaPrincipal] = useState<'municipio' | 'circuitos' | 'colegios' | 'mesas'>('municipio');
   const [panelPublico, setPanelPublico] = useState<'participacion' | 'escrutinio'>('escrutinio');
+  const [, setNombreGanador] = useState('Resultados aún no publicados');
   const [mesaCircuitoFiltro, setMesaCircuitoFiltro] = useState('');
   const [mesaColegioFiltro, setMesaColegioFiltro] = useState('');
   const [mesaSeleccionadaPublica, setMesaSeleccionadaPublica] = useState('');
