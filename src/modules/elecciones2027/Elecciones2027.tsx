@@ -2552,18 +2552,6 @@ export default function Elecciones2027() {
   const filasComparacion2025 = historicos2025.filter((fila) =>
     fila.circuito === (circuitoResultadoSeleccionado || 'TOTAL')
   );
-  const filasComparacion2027 = circuitoResultadoSeleccionado
-    ? partidosCircuitoResultados.map((partido) => ({
-        key: partido.partido_id, nombre: partido.nombre, color: partido.color,
-        votos: partido.votos,
-        porcentaje: totalVotosEscrutadosCircuito > 0 ? partido.votos / totalVotosEscrutadosCircuito * 100 : 0,
-      }))
-    : partidosMunicipio.map((partido) => ({
-        key: partido.partido_id, nombre: partido.nombre, color: partido.color,
-        votos: partido.votos,
-        porcentaje: totalVotosEscrutadosMunicipio > 0 ? partido.votos / totalVotosEscrutadosMunicipio * 100 : 0,
-      }));
-
   const resultadosVotosMunicipio = [
     ...partidosMunicipio.map((partido) => ({
       key: partido.partido_id,
