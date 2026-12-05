@@ -751,6 +751,9 @@ export default function Elecciones2027() {
   const [votos, setVotos] = useState<Record<string, string>>({});
   const [blancos, setBlancos] = useState('0');
   const [nulos, setNulos] = useState('0');
+  const [votosPorCategoria, setVotosPorCategoria] = useState<Record<string, Record<string, string>>>({ gobernador: {}, senadores: {}, intendente: {} });
+  const [blancosPorCategoria, setBlancosPorCategoria] = useState<Record<string, string>>({ gobernador: '0', senadores: '0', intendente: '0' });
+  const [nulosPorCategoria, setNulosPorCategoria] = useState<Record<string, string>>({ gobernador: '0', senadores: '0', intendente: '0' });
   const [fotoActa, setFotoActa] = useState<File | null>(null);
   const [estadoConexion, setEstadoConexion] = useState<'comprobando' | 'conectado' | 'error'>('comprobando');
   const [seccionAdmin, setSeccionAdmin] = useState<'inicio' | 'responsables' | 'usuarios' | 'partidos' | 'colegios' | 'colegios-mesas' | 'escrutinio'>('inicio');
@@ -2162,97 +2165,62 @@ export default function Elecciones2027() {
   const enviarEscrutinio = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!mesaActiva || !perfil) return;
-    if (votantesUltimoRegistro === null) {
-      setMensaje('Primero cargá al menos una franja de participación para esta mesa.');
-      return;
-    }
-    if (escrutinioDeOtraCuenta) {
-      setMensaje('Este escrutinio pertenece a otra cuenta. Pedile al Administrador General que revise la asignación.');
-      return;
-    }
-    if (!fotoActa && !escrutinioGuardado?.acta_url) {
-      setMensaje('Adjuntá una foto legible del acta de escrutinio para poder enviar los resultados.');
-      return;
-    }
-    if (fotoActa && (!['image/jpeg', 'image/png', 'image/webp'].includes(fotoActa.type) || fotoActa.size > 10 * 1024 * 1024)) {
-      setMensaje('La foto debe ser JPG, PNG o WEBP y no superar los 10 MB.');
-      return;
-    }
+    if (votantesUltimoRegistro === null) { setMensaje('Primero cargá al menos una franja de participación para esta mesa.'); return; }
+    if (escrutinioDeOtraCuenta) { setMensaje('Este escrutinio pertenece a otra cuenta. Pedile al Administrador General que revise la asignación.'); return; }
+    if (!fotoActa && !escrutinioGuardado?.acta_url) { setMensaje('Adjuntá una foto legible del acta de escrutinio para poder enviar los resultados.'); return; }
+    if (fotoActa && (!['image/jpeg','image/png','image/webp'].includes(fotoActa.type) || fotoActa.size > 10 * 1024 * 1024)) { setMensaje('La foto debe ser JPG, PNG o WEBP y no superar los 10 MB.'); return; }
 
     const usandoListas = modalidadElectoral === 'paso';
     const listasActivas = listasElectorales.filter((lista) => lista.activo);
-    const filasListas = listasActivas.map((lista) => ({ lista_id: lista.id, partido_id: lista.partido_id, votos: Number(votos[lista.id] ?? '') }));
-    const filas = partidos.map((partido) => ({ partido_id: partido.id, votos: Number(votos[partido.id] ?? '') }));
-    const filasCarga = usandoListas ? filasListas : filas;
-    if (filasCarga.length === 0 || filasCarga.some((fila) => !Number.isSafeInteger(fila.votos) || fila.votos < 0)) {
-      setMensaje('Ingresá una cantidad entera e igual o mayor que cero para cada partido.');
-      return;
-    }
-    const votosPartidos = filasCarga.reduce((total, fila) => total + fila.votos, 0);
-    const cantidadBlancos = Number(blancos || 0);
-    const cantidadNulos = Number(nulos || 0);
-    if (!Number.isSafeInteger(cantidadBlancos) || cantidadBlancos < 0 || !Number.isSafeInteger(cantidadNulos) || cantidadNulos < 0) {
-      setMensaje('Los votos en blanco y nulos deben ser números enteros iguales o mayores que cero.');
-      return;
-    }
-    if (votosPartidos > votantesUltimoRegistro) {
-      setMensaje(`La suma de votos de los partidos (${votosPartidos}) supera los ${votantesUltimoRegistro} votantes registrados en la mesa.`);
-      return;
-    }
-    if (votosPartidos + cantidadBlancos + cantidadNulos > votantesUltimoRegistro) {
-      setMensaje(`La suma total de votos (${votosPartidos + cantidadBlancos + cantidadNulos}) supera los ${votantesUltimoRegistro} votantes registrados en la mesa.`);
-      return;
+    const categorias = (['gobernador','senadores','intendente'] as const).map((categoria) => {
+      const votosCategoria = votosPorCategoria[categoria] || {};
+      const filas = usandoListas
+        ? listasActivas.map((lista) => ({ lista_id: lista.id, partido_id: lista.partido_id, votos: Number(votosCategoria[lista.id] ?? '') }))
+        : partidos.map((partido) => ({ partido_id: partido.id, votos: Number(votosCategoria[partido.id] ?? '') }));
+      const cantidadBlancos = Number(blancosPorCategoria[categoria] || 0);
+      const cantidadNulos = Number(nulosPorCategoria[categoria] || 0);
+      const suma = filas.reduce((total, fila) => total + fila.votos, 0) + cantidadBlancos + cantidadNulos;
+      return { categoria, modo: usandoListas ? 'listas' : 'partidos', votos: filas, votos_blancos: cantidadBlancos, votos_nulos: cantidadNulos, suma };
+    });
+    for (const item of categorias) {
+      if (!item.votos.length || item.votos.some((fila) => !Number.isSafeInteger(fila.votos) || fila.votos < 0)) {
+        setMensaje(`Completá con números enteros iguales o mayores que cero todos los votos de ${item.categoria}.`); return;
+      }
+      if (!Number.isSafeInteger(item.votos_blancos) || item.votos_blancos < 0 || !Number.isSafeInteger(item.votos_nulos) || item.votos_nulos < 0) {
+        setMensaje(`Los votos blancos y nulos de ${item.categoria} deben ser números enteros no negativos.`); return;
+      }
+      if (item.suma > votantesUltimoRegistro) {
+        setMensaje(`La categoría ${item.categoria} suma ${item.suma} votos y supera los ${votantesUltimoRegistro} votantes registrados.`); return;
+      }
     }
 
-    setCargando(true);
-    setMensaje('');
+    setCargando(true); setMensaje('');
     try {
-      const { data, error } = usandoListas
-        ? await supabase.rpc('guardar_escrutinio_responsable_listas', { p_mesa_id: mesaActiva.id, p_votos_listas: filasListas, p_votos_blancos: cantidadBlancos, p_votos_nulos: cantidadNulos })
-        : await supabase.rpc('guardar_escrutinio_responsable', { p_mesa_id: mesaActiva.id, p_votos: filas, p_votos_blancos: cantidadBlancos, p_votos_nulos: cantidadNulos });
+      const payload = categorias.map(({ categoria, modo, votos, votos_blancos, votos_nulos }) => ({ categoria, modo, votos, votos_blancos, votos_nulos }));
+      const { data, error } = await supabase.rpc('guardar_escrutinio_multicategoria_responsable', { p_mesa_id: mesaActiva.id, p_categorias: payload });
       if (error) throw error;
-      const resultado = data as unknown as {
-        success: boolean;
-        reporte_id: string;
-        estado: string;
-        mensaje?: string;
-      };
-      if (!resultado?.success || !resultado.reporte_id) {
-        throw new Error('Supabase no confirmó el guardado del escrutinio.');
-      }
+      const resultado = data as unknown as { success: boolean; reporte_id: string; estado: string; mensaje?: string };
+      if (!resultado?.success || !resultado.reporte_id) throw new Error('Supabase no confirmó el guardado de las tres categorías.');
       if (fotoActa) {
         const extension = fotoActa.type === 'image/png' ? 'png' : fotoActa.type === 'image/webp' ? 'webp' : 'jpg';
         const rutaActa = `${perfil.user_id}/${mesaActiva.id}/${resultado.reporte_id}-${Date.now()}.${extension}`;
         const { error: uploadError } = await supabase.storage.from('elecciones-actas').upload(rutaActa, fotoActa, { contentType: fotoActa.type, upsert: true });
         if (uploadError) throw new Error(`Se guardaron los votos, pero no se pudo subir la foto del acta: ${uploadError.message}`);
         const { data: actaActualizada, error: actaError } = await supabase.from('elecciones_reportes_escrutinio')
-          .update({ acta_url: rutaActa, actualizado_en: new Date().toISOString() })
-          .eq('id', resultado.reporte_id).eq('estado', 'pendiente').select('id,acta_url').maybeSingle();
-        if (actaError || !actaActualizada?.acta_url) throw new Error(`Los votos quedaron guardados, pero no se pudo vincular la foto al reporte: ${actaError?.message || 'sin confirmación de Supabase'}`);
+          .update({ acta_url: rutaActa, actualizado_en: new Date().toISOString() }).eq('id', resultado.reporte_id).eq('estado','pendiente').select('id,acta_url').maybeSingle();
+        if (actaError || !actaActualizada?.acta_url) throw new Error(`Los votos quedaron guardados, pero no se pudo vincular la foto: ${actaError?.message || 'sin confirmación de Supabase'}`);
       }
-
-      const registro: EscrutinioCargaGuardado = {
-        id: resultado.reporte_id,
-        user_id: perfil.user_id,
-        estado: resultado.estado || 'pendiente',
-        votos_partidos: usandoListas ? Object.fromEntries(partidos.map((p) => [p.id, filasListas.filter((f) => f.partido_id === p.id).reduce((s, f) => s + f.votos, 0)])) : Object.fromEntries(filas.map((fila) => [fila.partido_id, fila.votos])),
-        votos_listas: usandoListas ? Object.fromEntries(filasListas.map((fila) => [fila.lista_id, fila.votos])) : undefined,
-        votos_blancos: cantidadBlancos,
-        votos_nulos: cantidadNulos,
-      };
-      setEscrutinioGuardado(registro);
-      setFotoActa(null);
-      setEscrutinioEditando(false);
-      setVotos(usandoListas ? Object.fromEntries(filasListas.map((fila) => [fila.lista_id, String(fila.votos)])) : Object.fromEntries(filas.map((fila) => [fila.partido_id, String(fila.votos)])));
-      setBlancos(String(cantidadBlancos));
-      setNulos(String(cantidadNulos));
-      setMensaje(resultado.mensaje || 'El escrutinio quedó guardado y enviado a revisión.');
+      const primera = categorias[0];
+      const votosPartidos = usandoListas
+        ? Object.fromEntries(partidos.map((p) => [p.id, primera.votos.filter((fila: any) => fila.partido_id === p.id).reduce((sum: number, fila: any) => sum + fila.votos, 0)]))
+        : Object.fromEntries(primera.votos.map((fila: any) => [fila.partido_id, fila.votos]));
+      setEscrutinioGuardado({ id: resultado.reporte_id, user_id: perfil.user_id, estado: resultado.estado || 'pendiente', votos_partidos: votosPartidos, votos_listas: usandoListas ? Object.fromEntries(primera.votos.map((fila: any) => [fila.lista_id, fila.votos])) : undefined, votos_blancos: primera.votos_blancos, votos_nulos: primera.votos_nulos });
+      setFotoActa(null); setEscrutinioEditando(false);
+      setMensaje(resultado.mensaje || 'Los resultados de Gobernador, Senadores e Intendente quedaron guardados y enviados a revisión.');
       await cargarPublico(true);
     } catch (err) {
       setMensaje(`No se pudo guardar el escrutinio: ${textoError(err, 'Error de guardado.')}`);
-    } finally {
-      setCargando(false);
-    }
+    } finally { setCargando(false); }
   };
   const participacionPublicaPorMesa = useMemo(() => {
     const mapa = new Map<string, ParticipacionPublicaMesa>();
@@ -4682,10 +4650,30 @@ export default function Elecciones2027() {
                             <span>Votos cargados: <strong>{totalEscrutinioActual.toLocaleString('es-AR')}</strong></span>
                             <span>Disponibles: <strong>{Math.max(0, votantesUltimoRegistro - totalEscrutinioActual).toLocaleString('es-AR')}</strong></span>
                           </div>
-                          <div className="e27-vote-grid">{modalidadElectoral === 'paso' ? listasElectorales.filter((l) => l.activo).map((l) => { const partido = partidos.find((p) => p.id === l.partido_id); return <label key={l.id}><span><i style={{ background: l.color }} />{l.nombre} · {l.sigla}<small>{partido?.nombre || 'Partido'} · {l.candidato_principal}</small></span><input type="number" min="0" max={votantesUltimoRegistro} step="1" value={votos[l.id] ?? ''} onChange={(e) => setVotos((old) => ({ ...old, [l.id]: e.target.value }))} placeholder="Cantidad de votos" required /></label>; }) : partidos.map((p) => <label key={p.id}><span><i style={{ background: p.color }} />{p.nombre}</span><input type="number" min="0" max={votantesUltimoRegistro} step="1" value={votos[p.id] ?? ''} onChange={(e) => setVotos((old) => ({ ...old, [p.id]: e.target.value }))} placeholder="Cantidad de votos" required /></label>)}</div>
-                          <div className="e27-scrutiny-extras">
-                            <label>Votos en blanco<input type="number" min="0" max={votantesUltimoRegistro} step="1" value={blancos} onChange={(e) => setBlancos(e.target.value)} /></label>
-                            <label>Votos nulos<input type="number" min="0" max={votantesUltimoRegistro} step="1" value={nulos} onChange={(e) => setNulos(e.target.value)} /></label>
+                          <div className="e27-multicategory-table-wrap">
+                            <table className="e27-multicategory-table">
+                              <thead><tr><th>Fuerza / votos</th><th>Gob.</th><th>Sen.</th><th>Int.</th></tr></thead>
+                              <tbody>
+                                {(modalidadElectoral === 'paso' ? listasActivas : partidos).map((item: any) => {
+                                  const id = item.id;
+                                  const nombre = modalidadElectoral === 'paso' ? item.nombre : item.nombre;
+                                  const subtitulo = modalidadElectoral === 'paso' ? (partidos.find((p) => p.id === item.partido_id)?.nombre || '') : '';
+                                  return <tr key={id}>
+                                    <th scope="row"><span className="e27-matrix-party"><i style={{background:item.color}} />{nombre}{subtitulo && <small>{subtitulo} · {item.sigla}</small>}</span></th>
+                                    {(['gobernador','senadores','intendente'] as const).map((categoria) => <td key={categoria}><input aria-label={`${nombre}, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={votosPorCategoria[categoria]?.[id] ?? ''} onChange={(event) => setVotosPorCategoria((old) => ({...old,[categoria]:{...(old[categoria] || {}),[id]:event.target.value}}))} placeholder="0" required /></td>)}
+                                  </tr>;
+                                })}
+                                <tr className="e27-matrix-neutral"><th scope="row">Votos en blanco</th>{(['gobernador','senadores','intendente'] as const).map((categoria) => <td key={categoria}><input aria-label={`Votos en blanco, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={blancosPorCategoria[categoria] ?? '0'} onChange={(event) => setBlancosPorCategoria((old) => ({...old,[categoria]:event.target.value}))} /></td>)}</tr>
+                                <tr className="e27-matrix-neutral"><th scope="row">Votos nulos</th>{(['gobernador','senadores','intendente'] as const).map((categoria) => <td key={categoria}><input aria-label={`Votos nulos, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={nulosPorCategoria[categoria] ?? '0'} onChange={(event) => setNulosPorCategoria((old) => ({...old,[categoria]:event.target.value}))} /></td>)}</tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          <div className="e27-multicategory-totals">
+                            {(['gobernador','senadores','intendente'] as const).map((categoria) => {
+                              const fuerzas = Object.values(votosPorCategoria[categoria] || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+                              const total = fuerzas + Number(blancosPorCategoria[categoria] || 0) + Number(nulosPorCategoria[categoria] || 0);
+                              return <div key={categoria}><span>{categoria === 'gobernador' ? 'Gobernador' : categoria === 'senadores' ? 'Senadores' : 'Intendente'}</span><strong>{total.toLocaleString('es-AR')} / {votantesUltimoRegistro.toLocaleString('es-AR')}</strong><small>{Math.max(0,votantesUltimoRegistro-total).toLocaleString('es-AR')} disponibles</small></div>;
+                            })}
                           </div>
                           <div className="e27-acta-upload">
                             <div><strong>Foto del acta de escrutinio</strong><span>Adjuntá una imagen completa, nítida y legible. Formatos JPG, PNG o WEBP · Máximo 10 MB.</span></div>
