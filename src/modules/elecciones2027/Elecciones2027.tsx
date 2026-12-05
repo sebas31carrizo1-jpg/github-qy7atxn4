@@ -762,6 +762,8 @@ export default function Elecciones2027() {
   const [busquedaDirectorioAdmin, setBusquedaDirectorioAdmin] = useState('');
   const [filtroCircuitoMesasAdmin, setFiltroCircuitoMesasAdmin] = useState('');
   const [filtroColegioMesasAdmin, setFiltroColegioMesasAdmin] = useState('');
+  const [filtroResponsableColegioAdmin, setFiltroResponsableColegioAdmin] = useState<'todos' | 'con' | 'sin'>('todos');
+  const [filtroResponsableMesaAdmin, setFiltroResponsableMesaAdmin] = useState<'todos' | 'con' | 'sin'>('todos');
   const [mesaDirectorioEditandoId, setMesaDirectorioEditandoId] = useState<string | null>(null);
   const [mesaDirectorioNumero, setMesaDirectorioNumero] = useState('');
   const [mesaDirectorioElectores, setMesaDirectorioElectores] = useState('');
@@ -998,12 +1000,25 @@ export default function Elecciones2027() {
   const cambiarEstadoMesaDirectorio = async (mesa: {id:string;numero:number;activo:boolean}) => {
     const accion = mesa.activo ? 'desactivar' : 'reactivar';
     if (!window.confirm(`¿Querés ${accion} la Mesa ${mesa.numero}? No se eliminarán actas, reportes ni resultados vinculados.`)) return;
+    setEliminandoElemento(mesa.id);
+    setMensaje('');
     try {
-      const { error } = await supabase.from('elecciones_mesas').update({ activo: !mesa.activo }).eq('id', mesa.id);
+      const { data, error } = await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios', {
+        body: { action: 'cambiar_estado_mesa', mesa_id: mesa.id, activo: !mesa.activo },
+      });
       if (error) throw error;
-      setMensaje(`Mesa ${mesa.numero} ${mesa.activo ? 'desactivada' : 'reactivada'}; se conservaron sus registros históricos.`);
+      if (!data?.success) throw new Error(data?.error || 'La función no confirmó el cambio de estado.');
+      const { data: verificada, error: verificacionError } = await supabase
+        .from('elecciones_mesas').select('id,activo').eq('id', mesa.id).maybeSingle();
+      if (verificacionError) throw new Error('No se pudo verificar el cambio: ' + verificacionError.message);
+      if (!verificada || Boolean(verificada.activo) !== !mesa.activo) throw new Error('El estado de la mesa no cambió en la base de datos.');
+      setMensaje(`Mesa ${mesa.numero} ${mesa.activo ? 'desactivada' : 'reactivada'} correctamente. Se conservaron sus registros históricos.`);
       await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
-    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo cambiar el estado de la mesa.'); }
+    } catch (err) {
+      setMensaje(await textoErrorFuncion(err, 'No se pudo cambiar el estado de la mesa.'));
+    } finally {
+      setEliminandoElemento(null);
+    }
   };
 
   const cargarUsuariosAdmin = useCallback(async () => {
@@ -3684,10 +3699,19 @@ export default function Elecciones2027() {
                         <>
                           <label className="e27-admin-search-label" htmlFor="e27-directorio-colegios-buscar">Buscar colegio</label>
                           <input id="e27-directorio-colegios-buscar" className="e27-admin-search" type="search" value={busquedaDirectorioAdmin} onChange={e => setBusquedaDirectorioAdmin(e.target.value)} placeholder="Nombre o circuito…" />
+                          <div className="e27-mesa-audit-filters e27-responsable-audit-filters">
+                            <label>Asignación de responsable
+                              <select value={filtroResponsableColegioAdmin} onChange={e => setFiltroResponsableColegioAdmin(e.target.value as 'todos' | 'con' | 'sin')}>
+                                <option value="todos">Todos los colegios</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option>
+                              </select>
+                            </label>
+                          </div>
                           <div className="e27-audit-list">
                             {directorioColegiosAdmin.filter(c => {
                               const q = busquedaDirectorioAdmin.trim().toLocaleLowerCase('es');
-                              return !q || c.nombre.toLocaleLowerCase('es').includes(q) || String(c.circuito || '').toLocaleLowerCase('es').includes(q);
+                              const tieneResponsable = (responsablesPorColegioAdmin[c.id] || []).length > 0;
+                              const coincideResponsable = filtroResponsableColegioAdmin === 'todos' || (filtroResponsableColegioAdmin === 'con' ? tieneResponsable : !tieneResponsable);
+                              return coincideResponsable && (!q || c.nombre.toLocaleLowerCase('es').includes(q) || String(c.circuito || '').toLocaleLowerCase('es').includes(q));
                             }).map(c => {
                               const asignados = responsablesPorColegioAdmin[c.id] || [];
                               const mesasColegio = directorioMesasAdmin.filter(m => m.colegio_id === c.id);
@@ -3712,9 +3736,14 @@ export default function Elecciones2027() {
                           <div className="e27-mesa-audit-filters">
                             <label>Circuito<select value={filtroCircuitoMesasAdmin} onChange={e => {setFiltroCircuitoMesasAdmin(e.target.value);setFiltroColegioMesasAdmin('');}}><option value="">Todos los circuitos</option>{[...new Set(directorioColegiosAdmin.map(c => c.circuito).filter(Boolean))].sort().map(c => <option key={c} value={c!}>Circuito {c}</option>)}</select></label>
                             <label>Colegio<select value={filtroColegioMesasAdmin} onChange={e => setFiltroColegioMesasAdmin(e.target.value)}><option value="">Todos los colegios</option>{directorioColegiosAdmin.filter(c => !filtroCircuitoMesasAdmin || c.circuito === filtroCircuitoMesasAdmin).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
+                            <label>Responsable de la mesa<select value={filtroResponsableMesaAdmin} onChange={e => setFiltroResponsableMesaAdmin(e.target.value as 'todos' | 'con' | 'sin')}><option value="todos">Todas las mesas</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option></select></label>
                           </div>
                           {(() => {
-                            const mesasFiltradas = directorioMesasAdmin.filter(m => (!filtroCircuitoMesasAdmin || m.circuito === filtroCircuitoMesasAdmin) && (!filtroColegioMesasAdmin || m.colegio_id === filtroColegioMesasAdmin));
+                            const mesasFiltradas = directorioMesasAdmin.filter(m => {
+                              const tieneResponsable = (responsablesPorColegioAdmin[m.colegio_id] || []).length > 0;
+                              const coincideResponsable = filtroResponsableMesaAdmin === 'todos' || (filtroResponsableMesaAdmin === 'con' ? tieneResponsable : !tieneResponsable);
+                              return coincideResponsable && (!filtroCircuitoMesasAdmin || m.circuito === filtroCircuitoMesasAdmin) && (!filtroColegioMesasAdmin || m.colegio_id === filtroColegioMesasAdmin);
+                            });
                             const conteos = new Map<string, number>();
                             mesasFiltradas.forEach(m => { const k = m.colegio_id+'|'+m.numero; conteos.set(k,(conteos.get(k)||0)+1); });
                             const duplicadas = [...conteos.values()].filter(n => n > 1).length;
@@ -3730,7 +3759,7 @@ export default function Elecciones2027() {
                                       <label>Electores habilitados<input type="number" min="0" value={mesaDirectorioElectores} onChange={e => setMesaDirectorioElectores(e.target.value)}/></label>
                                     </div><div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setMesaDirectorioEditandoId(null)}>Cancelar</button><button type="button" className="e27-white-button" onClick={() => void guardarMesaDirectorio(m.id)} disabled={eliminandoElemento === m.id}>{eliminandoElemento === m.id ? 'Guardando…' : 'Guardar mesa'}</button></div></div> : <div className="e27-college-edit-actions">
                                       <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setMesaDirectorioEditandoId(m.id);setMesaDirectorioNumero(String(m.numero));setMesaDirectorioElectores(String(m.electores_habilitados));}}>✎ Editar</button>
-                                      <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoMesaDirectorio(m)}>{m.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                      <button type="button" className="e27-white-button e27-white-button-outline" disabled={eliminandoElemento === m.id} onClick={() => void cambiarEstadoMesaDirectorio(m)}>{eliminandoElemento === m.id ? 'Actualizando…' : m.activo ? 'Desactivar' : 'Reactivar'}</button>
                                     </div>}
                                   </article>;
                                 })}
