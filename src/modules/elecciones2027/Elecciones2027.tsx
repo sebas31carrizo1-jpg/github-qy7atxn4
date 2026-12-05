@@ -2391,6 +2391,7 @@ export default function Elecciones2027() {
       key: partido.partido_id,
       nombre: partido.nombre,
       color: partido.color,
+      candidato: partido.candidato,
       votos: partido.votos,
     })),
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosCircuito },
@@ -2532,6 +2533,26 @@ export default function Elecciones2027() {
     colegiosPublicos.map((colegio) => String(colegio.circuito || '').trim()).filter(Boolean)
   ).size;
   const partidosMunicipio = sumarPartidos(mesasActivasMunicipio);
+  const colorGanadorEscrutinio = partidosMunicipio[0]?.color || '#d8eaf2';
+  const resultadosCircuitosDashboard = useMemo(() => {
+    const porCircuito: Record<string, DatoCircuito> = {};
+    for (const codigoOriginal of CIRCUITOS_ELECTORALES) {
+      const codigo = normalizarCodigoCircuito(codigoOriginal);
+      const colegiosCircuito = colegiosPublicos.filter(c => normalizarCodigoCircuito(String(c.circuito || '')) === codigo);
+      const ids = new Set(colegiosCircuito.map(c => c.id));
+      const mesas = mesasPublicas.filter(m => ids.has(m.colegio_id));
+      const votosPartidos = sumarPartidos(mesas);
+      const blancos = mesas.reduce((n,m)=>n+(escrutinioPublicoPorMesa.get(m.id)?.votos_blancos||0),0);
+      const nulos = mesas.reduce((n,m)=>n+(escrutinioPublicoPorMesa.get(m.id)?.votos_nulos||0),0);
+      const total = votosPartidos.reduce((n,p)=>n+p.votos,0)+blancos+nulos;
+      const ganador = votosPartidos[0];
+      if (total > 0 && ganador) porCircuito[codigo] = {
+        circuito: codigo, partido: ganador.nombre, color: ganador.color,
+        votos: ganador.votos, porcentaje: ganador.votos / total * 100,
+      };
+    }
+    return porCircuito;
+  }, [colegiosPublicos, mesasPublicas, escrutinioPublicoPorMesa, reportesEscrutinioPublicos, categoriaPublica]);
   const totalVotosMunicipio = partidosMunicipio.reduce((total, partido) => total + partido.votos, 0);
   const votosBlancosMunicipio = mesasActivasMunicipio.reduce(
     (total, mesa) => total + (escrutinioPublicoPorMesa.get(mesa.id)?.votos_blancos || 0), 0,
@@ -2927,7 +2948,7 @@ export default function Elecciones2027() {
                     <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosEscrutadosMunicipio)}</strong><span>votos escrutados</span></div>
                     <div className="e27-dashboard-progress"><span style={{width:String(porcentajeMesasCerradasMunicipio)+'%'}}/></div>
                     <small className="e27-dashboard-caption">{numeroAR(mesasMunicipioConEscrutinio)} de {numeroAR(mesasActivasMunicipio.length)} mesas con escrutinio publicado · {porcentajeMesasCerradasMunicipio.toFixed(1)}%</small>
-                    {resultadosVotosMunicipio.length?<div className="e27-party-results-list">{resultadosVotosMunicipio.map(item=>{const pct=totalVotosEscrutadosMunicipio?item.votos/totalVotosEscrutadosMunicipio*100:0;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><strong>{pct.toFixed(1)}%</strong></div><div className="e27-party-result-track"><span style={{width:String(pct)+'%',background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small></article>;})}</div>:<div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
+                    {resultadosVotosMunicipio.length?<div className="e27-party-results-list">{resultadosVotosMunicipio.map(item=>{const pct=totalVotosEscrutadosMunicipio?item.votos/totalVotosEscrutadosMunicipio*100:0;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><strong>{pct.toFixed(1)}%</strong></div><div className="e27-party-result-track"><span style={{width:String(pct)+'%',background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small>{'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}</article>;})}</div>:<div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
@@ -2956,8 +2977,8 @@ export default function Elecciones2027() {
                       <div className="e27-mesa-cards">{mesasPublicas.filter(m=>m.colegio_id===mesaColegioFiltro).sort((x,y)=>x.numero-y.numero).map(m=>{const dato=participacionPublicaPorMesa.get(m.id);const pct=m.electores_habilitados?Math.min(100,(dato?.votantes||0)/Number(m.electores_habilitados)*100):0;return <button type="button" className={mesaSeleccionadaPublica===m.id?'is-selected':''} key={m.id} aria-pressed={mesaSeleccionadaPublica===m.id} onClick={()=>setMesaSeleccionadaPublica(m.id)}><span className="e27-mesa-card-label">MESA</span><strong>{m.numero}</strong><b>{pct.toFixed(1)}%</b><small>{numeroAR(dato?.votantes||0)} de {numeroAR(Number(m.electores_habilitados||0))} votantes</small></button>;})}</div>
                     </>}
                   </div> : <>
-                    {mapaPrincipal==='municipio'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={panelPublico==='participacion'?'#d8f3df':colorGanador}/></div>}
-                    {mapaPrincipal==='circuitos'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={panelPublico==='participacion'?participacionCircuitos:resultadosCircuitos} modo={panelPublico==='participacion'?'participacion':'resultados'} selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={codigo=>{seleccionarCircuito(codigo);setMapaPrincipal('circuitos');}}/></div>}
+                    {mapaPrincipal==='municipio'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={panelPublico==='participacion'?'#d8f3df':colorGanadorEscrutinio}/></div>}
+                    {mapaPrincipal==='circuitos'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={panelPublico==='participacion'?participacionCircuitos:resultadosCircuitosDashboard} modo={panelPublico==='participacion'?'participacion':'resultados'} selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={codigo=>{seleccionarCircuito(codigo);setMapaPrincipal('circuitos');}}/></div>}
                     {mapaPrincipal==='colegios'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKml} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={nombre=>{seleccionarPoligonoColegio(nombre);setMapaPrincipal('colegios');}}/></div>}
                   </>}
                   {errorMunicipio&&<div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
