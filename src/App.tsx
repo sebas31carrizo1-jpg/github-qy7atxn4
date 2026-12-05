@@ -1175,16 +1175,49 @@ function App() {
 
         {seccion === 'Inicio' ? (
           <>
-            <section className="e27-home-hero">
+            <section className="e27-home-hero e27-home-hero-identity">
               <div className="e27-home-hero-glow" />
+              {data && (
+                <div className="e27-home-map-backdrop" aria-hidden="true">
+                  <MapContainer
+                    center={[-34.76, -58.62]}
+                    zoom={10}
+                    zoomControl={false}
+                    scrollWheelZoom={false}
+                    dragging={false}
+                    doubleClickZoom={false}
+                    touchZoom={false}
+                    keyboard={false}
+                    attributionControl={false}
+                    className="e27-home-leaflet-map"
+                  >
+                    <AjustarMapa data={data} />
+                    <GeoJSON
+                      data={data}
+                      style={() => ({
+                        color: '#f1d36e',
+                        weight: 1.25,
+                        opacity: 0.8,
+                        fillColor: '#5db8c7',
+                        fillOpacity: 0.2,
+                      })}
+                    />
+                  </MapContainer>
+                </div>
+              )}
+              <div className="e27-home-identity-stamps" aria-hidden="true">
+                <span className="e27-home-mate">🧉</span>
+                <span className="e27-home-cockade"><i /><b /><i /></span>
+                <span className="e27-home-flag"><i /><i /><i /></span>
+              </div>
               <div className="e27-home-hero-copy">
                 <span className="e27-home-eyebrow"><i /> OBSERVATORIO LA MATANZA · ELECCIONES 2027</span>
-                <div className="e27-home-kicker">PLATAFORMA ELECTORAL MUNICIPAL</div>
-                <h1>Elecciones <span>2027</span></h1>
-                <div className="e27-home-municipio">Municipio de La Matanza</div>
-                <p>Información electoral, participación ciudadana y resultados en un solo lugar. Explorá el territorio, seguí el proceso y consultá cada circuito electoral.</p>
+                <div className="e27-home-kicker">TERRITORIO, IDENTIDAD Y PARTICIPACIÓN</div>
+                <h1>La Matanza <span>decide.</span></h1>
+                <div className="e27-home-municipio">Elecciones 2027</div>
+                <p>Una comunidad con historia, trabajo y organización. Un espacio para seguir cada circuito, conocer la participación y consultar los resultados electorales de nuestro distrito.</p>
                 <div className="e27-home-actions">
-                  <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>Ingresar a Elecciones 2027 <b>→</b></button>
+                  <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>Ingresar al escrutinio 2027 <b>→</b></button>
                   <span className="e27-home-live"><i className={`estado-punto ${estadoSupabase}`} /> {estadoSupabase === 'conectado' ? 'Datos conectados' : estadoSupabase === 'comprobando' ? 'Conectando datos' : 'Datos no disponibles'}</span>
                 </div>
               </div>
@@ -1195,24 +1228,20 @@ function App() {
                 <div className="e27-home-hero-caption"><strong>25</strong><span>CIRCUITOS<br />ELECTORALES</span></div>
                 <div className="e27-home-hero-year">2027</div>
               </div>
-              <div className="e27-home-hero-bottom"><span>PARTICIPACIÓN</span><i /><span>ESCRUTINIO</span><i /><span>MAPA ELECTORAL</span><i /><span>DATOS PÚBLICOS</span></div>
+              <div className="e27-home-hero-bottom"><span>TRABAJO</span><i /><span>COMUNIDAD</span><i /><span>IDENTIDAD MATANCERA</span><i /><span>PARTICIPACIÓN</span></div>
             </section>
 
             <section className="e27-home-section">
               <div className="e27-home-section-heading">
-                <div><span className="e27-home-section-label">CENTRO DE CONSULTA ELECTORAL</span><h2>Todo el proceso electoral, en un solo lugar.</h2></div>
-                <p>Seleccioná una herramienta para comenzar a explorar la información de La Matanza.</p>
+                <div><span className="e27-home-section-label">OBSERVATORIO ELECTORAL</span><h2>La elección se sigue en todo el territorio.</h2></div>
+                <p>Un único acceso al escrutinio, la participación y la información de los 25 circuitos de La Matanza.</p>
               </div>
-              <button className="e27-home-main-card" onClick={() => irASeccion('Escrutinio 2027')}>
-                <span className="e27-home-card-icon">2027</span>
-                <span className="e27-home-card-copy"><small>PLATAFORMA PRINCIPAL</small><strong>Elecciones 2027</strong><em>Participación por circuito, establecimientos, mesas, escrutinio y resultados territoriales.</em></span>
-                <span className="e27-home-card-arrow">→</span>
-              </button>
               <div className="e27-home-tools-grid">
-                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">⌖</span><div><small>SEGUIMIENTO TERRITORIAL</small><strong>25 circuitos electorales</strong><p>Consultá la distribución territorial y las localidades que integran cada circuito.</p></div></article>
-                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">▤</span><div><small>DATOS ELECTORALES</small><strong>Participación y escrutinio</strong><p>Accedé a los datos de votación y a los resultados publicados por ámbito.</p></div></article>
-                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">▦</span><div><small>ORGANIZACIÓN ELECTORAL</small><strong>Escuelas y mesas</strong><p>Explorá los establecimientos y las mesas vinculadas a cada circuito.</p></div></article>
+                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">⌖</span><div><small>TERRITORIO</small><strong>25 circuitos electorales</strong><p>El mapa y las localidades que conforman nuestro distrito.</p></div></article>
+                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">◷</span><div><small>JORNADA ELECTORAL</small><strong>Participación y escrutinio</strong><p>Seguimiento de la votación y resultados por establecimiento y mesa.</p></div></article>
+                <article className="e27-home-tool-card"><span className="e27-home-tool-symbol">🏫</span><div><small>ORGANIZACIÓN</small><strong>Escuelas y mesas</strong><p>La estructura electoral de cada circuito, ordenada para su consulta.</p></div></article>
               </div>
+              <div className="e27-home-community-line"><span>LA MATANZA</span><b>La organización vence al tiempo.</b><small>Trabajo · Comunidad · Futuro</small></div>
             </section>
 
             <section className="e27-home-stats">
