@@ -678,7 +678,6 @@ export default function Elecciones2027() {
   const [vista, setVista] = useState<'participacion' | 'municipio' | 'circuitos' | 'colegios' | 'comparativas' | 'mesas'>('municipio');
   const [mapaPrincipal, setMapaPrincipal] = useState<'municipio' | 'circuitos' | 'colegios' | 'mesas'>('municipio');
   const [panelPublico, setPanelPublico] = useState<'participacion' | 'escrutinio'>('escrutinio');
-  const [, setNombreGanador] = useState('Resultados aún no publicados');
   const [mesaCircuitoFiltro, setMesaCircuitoFiltro] = useState('');
   const [mesaColegioFiltro, setMesaColegioFiltro] = useState('');
   const [mesaSeleccionadaPublica, setMesaSeleccionadaPublica] = useState('');
@@ -1342,8 +1341,6 @@ export default function Elecciones2027() {
         }
       }
       const ganador = Object.values(totales).sort((a, b) => b.votos - a.votos)[0];
-      setColorGanador(ganador?.color || '#d9f0f9');
-      setNombreGanador(ganador ? `${ganador.nombre} · ${numeroAR(ganador.votos)} votos` : 'Resultados aún no publicados');
       const porCircuitoMap: Record<string, DatoCircuito> = {};
       for (const [codigo, partidosCircuito] of Object.entries(porCircuito)) {
         const lista = Object.values(partidosCircuito).sort((a, b) => b.votos - a.votos);
@@ -1359,8 +1356,6 @@ export default function Elecciones2027() {
       setResultadosCircuitos(porCircuitoMap);
     } else {
       setResultadosCircuitos({});
-      setColorGanador('#d9f0f9');
-      setNombreGanador('Resultados aún no publicados');
     }
 
     if (!participacionResponse.error && participacionResponse.data) {
