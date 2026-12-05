@@ -2556,6 +2556,27 @@ export default function Elecciones2027() {
   );
   const totalVotosEscrutadosMunicipio = totalVotosMunicipio + votosBlancosMunicipio + votosNulosMunicipio;
 
+  const mesasAmbitoConcejales = useMemo(() => {
+    if (mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado) {
+      const ids = new Set(colegiosPublicos.filter(c => normalizarCodigoCircuito(String(c.circuito || '')) === normalizarCodigoCircuito(circuitoResultadoSeleccionado)).map(c => c.id));
+      return mesasPublicas.filter(m => ids.has(m.colegio_id));
+    }
+    if (mapaPrincipal === 'colegios' && colegioSeleccionadoPublico) return mesasPublicas.filter(m => m.colegio_id === colegioSeleccionadoPublico);
+    if (mapaPrincipal === 'mesas' && mesaSeleccionadaPublica) return mesasPublicas.filter(m => m.id === mesaSeleccionadaPublica);
+    return mesasPublicas;
+  }, [mapaPrincipal, circuitoResultadoSeleccionado, colegioSeleccionadoPublico, mesaSeleccionadaPublica, colegiosPublicos, mesasPublicas]);
+  const bancasConcejalesPublicas = useMemo(() => {
+    const acumulados = sumarPartidos(mesasAmbitoConcejales).filter(p => p.votos > 0);
+    const filas: ResultadoComparativo[] = acumulados.map(p => ({
+      id: p.partido_id, anio: 2027, circuito: 'TOTAL', categoria: 'concejales',
+      espacio_clave: p.partido_id, partido_nombre: p.nombre, partido_color: p.color,
+      votos: p.votos, porcentaje: 0, fuente: null, verificado: true, tipo_eleccion: 'general',
+    }));
+    return calcularBancasDHondt(filas, 12);
+  }, [mesasAmbitoConcejales, escrutinioPublicoPorMesa]);
+  const totalVotosConcejalesAmbito = sumarPartidos(mesasAmbitoConcejales).reduce((n,p)=>n+p.votos,0);
+
+
   // Referencia histórica 2025: solo Generales y categoría concejales.
   // Los circuitos se toman de la tabla histórica; el total municipal usa la
   // transcripción definitiva que ya utiliza la sección Comparativas.
@@ -2947,11 +2968,16 @@ export default function Elecciones2027() {
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
-                  <div className="e27-panel-heading"><div><span className="e27-kicker">{mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
-                  <div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
+                  <div className="e27-panel-heading"><div><span className="e27-kicker">{panelPublico==='escrutinio'?'REPRESENTACIÓN DEL CONCEJO DELIBERANTE':mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{panelPublico==='escrutinio'?'Distribución de las 12 bancas':mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{panelPublico==='escrutinio'?'Proyección de bancas por fuerza política según el resultado del cargo seleccionado.':mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{panelPublico!=='escrutinio'&&mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
+                  {panelPublico!=='escrutinio'&&<div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
                     {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={mapaPrincipal===id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>{label}</button>)}
-                  </div>
-                  {mapaPrincipal==='mesas' ? <div className="e27-mesa-selector-panel">
+                  </div>}
+                  {panelPublico==='escrutinio' ? <div className="e27-council-preview">
+                    <div className="e27-council-total"><strong>{numeroAR(totalVotosConcejalesAmbito)}</strong><span>votos partidarios computados</span></div>
+                    <div className="e27-hemicycle e27-public-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Distribución proyectada de 12 bancas del Concejo Deliberante">{Array.from({length:12},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/12);let acumulado=0;let color='#d5dee8';for(const fuerza of bancasConcejalesPublicas){acumulado+=fuerza.bancas;if(i<acumulado){color=fuerza.color;break;}}return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="10" fill={color} stroke="#fff" strokeWidth="2"/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
+                    {bancasConcejalesPublicas.length ? <div className="e27-council-legend">{bancasConcejalesPublicas.map(f=><div key={f.clave}><i style={{background:f.color}}/><span>{f.nombre}</span><strong>{f.bancas} {f.bancas===1?'banca':'bancas'}</strong></div>)}</div> : <div className="e27-empty-state"><strong>Todavía no hay resultados de Concejales</strong><span>La distribución de las 12 bancas aparecerá cuando se publiquen votos para este cargo.</span></div>}
+                    <small className="e27-data-source">Asignación orientativa mediante sistema D’Hondt sobre los votos publicados del ámbito seleccionado. Se muestran las 12 bancas en disputa.</small>
+                  </div> : mapaPrincipal==='mesas' ? <div className="e27-mesa-selector-panel">
                     <div className="e27-mesa-filter-grid">
                       <label className="e27-public-filter">Circuito electoral
                         <select value={mesaCircuitoFiltro} onChange={e=>{setMesaCircuitoFiltro(e.target.value);setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>
