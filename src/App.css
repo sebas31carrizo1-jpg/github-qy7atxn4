@@ -5676,3 +5676,71 @@ body,
   -webkit-text-fill-color: #e0edf5 !important;
   opacity: 1 !important;
 }
+
+
+/* Portada con identidad territorial y popular de La Matanza */
+.e27-home-hero-identity {
+  background:linear-gradient(112deg,rgba(7,27,47,.97),rgba(9,48,69,.91) 58%,rgba(9,72,83,.88)) !important;
+}
+.e27-home-map-backdrop {
+  position:absolute; inset:0; z-index:-1; overflow:hidden; opacity:.62;
+  pointer-events:none; filter:saturate(.75) contrast(1.05);
+}
+.e27-home-leaflet-map { width:100%; height:100%; background:transparent !important; }
+.e27-home-leaflet-map .leaflet-tile-pane { opacity:.12; }
+.e27-home-leaflet-map .leaflet-overlay-pane { opacity:.95; }
+.e27-home-hero-identity::after {
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:linear-gradient(90deg,rgba(5,23,40,.96) 0%,rgba(5,30,49,.86) 52%,rgba(5,36,52,.36) 100%);
+}
+.e27-home-hero-identity > *:not(.e27-home-map-backdrop):not(.e27-home-hero-glow) { z-index:2; }
+.e27-home-identity-stamps {
+  position:absolute; z-index:3; right:30px; top:25px; display:flex; align-items:center; gap:12px;
+}
+.e27-home-mate {
+  display:grid; place-items:center; width:52px; height:52px; border:1px solid #f1d36e88;
+  border-radius:50%; background:#082b40d9; font-size:27px; box-shadow:0 8px 25px #0004;
+}
+.e27-home-cockade {
+  display:flex; align-items:center; justify-content:center; gap:0; width:42px; height:42px;
+  border:1px solid #d9edf288; border-radius:50%; background:#f4f8f5;
+}
+.e27-home-cockade i { width:9px; height:24px; background:#75c9df; }
+.e27-home-cockade i:first-child { border-radius:10px 0 0 10px; }
+.e27-home-cockade i:last-child { border-radius:0 10px 10px 0; }
+.e27-home-cockade b { width:9px; height:30px; background:#fff; }
+.e27-home-flag { display:flex; flex-direction:column; width:38px; height:25px; overflow:hidden; border:1px solid #ffffff66; border-radius:4px; box-shadow:0 5px 14px #0003; }
+.e27-home-flag i { flex:1; background:#75c9df; }
+.e27-home-flag i:nth-child(2) { background:#fff; }
+.e27-home-hero-identity .e27-home-hero-copy { max-width:760px; }
+.e27-home-hero-identity .e27-home-kicker { color:#f0d36e; }
+.e27-home-hero-identity h1 span { color:#f0d36e; }
+.e27-home-hero-identity .e27-home-primary { background:#f0d36e; color:#102c43; min-height:58px; padding:16px 23px; font-size:14px; }
+.e27-home-hero-identity .e27-home-primary:hover { background:#ffe58a; }
+.e27-home-community-line {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:18px; padding:17px 20px;
+  border:1px solid #c9e3ed; border-left:4px solid #d6b94f; border-radius:12px;
+  background:linear-gradient(100deg,#fff,#f0f8fa);
+}
+.e27-home-community-line span { color:#3988a4; font-size:9px; font-weight:900; letter-spacing:1.8px; }
+.e27-home-community-line b { color:#173e58; font-family:'Source Serif 4',serif; font-size:18px; }
+.e27-home-community-line small { margin-left:auto; color:#7891a0; font-size:10px; }
+.e27-home-identity .e27-home-hero-bottom { color:#d3e3e8; }
+.e27-home-identity .e27-home-hero-bottom i { background:#f0d36e; }
+@media(max-width:620px) {
+  .e27-home-hero-identity { padding:28px 20px 68px !important; }
+  .e27-home-identity-stamps { right:17px; top:16px; gap:7px; }
+  .e27-home-mate { width:39px; height:39px; font-size:21px; }
+  .e27-home-cockade { width:32px; height:32px; }
+  .e27-home-cockade i { width:7px; height:18px; }
+  .e27-home-cockade b { width:7px; height:22px; }
+  .e27-home-flag { width:30px; height:20px; }
+  .e27-home-hero-identity .e27-home-eyebrow { max-width:75%; font-size:8px; line-height:1.5; letter-spacing:1px; }
+  .e27-home-hero-identity .e27-home-kicker { margin-top:27px; font-size:9px; letter-spacing:1.7px; }
+  .e27-home-hero-identity h1 { max-width:100%; font-size:clamp(43px,11vw,58px); line-height:1.03; }
+  .e27-home-hero-identity .e27-home-municipio { font-size:23px; }
+  .e27-home-hero-identity .e27-home-primary { width:100%; justify-content:space-between; min-height:60px; font-size:13px; }
+  .e27-home-identity .e27-home-hero-bottom { padding:12px 15px; gap:7px; font-size:7px; }
+  .e27-home-community-line { align-items:flex-start; flex-direction:column; gap:5px; padding:15px; }
+  .e27-home-community-line small { margin-left:0; }
+}
