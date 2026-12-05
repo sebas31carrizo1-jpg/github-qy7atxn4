@@ -99,7 +99,7 @@ type Asignacion = {
 
 type ResultadoComparativo = { id:string; anio:number; circuito:string; categoria:'concejales'|'consejeros_escolares'; espacio_clave:string; partido_nombre:string; partido_color:string; votos:number; porcentaje:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
 type BancaComparativa = { id:string; anio:number; organismo:'concejo_deliberante'|'consejo_escolar'; espacio_clave:string; partido_nombre:string; partido_color:string; bancas:number; total_bancas:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
-type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean };
+type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean; candidato_gobernador?: string; candidato_senador?: string; candidato_intendente?: string };
 type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; color: string; activo: boolean; orden: number };
 
 type ReportePendiente = {
@@ -818,6 +818,9 @@ export default function Elecciones2027() {
   const [partidoNombre, setPartidoNombre] = useState('');
   const [partidoSigla, setPartidoSigla] = useState('');
   const [partidoColor, setPartidoColor] = useState('#2563eb');
+  const [candidatoGobernador, setCandidatoGobernador] = useState('');
+  const [candidatoSenador, setCandidatoSenador] = useState('');
+  const [candidatoIntendente, setCandidatoIntendente] = useState('');
   const [guardandoPartido, setGuardandoPartido] = useState(false);
   const [partidoEditandoId, setPartidoEditandoId] = useState<string | null>(null);
   const [modalidadElectoral, setModalidadElectoral] = useState<'general' | 'paso'>('general');
@@ -1232,8 +1235,8 @@ export default function Elecciones2027() {
           }).catch((e) => { setMensaje(e instanceof Error ? e.message : 'No se pudo cargar la cartografía de circuitos.'); return null; })
         : Promise.resolve(null),
       (perfil?.rol === 'administrador_general'
-        ? supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo').order('orden').order('nombre')
-        : supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo').eq('activo', true)),
+        ? supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente').order('orden').order('nombre')
+        : supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente').eq('activo', true)),
       supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre'),
       supabase.from('elecciones_configuracion').select('modalidad').eq('id', 1).maybeSingle(),
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
@@ -1819,10 +1822,10 @@ export default function Elecciones2027() {
     setMensaje('');
     try {
       const consultaPartido = partidoEditandoId
-        ? supabase.from('elecciones_partidos').update({ nombre, sigla, color: partidoColor }).eq('id', partidoEditandoId)
-        : supabase.from('elecciones_partidos').insert({ nombre, sigla, color: partidoColor, activo: true, orden: partidos.length + 1 });
+        ? supabase.from('elecciones_partidos').update({ nombre, sigla, color: partidoColor, candidato_gobernador: candidatoGobernador.trim(), candidato_senador: candidatoSenador.trim(), candidato_intendente: candidatoIntendente.trim() }).eq('id', partidoEditandoId)
+        : supabase.from('elecciones_partidos').insert({ nombre, sigla, color: partidoColor, candidato_gobernador: candidatoGobernador.trim(), candidato_senador: candidatoSenador.trim(), candidato_intendente: candidatoIntendente.trim(), activo: true, orden: partidos.length + 1 });
       const { data, error: insertError } = await consultaPartido
-        .select('id,nombre,sigla,color,activo')
+        .select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente')
         .single();
       if (insertError) {
         if (insertError.code === '23505') throw new Error('Ya existe un partido con ese nombre o sigla.');
@@ -1833,6 +1836,7 @@ export default function Elecciones2027() {
       setPartidoNombre('');
       setPartidoSigla('');
       setPartidoColor('#168eae');
+      setCandidatoGobernador(''); setCandidatoSenador(''); setCandidatoIntendente('');
       setPartidoEditandoId(null);
       await cargarPublico(true);
       setMensaje(estabaEditando ? `Se actualizaron los datos de ${nombre}. Se conservó su identificador para mantener vinculadas las listas y los resultados anteriores.` : `El partido ${nombre} quedó guardado en Supabase y ya está disponible para los responsables.`);
@@ -1848,6 +1852,7 @@ export default function Elecciones2027() {
     setPartidoNombre(partido.nombre);
     setPartidoSigla(partido.sigla);
     setPartidoColor(partido.color || '#168eae');
+    setCandidatoGobernador(partido.candidato_gobernador || ''); setCandidatoSenador(partido.candidato_senador || ''); setCandidatoIntendente(partido.candidato_intendente || '');
     setMensaje('Editando partido existente. Al guardar se conserva su vínculo con listas y resultados.');
   };
 
@@ -4233,6 +4238,11 @@ export default function Elecciones2027() {
                         <label>Nombre del partido<input value={partidoNombre} onChange={(e) => setPartidoNombre(e.target.value)} placeholder="Nombre completo" required /></label>
                         <label>Sigla<input value={partidoSigla} onChange={(e) => setPartidoSigla(e.target.value.toUpperCase())} placeholder="SIGLA" maxLength={12} required /></label>
                         <label>Color identificatorio<input type="color" value={partidoColor} onChange={(e) => setPartidoColor(e.target.value)} /></label>
+                        <fieldset className="e27-candidate-fields"><legend>Candidatos principales por categoría</legend>
+                          <label>Gobernador/a<input value={candidatoGobernador} onChange={e=>setCandidatoGobernador(e.target.value)} placeholder="Nombre y apellido" /></label>
+                          <label>Senador/a<input value={candidatoSenador} onChange={e=>setCandidatoSenador(e.target.value)} placeholder="Nombre y apellido" /></label>
+                          <label>Intendente/a<input value={candidatoIntendente} onChange={e=>setCandidatoIntendente(e.target.value)} placeholder="Nombre y apellido" /></label>
+                        </fieldset>
                         <div className="e27-winner-line"><i style={{ background: partidoColor }} /><strong>{partidoNombre || 'Vista previa del partido'} {partidoSigla ? `· ${partidoSigla}` : ''}</strong></div>
                         <div className="e27-user-edit-buttons">
                           <button className="e27-white-button" type="submit" disabled={guardandoPartido}>{guardandoPartido ? 'Guardando…' : partidoEditandoId ? 'Guardar cambios' : 'Guardar partido en Supabase'}</button>
