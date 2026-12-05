@@ -1690,6 +1690,26 @@ export default function Elecciones2027() {
     }
   };
 
+  const resetearDatosMesa = async (mesa: (typeof directorioMesasAdmin)[number]) => {
+    const confirmar = window.confirm(`¿Restablecer a cero la participación y el escrutinio de la Mesa ${mesa.numero} de ${mesa.colegio_nombre}? Se eliminarán todos los reportes, votos, horarios y actas de esta mesa. Se conservarán la mesa, el colegio, la numeración, los electores habilitados y los responsables.`);
+    if (!confirmar) return;
+    setEliminandoElemento(mesa.id);
+    setMensaje('');
+    try {
+      const { data, error } = await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios', {
+        body: { action: 'resetear_datos_mesa', mesa_id: mesa.id },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'No se pudieron restablecer los datos de la mesa.');
+      setMensaje(data.mensaje || `Se restablecieron los datos de la Mesa ${mesa.numero}.`);
+      await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true), cargarReportesAdmin()]);
+    } catch (err) {
+      setMensaje(await textoErrorFuncion(err, 'No se pudieron restablecer los datos de la mesa.'));
+    } finally {
+      setEliminandoElemento(null);
+    }
+  };
+
   const resetearDatosColegio = async (colegio: Colegio) => {
     const confirmar = window.confirm(
       `¿Estás seguro de que querés resetear los datos de ${colegio.nombre}? Se eliminarán todos los reportes y resultados de participación y escrutinio de sus mesas. Se conservarán el colegio, las mesas, su numeración, los electores habilitados y los responsables asignados.`
@@ -3760,6 +3780,7 @@ export default function Elecciones2027() {
                                     </div><div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setMesaDirectorioEditandoId(null)}>Cancelar</button><button type="button" className="e27-white-button" onClick={() => void guardarMesaDirectorio(m.id)} disabled={eliminandoElemento === m.id}>{eliminandoElemento === m.id ? 'Guardando…' : 'Guardar mesa'}</button></div></div> : <div className="e27-college-edit-actions">
                                       <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setMesaDirectorioEditandoId(m.id);setMesaDirectorioNumero(String(m.numero));setMesaDirectorioElectores(String(m.electores_habilitados));}}>✎ Editar</button>
                                       <button type="button" className="e27-white-button e27-white-button-outline" disabled={eliminandoElemento === m.id} onClick={() => void cambiarEstadoMesaDirectorio(m)}>{eliminandoElemento === m.id ? 'Actualizando…' : m.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                      <button type="button" className="e27-white-button e27-white-button-outline" disabled={eliminandoElemento === m.id || !m.activo} onClick={() => void resetearDatosMesa(m)}>{eliminandoElemento === m.id ? 'Restableciendo…' : 'Restablecer datos'}</button>
                                     </div>}
                                   </article>;
                                 })}
