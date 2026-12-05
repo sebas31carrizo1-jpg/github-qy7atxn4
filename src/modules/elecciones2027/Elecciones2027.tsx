@@ -731,7 +731,7 @@ export default function Elecciones2027() {
   const [errorMunicipio, setErrorMunicipio] = useState('');
   const [colegiosKml, setColegiosKml] = useState<FeatureCollection | null>(null);
   const [colorGanador, setColorGanador] = useState('#E5E7EB');
-  const [nombreGanador, setNombreGanador] = useState('Resultados aún no publicados');
+
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [actualizandoDatos, setActualizandoDatos] = useState(false);
   const [ultimaActualizacion, setUltimaActualizacion] = useState<Date | null>(null);
