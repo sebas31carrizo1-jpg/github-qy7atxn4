@@ -5725,8 +5725,8 @@ body,
 .e27-home-community-line span { color:#3988a4; font-size:9px; font-weight:900; letter-spacing:1.8px; }
 .e27-home-community-line b { color:#173e58; font-family:'Source Serif 4',serif; font-size:18px; }
 .e27-home-community-line small { margin-left:auto; color:#7891a0; font-size:10px; }
-.e27-home-identity .e27-home-hero-bottom { color:#d3e3e8; }
-.e27-home-identity .e27-home-hero-bottom i { background:#f0d36e; }
+.e27-home-hero-identity .e27-home-hero-bottom { color:#d3e3e8; }
+.e27-home-hero-identity .e27-home-hero-bottom i { background:#f0d36e; }
 @media(max-width:620px) {
   .e27-home-hero-identity { padding:28px 20px 68px !important; }
   .e27-home-identity-stamps { right:17px; top:16px; gap:7px; }
