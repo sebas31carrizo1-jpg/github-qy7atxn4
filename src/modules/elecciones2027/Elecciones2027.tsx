@@ -3390,36 +3390,6 @@ export default function Elecciones2027() {
               <aside className={`e27-panel e27-public-summary-panel e27-circuit-results-summary ${circuitoResultadoSeleccionado ? 'has-selected-circuit' : 'has-all-circuits'}`}>
                 <span className="e27-kicker">CONSULTA DE RESULTADOS TERRITORIALES</span>
                 <h2>{circuitoResultadoSeleccionado ? etiquetaCircuito(circuitoResultadoSeleccionado) : 'Resumen municipal · Todos los circuitos'}</h2>
-                {modalidadElectoral !== 'paso' && (
-                  <section className="e27-election-comparison">
-                    <span className="e27-kicker">COMPARACIÓN DE ELECCIONES GENERALES</span>
-                    <h3>{circuitoResultadoSeleccionado ? etiquetaCircuito(circuitoResultadoSeleccionado) : 'Total municipal'} · 2025 vs. 2027</h3>
-                    {filasComparacion2025.length ? (
-                      <div className="e27-election-comparison-list">
-                        {filasComparacion2025.map((historico) => {
-                          const actual = filasComparacion2027.find((fila) =>
-                            normalizarNombreColegio(fila.nombre) === normalizarNombreColegio(historico.partido_nombre)
-                            || fila.key === historico.espacio_clave
-                          );
-                          const diferencia = actual ? actual.porcentaje - Number(historico.porcentaje) : null;
-                          return (
-                            <article key={historico.id} className="e27-election-comparison-row">
-                              <span><i style={{ background: historico.partido_color }} />{historico.partido_nombre}</span>
-                              <div><small>2025</small><strong>{Number(historico.porcentaje).toFixed(2)}%</strong></div>
-                              <div><small>2027</small><strong>{actual ? `${actual.porcentaje.toFixed(2)}%` : '—'}</strong></div>
-                              <em className={diferencia === null ? 'pending' : diferencia >= 0 ? 'positive' : 'negative'}>
-                                {diferencia === null ? 'Pendiente' : `${diferencia > 0 ? '+' : ''}${diferencia.toFixed(2)} p.p.`}
-                              </em>
-                            </article>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="e27-historical-empty"><strong>Referencia 2025 pendiente para este ámbito</strong><span>No hay porcentajes históricos verificados cargados para este circuito.</span></div>
-                    )}
-                    <small className="e27-comparison-note">La comparación usa porcentajes sobre votos escrutados. Los datos no publicados en 2027 se muestran como pendientes.</small>
-                  </section>
-                )}
                 <label className="e27-public-filter">Seleccionar circuito electoral
                   <select
                     value={circuitoResultadoSeleccionado}
@@ -3468,6 +3438,13 @@ export default function Elecciones2027() {
                           const porcentaje = totalVotosEscrutadosCircuito > 0
                             ? item.votos / totalVotosEscrutadosCircuito * 100
                             : 0;
+                          const historico = !['votos-blancos', 'votos-nulos'].includes(item.key)
+                            ? filasComparacion2025.find((fila) =>
+                                normalizarNombreColegio(fila.partido_nombre) === normalizarNombreColegio(item.nombre)
+                                || fila.espacio_clave === item.key
+                              )
+                            : null;
+                          const variacion = historico ? porcentaje - Number(historico.porcentaje) : null;
                           return (
                             <article className="e27-party-result" key={item.key}>
                               <div className="e27-party-result-line">
@@ -3475,7 +3452,14 @@ export default function Elecciones2027() {
                                 <strong>{porcentaje.toFixed(1)}%</strong>
                               </div>
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
-                              <small>{numeroAR(item.votos)} votos</small>
+                              <div className="e27-party-result-meta">
+                                <small>{numeroAR(item.votos)} votos</small>
+                                {variacion !== null && (
+                                  <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
+                                    {variacion >= 0 ? '▲' : '▼'} {variacion > 0 ? '+' : ''}{variacion.toFixed(1)} p.p.
+                                  </span>
+                                )}
+                              </div>
                             </article>
                           );
                         })}
