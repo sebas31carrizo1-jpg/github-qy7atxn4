@@ -1480,7 +1480,7 @@ export default function Elecciones2027() {
         .select('id,mesa_id,user_id,estado,creado_en,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_participacion_franjas(hora,votantes)')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color))')
+        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(nombre,sigla,color),elecciones_listas(nombre,sigla,color,candidato_principal,partido_id)))')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
     ]);
     const userIds = [...new Set([...(part.data ?? []), ...(escr.data ?? [])].map((r: any) => String(r.user_id)).filter(Boolean))];
@@ -1501,8 +1501,15 @@ export default function Elecciones2027() {
           const partido = Array.isArray(partidoRel) ? partidoRel[0] : partidoRel;
           return partido ? { nombre: partido.nombre, sigla: partido.sigla, color: partido.color, votos: Number(fila.votos || 0) } : null;
         }).filter(Boolean);
-        const totalVotos = votosPartidos.reduce((total: number, fila: any) => total + fila.votos, 0)
-          + Number(r.votos_blancos || 0) + Number(r.votos_nulos || 0);
+        const votosCategorias = (r.elecciones_escrutinio_categorias ?? []).map((categoria: any) => {
+          const filas = (categoria.elecciones_escrutinio_categoria_votos ?? []).map((fila: any) => {
+            const relacion = fila.elecciones_listas || fila.elecciones_partidos;
+            const entidad = Array.isArray(relacion) ? relacion[0] : relacion;
+            return entidad ? { nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, candidato: entidad.candidato_principal || '', votos: Number(fila.votos || 0) } : null;
+          }).filter(Boolean);
+          return { categoria: categoria.categoria, blancos: Number(categoria.votos_blancos || 0), nulos: Number(categoria.votos_nulos || 0), filas, total: filas.reduce((sum: number, fila: any) => sum + fila.votos, 0) + Number(categoria.votos_blancos || 0) + Number(categoria.votos_nulos || 0) };
+        });
+        const totalVotos = votosCategorias.length ? Math.max(...votosCategorias.map((categoria: any) => categoria.total)) : votosPartidos.reduce((total: number, fila: any) => total + fila.votos, 0) + Number(r.votos_blancos || 0) + Number(r.votos_nulos || 0);
         return {
           ...r,
           mesa: mesa?.numero,
@@ -1512,6 +1519,7 @@ export default function Elecciones2027() {
           responsable: responsable?.nombre || responsable?.email || 'Responsable sin identificar',
           franjas,
           votosPartidos,
+          votosCategorias,
           totalVotos,
           tipo,
         } as ReportePendiente;
@@ -4244,8 +4252,10 @@ export default function Elecciones2027() {
                                 </div>
                               ) : (
                                 <div className="e27-review-detail">
-                                  <div className="e27-review-total"><small>TOTAL DE VOTOS</small><strong>{numeroAR(r.totalVotos || 0)}</strong><span>Blancos: {numeroAR(Number(r.votos_blancos || 0))} · Nulos: {numeroAR(Number(r.votos_nulos || 0))}</span></div>
-                                  <div className="e27-review-votes">{(r.votosPartidos ?? []).map((fila: any, index: number) => <span key={`${fila.nombre}-${index}`}><i style={{ background: fila.color || '#168eae' }} /><b>{fila.nombre}</b><strong>{numeroAR(fila.votos)}</strong><em>{r.totalVotos ? `${(fila.votos / r.totalVotos * 100).toFixed(1)}%` : '0.0%'}</em></span>)}</div>
+                                  {r.votosCategorias?.length ? r.votosCategorias.map((categoria: any) => <section className="e27-review-category" key={categoria.categoria}>
+                                    <h5>{categoria.categoria === 'gobernador' ? 'Gobernador' : categoria.categoria === 'senadores' ? 'Senadores' : 'Intendente'} · {numeroAR(categoria.total)} votos</h5>
+                                    <div className="e27-review-votes">{categoria.filas.map((fila: any, index: number) => <span key={`${fila.nombre}-${index}`}><i style={{background:fila.color || '#168eae'}}/><b>{fila.nombre}</b><strong>{numeroAR(fila.votos)}</strong></span>)}<span><b>Blancos</b><strong>{numeroAR(categoria.blancos)}</strong></span><span><b>Nulos</b><strong>{numeroAR(categoria.nulos)}</strong></span></div>
+                                  </section>) : <><div className="e27-review-total"><small>TOTAL DE VOTOS</small><strong>{numeroAR(r.totalVotos || 0)}</strong><span>Blancos: {numeroAR(Number(r.votos_blancos || 0))} · Nulos: {numeroAR(Number(r.votos_nulos || 0))}</span></div><div className="e27-review-votes">{(r.votosPartidos ?? []).map((fila: any, index: number) => <span key={`${fila.nombre}-${index}`}><i style={{background:fila.color || '#168eae'}}/><b>{fila.nombre}</b><strong>{numeroAR(fila.votos)}</strong></span>)}</div></>}
                                   {r.acta_signed_url ? <a className="e27-acta-review-link" href={r.acta_signed_url} target="_blank" rel="noreferrer"><img src={r.acta_signed_url} alt={`Acta de escrutinio de la mesa ${r.mesa}`} /><span>Ver foto del acta en tamaño completo ↗</span></a> : <span className="e27-acta-review-missing">No se adjuntó una foto del acta</span>}
                                 </div>
                               )}
