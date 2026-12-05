@@ -753,7 +753,15 @@ export default function Elecciones2027() {
   const [nulos, setNulos] = useState('0');
   const [fotoActa, setFotoActa] = useState<File | null>(null);
   const [estadoConexion, setEstadoConexion] = useState<'comprobando' | 'conectado' | 'error'>('comprobando');
-  const [seccionAdmin, setSeccionAdmin] = useState<'inicio' | 'responsables' | 'usuarios' | 'partidos' | 'colegios' | 'escrutinio'>('inicio');
+  const [seccionAdmin, setSeccionAdmin] = useState<'inicio' | 'responsables' | 'usuarios' | 'partidos' | 'colegios' | 'colegios-mesas' | 'escrutinio'>('inicio');
+  const [pestanaColegiosMesas, setPestanaColegiosMesas] = useState<'colegios' | 'mesas'>('colegios');
+  const [directorioColegiosAdmin, setDirectorioColegiosAdmin] = useState<Array<{ id: string; nombre: string; circuito: string | null; activo: boolean }>>([]);
+  const [directorioMesasAdmin, setDirectorioMesasAdmin] = useState<Array<{ id: string; numero: number; electores_habilitados: number; colegio_id: string; activo: boolean; colegio_nombre: string; circuito: string | null }>>([]);
+  const [responsablesPorColegioAdmin, setResponsablesPorColegioAdmin] = useState<Record<string, Array<{ nombre: string; email: string }>>>({});
+  const [cargandoDirectorioAdmin, setCargandoDirectorioAdmin] = useState(false);
+  const [busquedaDirectorioAdmin, setBusquedaDirectorioAdmin] = useState('');
+  const [filtroCircuitoMesasAdmin, setFiltroCircuitoMesasAdmin] = useState('');
+  const [filtroColegioMesasAdmin, setFiltroColegioMesasAdmin] = useState('');
   const [colegioEditandoId, setColegioEditandoId] = useState<string | null>(null);
   const [colegioNombreEditado, setColegioNombreEditado] = useState('');
   const [guardandoColegio, setGuardandoColegio] = useState<string | null>(null);
@@ -898,6 +906,41 @@ export default function Elecciones2027() {
     }
   };
 
+  const cargarColegiosMesasAdmin = useCallback(async () => {
+    if (perfil?.rol !== 'administrador_general') return;
+    setCargandoDirectorioAdmin(true);
+    try {
+      const [colegiosResp, mesasResp, asignacionesResp] = await Promise.all([
+        supabase.from('elecciones_colegios').select('id,nombre,circuito,activo').order('circuito').order('nombre'),
+        supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id,activo').order('colegio_id').order('numero'),
+        supabase.from('elecciones_usuario_colegios').select('colegio_id,user_id,elecciones_perfiles(nombre,email,activo)'),
+      ]);
+      if (colegiosResp.error) throw colegiosResp.error;
+      if (mesasResp.error) throw mesasResp.error;
+      if (asignacionesResp.error) throw asignacionesResp.error;
+      const colegiosData = (colegiosResp.data ?? []) as Array<{id:string;nombre:string;circuito:string|null;activo:boolean}>;
+      const colegiosPorId = new Map(colegiosData.map((c) => [c.id, c]));
+      setDirectorioColegiosAdmin(colegiosData);
+      setDirectorioMesasAdmin((mesasResp.data ?? []).map((m: any) => ({
+        id: String(m.id), numero: Number(m.numero), electores_habilitados: Number(m.electores_habilitados || 0),
+        colegio_id: String(m.colegio_id), activo: Boolean(m.activo),
+        colegio_nombre: colegiosPorId.get(String(m.colegio_id))?.nombre || 'Colegio no encontrado',
+        circuito: colegiosPorId.get(String(m.colegio_id))?.circuito || null,
+      })));
+      const responsables: Record<string, Array<{nombre:string;email:string}>> = {};
+      (asignacionesResp.data ?? []).forEach((a: any) => {
+        const p = Array.isArray(a.elecciones_perfiles) ? a.elecciones_perfiles[0] : a.elecciones_perfiles;
+        if (!p || p.activo === false) return;
+        (responsables[String(a.colegio_id)] ??= []).push({ nombre: p.nombre || 'Responsable sin nombre', email: p.email || '' });
+      });
+      setResponsablesPorColegioAdmin(responsables);
+    } catch (err) {
+      setMensaje(err instanceof Error ? err.message : 'No se pudo cargar el directorio de colegios y mesas.');
+    } finally {
+      setCargandoDirectorioAdmin(false);
+    }
+  }, [perfil]);
+
   const cargarUsuariosAdmin = useCallback(async () => {
     if (perfil?.rol !== 'administrador_general') return;
     setCargandoUsuariosAdmin(true);
@@ -914,6 +957,10 @@ export default function Elecciones2027() {
       setCargandoUsuariosAdmin(false);
     }
   }, [perfil]);
+
+  useEffect(() => {
+    if (perfil?.rol === 'administrador_general' && seccionAdmin === 'colegios-mesas') void cargarColegiosMesasAdmin();
+  }, [perfil, seccionAdmin, cargarColegiosMesasAdmin]);
 
   useEffect(() => {
     if (perfil?.rol === 'administrador_general' && (seccionAdmin === 'usuarios' || seccionAdmin === 'colegios')) {
@@ -3533,6 +3580,7 @@ export default function Elecciones2027() {
                       <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('responsables')}><span className="e27-action-icon">♙</span><div><strong>Responsables de escuela</strong><small>Crear cuentas y asignar establecimientos</small></div><b>→</b></button>
                       <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('usuarios')}><span className="e27-action-icon">♧</span><div><strong>Administrar usuarios</strong><small>Consultar cuentas, contraseñas y mesas</small></div><b>→</b></button>
                       <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('colegios')}><span className="e27-action-icon">⌂</span><div><strong>Establecimientos</strong><small>Editar colegios, nombres y mesas</small></div><b>→</b></button>
+                      <button className="e27-tab e27-admin-action" onClick={() => { setPestanaColegiosMesas('colegios'); setBusquedaDirectorioAdmin(''); setFiltroCircuitoMesasAdmin(''); setFiltroColegioMesasAdmin(''); setSeccionAdmin('colegios-mesas'); }}><span className="e27-action-icon">▦</span><div><strong>Colegios - Mesas</strong><small>Responsables asignados, mesas registradas y duplicados</small></div><b>→</b></button>
                       <button className="e27-tab e27-admin-action" onClick={() => setSeccionAdmin('partidos')}><span className="e27-action-icon">◈</span><div><strong>Partidos políticos</strong><small>Configurar nombres, siglas y colores</small></div><b>→</b></button>
                       <button className="e27-tab e27-admin-action e27-admin-action-featured" onClick={() => { setSeccionAdmin('escrutinio'); setPestanaEscrutinio('carga'); }}><span className="e27-action-icon">▤</span><div><strong>Registro de escrutinio</strong><small>Cargar, revisar, aprobar y publicar resultados</small></div><b>→</b></button>
                     </nav>
@@ -3540,8 +3588,72 @@ export default function Elecciones2027() {
                 </>
               ) : (
                 <>
-                  <div className="e27-panel-heading"><div><span className="e27-kicker">ADMINISTRACIÓN CENTRAL</span><h2>{seccionAdmin === 'responsables' ? 'Alta de responsables de escuela' : seccionAdmin === 'usuarios' ? 'Administrar usuarios' : seccionAdmin === 'colegios' ? 'Administrar colegios' : seccionAdmin === 'partidos' ? 'Alta de partidos políticos' : 'Registro de escrutinio'}</h2><p>{seccionAdmin === 'responsables' ? 'Creá cuentas, definí una contraseña inicial y asigná establecimientos.' : seccionAdmin === 'usuarios' ? 'Consultá las cuentas creadas, modificá sus contraseñas y ajustá las mesas de cada establecimiento asignado.' : seccionAdmin === 'colegios' ? 'Revisá los establecimientos registrados y corregí su nombre visible sin alterar su circuito ni sus mesas.' : seccionAdmin === 'partidos' ? 'Configuración de los partidos que participarán en el escrutinio.' : 'Gestión de la carga, revisión y publicación de resultados.'}</p></div><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setSeccionAdmin('inicio')}>← Volver al menú</button></div>
+                  <div className="e27-panel-heading"><div><span className="e27-kicker">ADMINISTRACIÓN CENTRAL</span><h2>{seccionAdmin === 'responsables' ? 'Alta de responsables de escuela' : seccionAdmin === 'usuarios' ? 'Administrar usuarios' : seccionAdmin === 'colegios' ? 'Administrar colegios' : seccionAdmin === 'colegios-mesas' ? 'Colegios - Mesas' : seccionAdmin === 'partidos' ? 'Alta de partidos políticos' : 'Registro de escrutinio'}</h2><p>{seccionAdmin === 'responsables' ? 'Creá cuentas, definí una contraseña inicial y asigná establecimientos.' : seccionAdmin === 'usuarios' ? 'Consultá las cuentas creadas, modificá sus contraseñas y ajustá las mesas de cada establecimiento asignado.' : seccionAdmin === 'colegios' ? 'Revisá los establecimientos registrados y corregí su nombre visible sin alterar su circuito ni sus mesas.' : seccionAdmin === 'colegios-mesas' ? 'Controlá qué colegios tienen responsables y revisá cada mesa registrada, incluso las inactivas o duplicadas.' : seccionAdmin === 'partidos' ? 'Configuración de los partidos que participarán en el escrutinio.' : 'Gestión de la carga, revisión y publicación de resultados.'}</p></div><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setSeccionAdmin('inicio')}>← Volver al menú</button></div>
                   {mensaje && <div className="e27-feedback">{mensaje}</div>}
+                  {seccionAdmin === 'colegios-mesas' && (
+                    <section className="e27-panel e27-college-mesas-audit">
+                      <div className="e27-college-admin-intro">
+                        <div><span className="e27-kicker">CONTROL DE INFRAESTRUCTURA ELECTORAL</span><h3>Directorio de colegios y mesas</h3><p>Consultá las asignaciones de responsables y verificá la cantidad real de mesas guardadas en la base de datos. No se modifica ni elimina ningún registro desde esta pantalla.</p></div>
+                        <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cargarColegiosMesasAdmin()} disabled={cargandoDirectorioAdmin}>{cargandoDirectorioAdmin ? 'Actualizando…' : '↻ Actualizar datos'}</button>
+                      </div>
+                      <div className="e27-college-mesas-summary">
+                        <article><strong>{directorioColegiosAdmin.filter(c => c.activo).length}</strong><span>Colegios activos</span></article>
+                        <article><strong>{Object.keys(responsablesPorColegioAdmin).length}</strong><span>Colegios con responsable activo</span></article>
+                        <article><strong>{directorioMesasAdmin.filter(m => m.activo).length}</strong><span>Mesas activas</span></article>
+                        <article><strong>{directorioMesasAdmin.filter(m => !m.activo).length}</strong><span>Mesas inactivas</span></article>
+                      </div>
+                      <div className="e27-college-mesas-tabs" role="tablist" aria-label="Consultar colegios o mesas">
+                        <button type="button" className={pestanaColegiosMesas === 'colegios' ? 'is-active' : ''} onClick={() => setPestanaColegiosMesas('colegios')}>Colegios</button>
+                        <button type="button" className={pestanaColegiosMesas === 'mesas' ? 'is-active' : ''} onClick={() => setPestanaColegiosMesas('mesas')}>Mesas</button>
+                      </div>
+                      {cargandoDirectorioAdmin ? <div className="e27-empty-state"><strong>Cargando registros…</strong><span>Consultando colegios, responsables y mesas.</span></div> : pestanaColegiosMesas === 'colegios' ? (
+                        <>
+                          <label className="e27-admin-search-label" htmlFor="e27-directorio-colegios-buscar">Buscar colegio</label>
+                          <input id="e27-directorio-colegios-buscar" className="e27-admin-search" type="search" value={busquedaDirectorioAdmin} onChange={e => setBusquedaDirectorioAdmin(e.target.value)} placeholder="Nombre o circuito…" />
+                          <div className="e27-audit-list">
+                            {directorioColegiosAdmin.filter(c => {
+                              const q = busquedaDirectorioAdmin.trim().toLocaleLowerCase('es');
+                              return !q || c.nombre.toLocaleLowerCase('es').includes(q) || String(c.circuito || '').toLocaleLowerCase('es').includes(q);
+                            }).map(c => {
+                              const asignados = responsablesPorColegioAdmin[c.id] || [];
+                              const mesasColegio = directorioMesasAdmin.filter(m => m.colegio_id === c.id);
+                              const activas = mesasColegio.filter(m => m.activo);
+                              return <article className="e27-audit-card" key={c.id}>
+                                <div className="e27-audit-card-main"><div><strong>{c.nombre}</strong><small>Circuito {c.circuito || '—'} · {c.activo ? 'Colegio activo' : 'Colegio inactivo'}</small></div><span className={asignados.length ? 'e27-audit-status is-ok' : 'e27-audit-status is-pending'}>{asignados.length ? 'Con responsable' : 'Sin responsable'}</span></div>
+                                <div className="e27-audit-card-meta"><span>{activas.length} mesas activas</span><span>{mesasColegio.length} registros totales</span></div>
+                                {asignados.length ? <div className="e27-audit-responsables">{asignados.map((a,i) => <span key={c.id+'-'+i}>{a.nombre}{a.email ? ' · '+a.email : ''}</span>)}</div> : <small className="e27-audit-muted">Todavía no tiene un responsable activo asignado.</small>}
+                              </article>;
+                            })}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="e27-mesa-audit-filters">
+                            <label>Circuito<select value={filtroCircuitoMesasAdmin} onChange={e => {setFiltroCircuitoMesasAdmin(e.target.value);setFiltroColegioMesasAdmin('');}}><option value="">Todos los circuitos</option>{[...new Set(directorioColegiosAdmin.map(c => c.circuito).filter(Boolean))].sort().map(c => <option key={c} value={c!}>Circuito {c}</option>)}</select></label>
+                            <label>Colegio<select value={filtroColegioMesasAdmin} onChange={e => setFiltroColegioMesasAdmin(e.target.value)}><option value="">Todos los colegios</option>{directorioColegiosAdmin.filter(c => !filtroCircuitoMesasAdmin || c.circuito === filtroCircuitoMesasAdmin).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
+                          </div>
+                          {(() => {
+                            const mesasFiltradas = directorioMesasAdmin.filter(m => (!filtroCircuitoMesasAdmin || m.circuito === filtroCircuitoMesasAdmin) && (!filtroColegioMesasAdmin || m.colegio_id === filtroColegioMesasAdmin));
+                            const conteos = new Map<string, number>();
+                            mesasFiltradas.forEach(m => { const k = m.colegio_id+'|'+m.numero; conteos.set(k,(conteos.get(k)||0)+1); });
+                            const duplicadas = [...conteos.values()].filter(n => n > 1).length;
+                            return <>
+                              <div className="e27-audit-duplicate-summary">{mesasFiltradas.length} registros de mesas · {duplicadas} numeraciones duplicadas en el filtro</div>
+                              <div className="e27-audit-list">
+                                {mesasFiltradas.sort((a,b)=>a.circuito?.localeCompare(b.circuito||'') || a.colegio_nombre.localeCompare(b.colegio_nombre,'es') || a.numero-b.numero).map(m => {
+                                  const repetida = (conteos.get(m.colegio_id+'|'+m.numero)||0)>1;
+                                  return <article className={'e27-audit-card e27-audit-mesa '+(repetida?'is-duplicate':'')} key={m.id}>
+                                    <div className="e27-audit-card-main"><div><strong>{m.colegio_nombre} · Mesa {m.numero}</strong><small>Circuito {m.circuito || '—'} · {m.electores_habilitados.toLocaleString('es-AR')} electores · ID {m.id.slice(0,8)}</small></div><span className={repetida?'e27-audit-status is-pending':m.activo?'e27-audit-status is-ok':'e27-audit-status is-muted'}>{repetida?'Posible duplicada':m.activo?'Activa':'Inactiva'}</span></div>
+                                  </article>;
+                                })}
+                                {!mesasFiltradas.length && <div className="e27-empty-state"><strong>No hay mesas para este filtro</strong><span>Probá con otro circuito o colegio.</span></div>}
+                              </div>
+                            </>;
+                          })()}
+                        </>
+                      )}
+                    </section>
+                  )}
                   {seccionAdmin === 'colegios' && (
                     <section className="e27-panel e27-college-admin-panel">
                       <div className="e27-college-admin-intro">
