@@ -5683,35 +5683,18 @@ body,
   background:linear-gradient(112deg,rgba(7,27,47,.97),rgba(9,48,69,.91) 58%,rgba(9,72,83,.88)) !important;
 }
 .e27-home-map-backdrop {
-  position:absolute; inset:0; z-index:-1; overflow:hidden; opacity:.62;
-  pointer-events:none; filter:saturate(.75) contrast(1.05);
+  position:absolute; inset:0; z-index:0; overflow:hidden; opacity:.9;
+  pointer-events:none; filter:saturate(.9) contrast(1.12);
 }
 .e27-home-leaflet-map { width:100%; height:100%; background:transparent !important; }
-.e27-home-leaflet-map .leaflet-tile-pane { opacity:.12; }
-.e27-home-leaflet-map .leaflet-overlay-pane { opacity:.95; }
+.e27-home-leaflet-map .leaflet-tile-pane { opacity:0; }
+.e27-home-leaflet-map .leaflet-overlay-pane { opacity:1; }
+.e27-home-leaflet-map .leaflet-interactive { filter:drop-shadow(0 0 8px rgba(241,211,110,.35)); }
 .e27-home-hero-identity::after {
-  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:linear-gradient(90deg,rgba(5,23,40,.96) 0%,rgba(5,30,49,.86) 52%,rgba(5,36,52,.36) 100%);
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg,rgba(5,23,40,.94) 0%,rgba(5,30,49,.78) 48%,rgba(5,36,52,.28) 100%);
 }
 .e27-home-hero-identity > *:not(.e27-home-map-backdrop):not(.e27-home-hero-glow) { z-index:2; }
-.e27-home-identity-stamps {
-  position:absolute; z-index:3; right:30px; top:25px; display:flex; align-items:center; gap:12px;
-}
-.e27-home-mate {
-  display:grid; place-items:center; width:52px; height:52px; border:1px solid #f1d36e88;
-  border-radius:50%; background:#082b40d9; font-size:27px; box-shadow:0 8px 25px #0004;
-}
-.e27-home-cockade {
-  display:flex; align-items:center; justify-content:center; gap:0; width:42px; height:42px;
-  border:1px solid #d9edf288; border-radius:50%; background:#f4f8f5;
-}
-.e27-home-cockade i { width:9px; height:24px; background:#75c9df; }
-.e27-home-cockade i:first-child { border-radius:10px 0 0 10px; }
-.e27-home-cockade i:last-child { border-radius:0 10px 10px 0; }
-.e27-home-cockade b { width:9px; height:30px; background:#fff; }
-.e27-home-flag { display:flex; flex-direction:column; width:38px; height:25px; overflow:hidden; border:1px solid #ffffff66; border-radius:4px; box-shadow:0 5px 14px #0003; }
-.e27-home-flag i { flex:1; background:#75c9df; }
-.e27-home-flag i:nth-child(2) { background:#fff; }
 .e27-home-hero-identity .e27-home-hero-copy { max-width:760px; }
 .e27-home-hero-identity .e27-home-kicker { color:#f0d36e; }
 .e27-home-hero-identity h1 span { color:#f0d36e; }
