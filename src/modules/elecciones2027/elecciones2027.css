@@ -5190,3 +5190,162 @@
 .e27-mesa-scrutiny-parties i,.e27-mesa-winner-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .e27-mesa-scrutiny-detail small,.e27-mesa-scrutiny-detail p{color:#607d8e;font-size:10px;line-height:1.5}
 @media(max-width:560px){.e27-council-view-switch{display:grid;grid-template-columns:1fr 1fr}.e27-council-view-switch button{padding:9px 8px;font-size:10px}.e27-seat-marker-legend{gap:9px;font-size:9px}}
+
+
+/* Optimización móvil: cabecera compacta y controles cómodos al tacto */
+@media (max-width: 560px) {
+  .e27-shell:not(:has(.e27-private)) {
+    padding: 12px 0 24px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-header {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:start;
+    gap:10px;
+    margin:0 0 14px;
+    padding:0 16px 12px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-heading .e27-kicker {
+    font-size:9px;
+    letter-spacing:1.5px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-heading h1 {
+    margin:3px 0 4px;
+    font-size:26px;
+    line-height:1.08;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-heading p {
+    max-width:34ch;
+    margin:0;
+    font-size:11px;
+    line-height:1.4;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-header-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px;
+    width:100%;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-connection {
+    min-width:0;
+    font-size:11px;
+    line-height:1.25;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-refresh-button {
+    min-height:42px;
+    padding:9px 11px;
+    font-size:11px;
+    white-space:nowrap;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-admin-access-button {
+    grid-column:1 / -1;
+    width:100%;
+    min-height:42px;
+    padding:9px 14px;
+    font-size:12px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-public-topnav {
+    margin:10px 16px 14px;
+    padding:8px;
+    gap:7px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-public-nav-primary {
+    min-height:44px;
+    padding:10px;
+    font-size:13px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-public-nav-secondary {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-public-nav-secondary button {
+    min-width:0;
+    min-height:42px;
+    padding:8px 6px;
+    font-size:11px;
+    line-height:1.2;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-main-dashboard {
+    gap:12px;
+    padding:0 16px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-heading {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-heading h2 {
+    margin:2px 0 4px;
+    font-size:22px;
+    line-height:1.12;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-heading p {
+    font-size:12px;
+    line-height:1.4;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-live-indicator {
+    padding:5px 9px;
+    font-size:10px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-mode-tabs {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:2px 0 8px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-mode-tabs button {
+    min-height:44px;
+    padding:10px 8px;
+    font-size:13px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-results,
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-map {
+    padding:14px;
+    border-radius:15px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-category-tabs {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    margin:12px 0 14px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-category-tabs button {
+    min-width:0;
+    min-height:43px;
+    padding:9px 7px;
+    border-radius:11px;
+    font-size:12px;
+    line-height:1.2;
+    white-space:normal;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-results h3 {
+    margin:8px 0 10px;
+    font-size:18px;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-map-controls {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    margin:10px 0 14px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-map-controls button {
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    padding:8px 6px;
+    font-size:11px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-map-wrap {
+    height:290px;
+    min-height:260px;
+  }
+  .e27-shell:not(:has(.e27-private)) .e27-dashboard-results .e27-party-result {
+    gap:8px;
+    padding:10px 0;
+  }
+}
