@@ -5349,3 +5349,18 @@
     padding:10px 0;
   }
 }
+
+/* Escrutinio: matriz completa visible en teléfonos */
+@media (max-width: 560px) {
+  .e27-multicategory-table-wrap { overflow-x: hidden; border-radius: 12px; }
+  .e27-multicategory-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+  .e27-multicategory-table th, .e27-multicategory-table td { min-width: 0; padding: 6px 3px; overflow-wrap: anywhere; }
+  .e27-multicategory-table thead th:first-child, .e27-multicategory-table tbody th { width: 34%; font-size: 10px; line-height: 1.2; }
+  .e27-multicategory-table thead th:not(:first-child) { width: 16.5%; font-size: 10px; }
+  .e27-multicategory-table td input { width: 100%; min-width: 0; height: 42px; padding: 4px 2px; font-size: 17px; text-align: center; }
+  .e27-multicategory-totals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .e27-multicategory-totals > div { min-width: 0; padding: 9px; }
+  .e27-multicategory-totals strong { font-size: 15px; }
+  .e27-scrutiny-live-total { gap: 6px; font-size: 11px; }
+  .e27-scrutiny-form { gap: 12px; }
+}
