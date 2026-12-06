@@ -2571,7 +2571,7 @@ export default function Elecciones2027() {
       const catalogo = partidos.find(p => p.id === partido.partido_id);
       const nombreNormalizado = normalizarNombreColegio(partido.nombre);
       const siglaNormalizada = normalizarNombreColegio(catalogo?.sigla || '');
-      const base = COMPOSICION_INICIAL_CONCEJALES.find(f => f.aliases.includes(nombreNormalizado) || f.aliases.includes(siglaNormalizada));
+      const base = COMPOSICION_INICIAL_CONCEJALES.find(f => f.aliases.some(alias => alias === nombreNormalizado) || f.aliases.some(alias => alias === siglaNormalizada));
       const clave = base?.clave || partido.partido_id;
       const existente = agregados.get(clave);
       if (existente) {
@@ -2599,7 +2599,7 @@ export default function Elecciones2027() {
   const bancasGanadasConcejalesPorClave = new Map(resultadoBancasConcejalesPublicas.ganadas.map(p => [p.clave, p.bancas]));
   const resumenBancasConcejales = [
     ...COMPOSICION_INICIAL_CONCEJALES.map(base => {
-      const catalogo = partidos.find(p => base.aliases.includes(normalizarNombreColegio(p.nombre)) || base.aliases.includes(normalizarNombreColegio(p.sigla || '')));
+      const catalogo = partidos.find(p => base.aliases.some(alias => alias === normalizarNombreColegio(p.nombre)) || base.aliases.some(alias => alias === normalizarNombreColegio(p.sigla || '')));
       const gana = tieneDatosEscrutinioConcejales ? (bancasGanadasConcejalesPorClave.get(base.clave) || 0) : null;
       return { id: base.clave, nombre: base.nombre, color: catalogo?.color || base.color, actuales: base.actuales, enJuego: base.enJuego, conserva: base.conserva, gana, total: tieneDatosEscrutinioConcejales ? base.conserva + (gana || 0) : null };
     }),
