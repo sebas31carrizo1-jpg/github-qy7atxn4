@@ -5172,3 +5172,21 @@
  .e27-mesa-filter-grid{grid-template-columns:1fr}
  .e27-mesa-selector-title{align-items:flex-start;flex-direction:column}
 }
+
+/* Selector de vistas para Concejales: Escrutinio y composición de bancas */
+.e27-council-view-switch{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.e27-council-view-switch button{border:1px solid #c7dce6;border-radius:999px;background:#fff;color:#315b70;padding:9px 16px;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.e27-council-view-switch button.is-active{background:#176f8c;border-color:#176f8c;color:#fff}
+.e27-seat-marker-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:2px 0 14px;color:#52758a;font-size:10px;font-weight:700}
+.e27-seat-marker-legend span{display:inline-flex;align-items:center;gap:7px}
+.e27-seat-marker-legend i{width:11px;height:11px;display:inline-block;border-radius:50%;background:#1594D2;border:1px solid #1594D2;flex:none}
+.e27-seat-marker-legend i.is-renewal{background:#1594D2aa;border:2px dashed #1594D2}
+.e27-seat-table-row.is-total{background:#eaf4f8;font-weight:850}
+.e27-mesa-scrutiny-detail{margin-top:16px;padding:14px;border:1px solid #cfe0e8;border-radius:12px;background:#f6fafc}
+.e27-mesa-scrutiny-detail h4{margin:0 0 10px;color:#173b56;font-size:13px}
+.e27-mesa-scrutiny-parties{display:grid;gap:7px;margin-bottom:9px}
+.e27-mesa-scrutiny-parties>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid #e0eaf0;color:#315b70;font-size:11px}
+.e27-mesa-scrutiny-parties>div span{display:flex;align-items:center;gap:7px}
+.e27-mesa-scrutiny-parties i,.e27-mesa-winner-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.e27-mesa-scrutiny-detail small,.e27-mesa-scrutiny-detail p{color:#607d8e;font-size:10px;line-height:1.5}
+@media(max-width:560px){.e27-council-view-switch{display:grid;grid-template-columns:1fr 1fr}.e27-council-view-switch button{padding:9px 8px;font-size:10px}.e27-seat-marker-legend{gap:9px;font-size:9px}}
