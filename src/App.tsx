@@ -1205,11 +1205,6 @@ function App() {
                   </MapContainer>
                 </div>
               )}
-              <div className="e27-home-identity-stamps" aria-hidden="true">
-                <span className="e27-home-mate">🧉</span>
-                <span className="e27-home-cockade"><i /><b /><i /></span>
-                <span className="e27-home-flag"><i /><i /><i /></span>
-              </div>
               <div className="e27-home-hero-copy">
                 <span className="e27-home-eyebrow"><i /> OBSERVATORIO LA MATANZA · ELECCIONES 2027</span>
                 <div className="e27-home-kicker">TERRITORIO, IDENTIDAD Y PARTICIPACIÓN</div>
