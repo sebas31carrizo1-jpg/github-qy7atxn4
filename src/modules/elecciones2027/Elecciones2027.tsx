@@ -2800,9 +2800,8 @@ export default function Elecciones2027() {
         <>
           <nav className="e27-public-topnav" aria-label="Secciones del observatorio">
             <button className={`e27-public-nav-primary ${vista === 'municipio' ? 'is-active' : ''}`} onClick={() => setVista('municipio')}>Escrutinio 2027</button>
-            <div className="e27-public-nav-secondary">
-              <button className={vista === 'comparativas' ? 'is-active' : ''} onClick={() => { setComparativaCategoria('concejales'); setVista('comparativas'); }}>Concejales</button>
-              <button className={vista === 'comparativas' && comparativaCategoria !== 'concejales' ? 'is-active' : ''} onClick={() => setVista('comparativas')}>Comparativa histórica</button>
+            <div className="e27-public-nav-secondary e27-public-nav-secondary-single">
+              <button className={vista === 'comparativas' ? 'is-active' : ''} onClick={() => { setComparativaCategoria('concejales'); setVista('comparativas'); }}>Comparativa histórica</button>
             </div>
           </nav>
 
