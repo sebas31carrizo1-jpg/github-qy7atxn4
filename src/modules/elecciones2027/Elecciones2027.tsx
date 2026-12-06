@@ -2600,7 +2600,6 @@ export default function Elecciones2027() {
   const bancasGanadasConcejalesPorClave = new Map(resultadoBancasConcejalesPublicas.ganadas.map(p => [p.clave, p.bancas]));
   const resumenBancasConcejales = [
     ...COMPOSICION_INICIAL_CONCEJALES.map(base => {
-      const catalogo = partidos.find(p => base.aliases.some(alias => alias === normalizarNombreColegio(p.nombre)) || base.aliases.some(alias => alias === normalizarNombreColegio(p.sigla || '')));
       const gana = tieneDatosEscrutinioConcejales ? (bancasGanadasConcejalesPorClave.get(base.clave) || 0) : null;
       return { id: base.clave, nombre: base.nombre, color: base.color, actuales: base.actuales, enJuego: base.enJuego, conserva: base.conserva, gana, total: tieneDatosEscrutinioConcejales ? base.conserva + (gana || 0) : null };
     }),
@@ -2690,6 +2689,31 @@ export default function Elecciones2027() {
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosMunicipio },
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosMunicipio },
   ].filter((item) => item.votos > 0);
+  const mesasAmbitoEscrutinioPublico = mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado
+    ? mesasCircuitoResultados
+    : mapaPrincipal === 'colegios' && colegioSeleccionadoPublico
+      ? mesasDelColegio
+      : mapaPrincipal === 'mesas'
+        ? (mesaSeleccionadaPublica ? mesasPublicas.filter(m => m.id === mesaSeleccionadaPublica) : [])
+        : mesasPublicas;
+  const partidosAmbitoEscrutinioPublico = sumarPartidos(mesasAmbitoEscrutinioPublico);
+  const votosBlancosAmbitoEscrutinioPublico = mesasAmbitoEscrutinioPublico.reduce((n, m) => n + (escrutinioPublicoPorMesa.get(m.id)?.votos_blancos || 0), 0);
+  const votosNulosAmbitoEscrutinioPublico = mesasAmbitoEscrutinioPublico.reduce((n, m) => n + (escrutinioPublicoPorMesa.get(m.id)?.votos_nulos || 0), 0);
+  const totalVotosAmbitoEscrutinioPublico = partidosAmbitoEscrutinioPublico.reduce((n, p) => n + p.votos, 0) + votosBlancosAmbitoEscrutinioPublico + votosNulosAmbitoEscrutinioPublico;
+  const mesasConEscrutinioAmbitoPublico = mesasAmbitoEscrutinioPublico.filter(m => escrutinioPublicoPorMesa.has(m.id)).length;
+  const porcentajeMesasEscrutadasAmbitoPublico = mesasAmbitoEscrutinioPublico.length ? mesasConEscrutinioAmbitoPublico / mesasAmbitoEscrutinioPublico.length * 100 : 0;
+  const tituloAmbitoEscrutinioPublico = mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado
+    ? etiquetaCircuito(circuitoResultadoSeleccionado)
+    : mapaPrincipal === 'colegios' && colegioSeleccionadoPublico
+      ? (colegiosPublicos.find(c => c.id === colegioSeleccionadoPublico)?.nombre || 'Colegio seleccionado')
+      : mapaPrincipal === 'mesas' && mesaSeleccionadaPublica
+        ? 'Mesa ' + (mesasPublicas.find(m => m.id === mesaSeleccionadaPublica)?.numero || '')
+        : mapaPrincipal === 'mesas' ? 'Seleccioná una mesa' : 'La Matanza';
+  const resultadosVotosAmbitoEscrutinioPublico = [
+    ...partidosAmbitoEscrutinioPublico.map(p => ({ key: p.partido_id, nombre: p.nombre, color: p.color, candidato: p.candidato, votos: p.votos })),
+    { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosAmbitoEscrutinioPublico },
+    { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosAmbitoEscrutinioPublico },
+  ].filter(item => item.votos > 0);
   const mesasMunicipioConEscrutinio = mesasActivasMunicipio.filter((mesa) => escrutinioPublicoPorMesa.has(mesa.id)).length;
   const porcentajeMesasCerradasMunicipio = mesasActivasMunicipio.length
     ? (mesasMunicipioConEscrutinio / mesasActivasMunicipio.length) * 100
@@ -3011,11 +3035,11 @@ export default function Elecciones2027() {
                     <div className="e27-dashboard-category-tabs" role="group" aria-label="Categoría electoral">
                       {([['gobernador','Gobernador/a'],['senadores','Senadores/as'],['intendente','Intendente/a'],['concejales','Concejales']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={categoriaPublica===id} className={categoriaPublica===id?'is-active':''} onClick={()=>{setCategoriaPublica(id);setVistaConcejales('escrutinio');}}>{label}</button>)}
                     </div>
-                    <h3>Resultados en La Matanza · {categoriaPublica==='gobernador'?'Gobernador/a':categoriaPublica==='senadores'?'Senadores/as':categoriaPublica==='intendente'?'Intendente/a':'Concejales'}</h3>
-                    <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosEscrutadosMunicipio)}</strong><span>votos escrutados</span></div>
-                    <div className="e27-dashboard-progress"><span style={{width:String(porcentajeMesasCerradasMunicipio)+'%'}}/></div>
-                    <small className="e27-dashboard-caption">{numeroAR(mesasMunicipioConEscrutinio)} de {numeroAR(mesasActivasMunicipio.length)} mesas con escrutinio publicado · {porcentajeMesasCerradasMunicipio.toFixed(1)}%</small>
-                    {resultadosVotosMunicipio.length?<div className="e27-party-results-list">{resultadosVotosMunicipio.map(item=>{const pct=totalVotosEscrutadosMunicipio?item.votos/totalVotosEscrutadosMunicipio*100:0;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><strong>{pct.toFixed(1)}%</strong></div><div className="e27-party-result-track"><span style={{width:String(pct)+'%',background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small>{'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}</article>;})}</div>:<div className="e27-empty-state"><strong>Todavía no hay escrutinios publicados</strong><span>Los resultados aparecerán cuando se aprueben las cargas de las mesas.</span></div>}
+                    <h3>Resultados en {tituloAmbitoEscrutinioPublico} · {categoriaPublica==='gobernador'?'Gobernador/a':categoriaPublica==='senadores'?'Senadores/as':categoriaPublica==='intendente'?'Intendente/a':'Concejales'}</h3>
+                    <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosAmbitoEscrutinioPublico)}</strong><span>votos escrutados en este ámbito</span></div>
+                    <div className="e27-dashboard-progress"><span style={{width:String(porcentajeMesasEscrutadasAmbitoPublico)+'%'}}/></div>
+                    <small className="e27-dashboard-caption">{numeroAR(mesasConEscrutinioAmbitoPublico)} de {numeroAR(mesasAmbitoEscrutinioPublico.length)} mesas con escrutinio publicado · {porcentajeMesasEscrutadasAmbitoPublico.toFixed(1)}%</small>
+                    {resultadosVotosAmbitoEscrutinioPublico.length?<div className="e27-party-results-list">{resultadosVotosAmbitoEscrutinioPublico.map(item=>{const pct=totalVotosAmbitoEscrutinioPublico?item.votos/totalVotosAmbitoEscrutinioPublico*100:0;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><strong>{pct.toFixed(1)}%</strong></div><div className="e27-party-result-track"><span style={{width:String(pct)+'%',background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small>{item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}</article>;})}</div>:<div className="e27-empty-state"><strong>{mapaPrincipal==='mesas'&&!mesaSeleccionadaPublica?'Seleccioná una mesa para ver el escrutinio':'Todavía no hay escrutinios publicados'}</strong><span>{mapaPrincipal==='mesas'&&!mesaSeleccionadaPublica?'Elegí una mesa en el panel territorial de la derecha.':'Los resultados aparecerán cuando se aprueben las cargas del ámbito seleccionado.'}</span></div>}
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
