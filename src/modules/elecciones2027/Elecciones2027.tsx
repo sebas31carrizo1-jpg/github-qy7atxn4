@@ -642,6 +642,11 @@ function calcularBancasDHondt(filas: ResultadoComparativo[], bancasARepartir: nu
   return votos.filter(x=>x.bancas>0).sort((a,b)=>b.bancas-a.bancas);
 }
 
+const COMPOSICION_INICIAL_CONCEJALES = [
+  { clave: 'fuerza-patria', nombre: 'Unión por la Patria', aliases: ['unionporlapatria', 'fuerzapatria', 'frentedetodos', 'patriaporlaunion', 'up', 'fp'], actuales: 15, enJuego: 7, conserva: 8, color: '#1594D2' },
+  { clave: 'la-libertad-avanza', nombre: 'La Libertad Avanza', aliases: ['lalibertadavanza', 'lla'], actuales: 7, enJuego: 3, conserva: 4, color: '#6B4EFF' },
+  { clave: 'juntos-por-el-cambio', nombre: 'Juntos por el Cambio', aliases: ['juntosporelcambio', 'jxc'], actuales: 2, enJuego: 2, conserva: 0, color: '#E2B52B' },
+] as const;
 function numeroAR(valor: number) {
   return new Intl.NumberFormat('es-AR').format(valor);
 }
@@ -2556,25 +2561,61 @@ export default function Elecciones2027() {
   );
   const totalVotosEscrutadosMunicipio = totalVotosMunicipio + votosBlancosMunicipio + votosNulosMunicipio;
 
-  const mesasAmbitoConcejales = useMemo(() => {
-    if (mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado) {
-      const ids = new Set(colegiosPublicos.filter(c => normalizarCodigoCircuito(String(c.circuito || '')) === normalizarCodigoCircuito(circuitoResultadoSeleccionado)).map(c => c.id));
-      return mesasPublicas.filter(m => ids.has(m.colegio_id));
-    }
-    if (mapaPrincipal === 'colegios' && colegioSeleccionadoPublico) return mesasPublicas.filter(m => m.colegio_id === colegioSeleccionadoPublico);
-    if (mapaPrincipal === 'mesas' && mesaSeleccionadaPublica) return mesasPublicas.filter(m => m.id === mesaSeleccionadaPublica);
-    return mesasPublicas;
-  }, [mapaPrincipal, circuitoResultadoSeleccionado, colegioSeleccionadoPublico, mesaSeleccionadaPublica, colegiosPublicos, mesasPublicas]);
-  const bancasConcejalesPublicas = useMemo(() => {
+  // La renovación de Concejales es municipal: no depende del último nivel territorial
+  // visitado en el mapa de Gobernador, Senadores o Intendente.
+  const mesasAmbitoConcejales = mesasPublicas;
+  const resultadoBancasConcejalesPublicas = useMemo(() => {
     const acumulados = sumarPartidos(mesasAmbitoConcejales).filter(p => p.votos > 0);
-    const filas: ResultadoComparativo[] = acumulados.map(p => ({
-      id: p.partido_id, anio: 2027, circuito: 'TOTAL', categoria: 'concejales',
-      espacio_clave: p.partido_id, partido_nombre: p.nombre, partido_color: p.color,
+    const agregados = new Map<string, { clave: string; nombre: string; color: string; votos: number }>();
+    for (const partido of acumulados) {
+      const catalogo = partidos.find(p => p.id === partido.partido_id);
+      const nombreNormalizado = normalizarNombreColegio(partido.nombre);
+      const siglaNormalizada = normalizarNombreColegio(catalogo?.sigla || '');
+      const base = COMPOSICION_INICIAL_CONCEJALES.find(f => f.aliases.includes(nombreNormalizado) || f.aliases.includes(siglaNormalizada));
+      const clave = base?.clave || partido.partido_id;
+      const existente = agregados.get(clave);
+      if (existente) {
+        existente.votos += partido.votos;
+        if (!existente.color || existente.color === '#64748b') existente.color = catalogo?.color || partido.color || base?.color || '#64748b';
+      } else {
+        agregados.set(clave, {
+          clave,
+          nombre: base?.nombre || partido.nombre,
+          color: catalogo?.color || partido.color || base?.color || '#64748b',
+          votos: partido.votos,
+        });
+      }
+    }
+    const candidatos = Array.from(agregados.values());
+    const filas: ResultadoComparativo[] = candidatos.map(p => ({
+      id: p.clave, anio: 2027, circuito: 'TOTAL', categoria: 'concejales',
+      espacio_clave: p.clave, partido_nombre: p.nombre, partido_color: p.color,
       votos: p.votos, porcentaje: 0, fuente: null, verificado: true, tipo_eleccion: 'general',
     }));
-    return calcularBancasDHondt(filas, 12);
-  }, [mesasAmbitoConcejales, escrutinioPublicoPorMesa]);
-  const totalVotosConcejalesAmbito = sumarPartidos(mesasAmbitoConcejales).reduce((n,p)=>n+p.votos,0);
+    return { candidatos, ganadas: calcularBancasDHondt(filas, 12) };
+  }, [mesasAmbitoConcejales, escrutinioPublicoPorMesa, partidos]);
+  const totalVotosConcejalesAmbito = resultadoBancasConcejalesPublicas.candidatos.reduce((n, p) => n + p.votos, 0);
+  const tieneDatosEscrutinioConcejales = totalVotosConcejalesAmbito > 0;
+  const bancasGanadasConcejalesPorClave = new Map(resultadoBancasConcejalesPublicas.ganadas.map(p => [p.clave, p.bancas]));
+  const resumenBancasConcejales = [
+    ...COMPOSICION_INICIAL_CONCEJALES.map(base => {
+      const catalogo = partidos.find(p => base.aliases.includes(normalizarNombreColegio(p.nombre)) || base.aliases.includes(normalizarNombreColegio(p.sigla || '')));
+      const gana = tieneDatosEscrutinioConcejales ? (bancasGanadasConcejalesPorClave.get(base.clave) || 0) : null;
+      return { id: base.clave, nombre: base.nombre, color: catalogo?.color || base.color, actuales: base.actuales, enJuego: base.enJuego, conserva: base.conserva, gana, total: tieneDatosEscrutinioConcejales ? base.conserva + (gana || 0) : null };
+    }),
+    ...resultadoBancasConcejalesPublicas.candidatos
+      .filter(p => !COMPOSICION_INICIAL_CONCEJALES.some(base => base.clave === p.clave))
+      .map(p => {
+        const gana = tieneDatosEscrutinioConcejales ? (bancasGanadasConcejalesPorClave.get(p.clave) || 0) : null;
+        return { id: p.clave, nombre: p.nombre, color: p.color, actuales: 0, enJuego: 0, conserva: 0, gana, total: tieneDatosEscrutinioConcejales ? (gana || 0) : null };
+      }),
+  ];
+  const asientosConcejales = resumenBancasConcejales.flatMap(p => Array.from({ length: p.conserva }, () => p.color))
+    .concat(tieneDatosEscrutinioConcejales ? resumenBancasConcejales.flatMap(p => Array.from({ length: p.gana || 0 }, () => p.color)) : [])
+    .concat(Array(Math.max(0, 24 - resumenBancasConcejales.reduce((total, p) => total + p.conserva + (tieneDatosEscrutinioConcejales ? (p.gana || 0) : 0), 0))).fill('#ffffff'))
+    .slice(0, 24);
+  const mesasConEscrutinioConcejales = mesasAmbitoConcejales.filter(m => escrutinioPublicoPorMesa.has(m.id)).length;
+  const muestraHemicicloConcejales = panelPublico === 'escrutinio' && categoriaPublica === 'concejales';
 
 
   // Referencia histórica 2025: solo Generales y categoría concejales.
@@ -2968,15 +3009,15 @@ export default function Elecciones2027() {
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
-                  <div className="e27-panel-heading"><div><span className="e27-kicker">{panelPublico==='escrutinio'?'REPRESENTACIÓN DEL CONCEJO DELIBERANTE':mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{panelPublico==='escrutinio'?'Distribución de las 12 bancas':mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{panelPublico==='escrutinio'?'Proyección de bancas por fuerza política según el resultado del cargo seleccionado.':mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{panelPublico!=='escrutinio'&&mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
-                  {panelPublico!=='escrutinio'&&<div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
+                  <div className="e27-panel-heading"><div><span className="e27-kicker">{muestraHemicicloConcejales?'REPRESENTACIÓN DEL CONCEJO DELIBERANTE':mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{muestraHemicicloConcejales?'Composición del Concejo · 24 bancas':mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{muestraHemicicloConcejales?'12 bancas permanecen en la composición actual y 12 se renuevan en esta elección.':mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{!muestraHemicicloConcejales&&mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
+                  {!muestraHemicicloConcejales&&<div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
                     {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={mapaPrincipal===id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>{label}</button>)}
                   </div>}
-                  {panelPublico==='escrutinio' ? <div className="e27-council-preview">
-                    <div className="e27-council-total"><strong>{numeroAR(totalVotosConcejalesAmbito)}</strong><span>votos partidarios computados</span></div>
-                    <div className="e27-hemicycle e27-public-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Distribución proyectada de 12 bancas del Concejo Deliberante">{Array.from({length:12},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/12);let acumulado=0;let color='#d5dee8';for(const fuerza of bancasConcejalesPublicas){acumulado+=fuerza.bancas;if(i<acumulado){color=fuerza.color;break;}}return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="10" fill={color} stroke="#fff" strokeWidth="2"/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
-                    {bancasConcejalesPublicas.length ? <div className="e27-council-legend">{bancasConcejalesPublicas.map(f=><div key={f.clave}><i style={{background:f.color}}/><span>{f.nombre}</span><strong>{f.bancas} {f.bancas===1?'banca':'bancas'}</strong></div>)}</div> : <div className="e27-empty-state"><strong>Todavía no hay resultados de Concejales</strong><span>La distribución de las 12 bancas aparecerá cuando se publiquen votos para este cargo.</span></div>}
-                    <small className="e27-data-source">Asignación orientativa mediante sistema D’Hondt sobre los votos publicados del ámbito seleccionado. Se muestran las 12 bancas en disputa.</small>
+                  {muestraHemicicloConcejales ? <div className="e27-council-preview">
+                    <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>BANCAS EN RENOVACIÓN</small><strong>12</strong></div><div><small>BANCAS QUE PERMANECEN</small><strong>12</strong></div></div>
+                    <div className="e27-hemicycle"><svg viewBox="0 0 360 205" role="img" aria-label="Composición de 24 bancas del Concejo Deliberante">{Array.from({length:24},(_,i)=>{const ang=Math.PI+(Math.PI*(i+.5)/24);const color=asientosConcejales[i]||'#ffffff';return <circle key={i} cx={180+145*Math.cos(ang)} cy={176+145*Math.sin(ang)} r="7" fill={color} stroke={color==='#ffffff'?'#b7c7d5':'#ffffff'} strokeWidth={color==='#ffffff'?1.5:1}/>;})}<path d="M35 176 Q180 -12 325 176" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2"/></svg></div>
+                    <div className="e27-seat-table e27-seat-table-2027"><div className="e27-seat-table-head"><span>FUERZA POLÍTICA</span><span>ACTUALES</span><span>EN JUEGO</span><span>CONSERVA</span><span>GANA</span><span>TOTAL FINAL</span></div>{resumenBancasConcejales.map(x=><div className="e27-seat-table-row" key={x.id}><span><i style={{background:x.color}}/>{x.nombre}</span><strong>{x.actuales}</strong><strong>{x.enJuego}</strong><strong>{x.conserva}</strong><strong>{x.gana===null?'—':x.gana>0?'+'+x.gana:'0'}</strong><strong>{x.total===null?'—':x.total}</strong></div>)}<div className="e27-seat-table-row is-total"><span><i style={{background:'#64748b'}}/>TOTAL</span><strong>24</strong><strong>12</strong><strong>12</strong><strong>{tieneDatosEscrutinioConcejales?'12':'—'}</strong><strong>{tieneDatosEscrutinioConcejales?'24':'—'}</strong></div></div>
+                    <small className="e27-data-source">{tieneDatosEscrutinioConcejales ? 'Proyección D’Hondt sobre ' + numeroAR(totalVotosConcejalesAmbito) + ' votos partidarios y ' + numeroAR(mesasConEscrutinioConcejales) + ' de ' + numeroAR(mesasAmbitoConcejales.length) + ' mesas con escrutinio publicado. La asignación se actualiza con cada resultado aprobado.' : 'Las 12 bancas en disputa se muestran en blanco hasta que se publiquen los primeros resultados del escrutinio de Concejales.'}</small>
                   </div> : mapaPrincipal==='mesas' ? <div className="e27-mesa-selector-panel">
                     <div className="e27-mesa-filter-grid">
                       <label className="e27-public-filter">Circuito electoral
