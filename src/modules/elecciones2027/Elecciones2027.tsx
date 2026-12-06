@@ -2007,6 +2007,14 @@ export default function Elecciones2027() {
     }
   };
 
+  const [borradorEscrutinioHidratado, setBorradorEscrutinioHidratado] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tipoCarga !== 'escrutinio' || !mesaActiva || !perfil || borradorEscrutinioHidratado !== mesaActiva.id) return;
+    const clave = 'olm-escrutinio-borrador:' + perfil.user_id + ':' + mesaActiva.id;
+    try { window.localStorage.setItem(clave, JSON.stringify({ votosPorCategoria, blancosPorCategoria, nulosPorCategoria })); } catch { /* almacenamiento local no disponible */ }
+  }, [tipoCarga, mesaActiva, perfil, borradorEscrutinioHidratado, votosPorCategoria, blancosPorCategoria, nulosPorCategoria]);
+
   const abrirCarga = async (mesa: Mesa, tipo: 'participacion' | 'escrutinio') => {
     if (!Number.isInteger(mesa.electores_habilitados) || mesa.electores_habilitados < 1) {
       setMensaje(`Primero informá y guardá los electores habilitados de la Mesa ${mesa.numero}.`);
@@ -2015,6 +2023,7 @@ export default function Elecciones2027() {
 
     setMesaActiva(mesa);
     setTipoCarga(tipo);
+    setBorradorEscrutinioHidratado(null);
     setMensaje('');
     setVotos({});
     setBlancos('0');
@@ -2033,6 +2042,10 @@ export default function Elecciones2027() {
     setEscrutinioEditando(false);
     setEscrutinioDeOtraCuenta(false);
     setCargandoFranjas(true);
+    let borradorLocal: { votosPorCategoria?: Record<string, Record<string, string>>; blancosPorCategoria?: Record<string, string>; nulosPorCategoria?: Record<string, string> } | null = null;
+    if (tipo === 'escrutinio' && perfil?.user_id) {
+      try { borradorLocal = JSON.parse(window.localStorage.getItem('olm-escrutinio-borrador:' + perfil.user_id + ':' + mesa.id) || 'null'); } catch { borradorLocal = null; }
+    }
 
     try {
       const { data: reporteParticipacion, error: consultaError } = await supabase
@@ -2092,9 +2105,9 @@ export default function Elecciones2027() {
           setEscrutinioGuardado(registro);
           setEscrutinioDeOtraCuenta(reporte.user_id !== perfil?.user_id);
           const categoriasGuardadas = (reporte as any).elecciones_escrutinio_categorias ?? [];
-          const mapasVotos: Record<string, Record<string, string>> = { gobernador: {}, senadores: {}, intendente: {} };
-          const mapasBlancos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0' };
-          const mapasNulos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0' };
+          const mapasVotos: Record<string, Record<string, string>> = { gobernador: {}, senadores: {}, intendente: {}, concejales: {} };
+          const mapasBlancos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0', concejales: '0' };
+          const mapasNulos: Record<string, string> = { gobernador: '0', senadores: '0', intendente: '0', concejales: '0' };
           for (const categoria of categoriasGuardadas) {
             const clave = String(categoria.categoria);
             if (!(clave in mapasVotos)) continue;
@@ -2112,9 +2125,9 @@ export default function Elecciones2027() {
           } else {
             // Compatibilidad de lectura con reportes históricos de una sola categoría.
             const legacy = Object.fromEntries(Object.entries(Object.keys(votosListasGuardados).length ? votosListasGuardados : votosGuardados).map(([id, cantidad]) => [id, String(cantidad)]));
-            setVotosPorCategoria({ gobernador: legacy, senadores: { ...legacy }, intendente: { ...legacy } });
-            setBlancosPorCategoria({ gobernador: String(registro.votos_blancos), senadores: String(registro.votos_blancos), intendente: String(registro.votos_blancos) });
-            setNulosPorCategoria({ gobernador: String(registro.votos_nulos), senadores: String(registro.votos_nulos), intendente: String(registro.votos_nulos) });
+            setVotosPorCategoria({ gobernador: legacy, senadores: { ...legacy }, intendente: { ...legacy }, concejales: { ...legacy } });
+            setBlancosPorCategoria({ gobernador: String(registro.votos_blancos), senadores: String(registro.votos_blancos), intendente: String(registro.votos_blancos), concejales: String(registro.votos_blancos) });
+            setNulosPorCategoria({ gobernador: String(registro.votos_nulos), senadores: String(registro.votos_nulos), intendente: String(registro.votos_nulos), concejales: String(registro.votos_nulos) });
           }
           setVotos(Object.fromEntries(Object.entries(Object.keys(votosListasGuardados).length ? votosListasGuardados : votosGuardados).map(([id, cantidad]) => [id, String(cantidad)])));
           setBlancos(String(registro.votos_blancos));
@@ -2128,6 +2141,14 @@ export default function Elecciones2027() {
         ? `No se pudieron recuperar los datos guardados: ${err.message}`
         : 'No se pudieron recuperar los datos guardados.');
     } finally {
+      if (tipo === 'escrutinio') {
+        if (borradorLocal) {
+          if (borradorLocal.votosPorCategoria) setVotosPorCategoria(borradorLocal.votosPorCategoria);
+          if (borradorLocal.blancosPorCategoria) setBlancosPorCategoria(borradorLocal.blancosPorCategoria);
+          if (borradorLocal.nulosPorCategoria) setNulosPorCategoria(borradorLocal.nulosPorCategoria);
+        }
+        setBorradorEscrutinioHidratado(mesa.id);
+      }
       setCargandoFranjas(false);
     }
   };
@@ -2233,7 +2254,6 @@ export default function Elecciones2027() {
     if (!mesaActiva || !perfil) return;
     if (votantesUltimoRegistro === null) { setMensaje('Primero cargá al menos una franja de participación para esta mesa.'); return; }
     if (escrutinioDeOtraCuenta) { setMensaje('Este escrutinio pertenece a otra cuenta. Pedile al Administrador General que revise la asignación.'); return; }
-    if (!fotoActa && !escrutinioGuardado?.acta_url) { setMensaje('Adjuntá una foto legible del acta de escrutinio para poder enviar los resultados.'); return; }
     if (fotoActa && (!['image/jpeg','image/png','image/webp'].includes(fotoActa.type) || fotoActa.size > 10 * 1024 * 1024)) { setMensaje('La foto debe ser JPG, PNG o WEBP y no superar los 10 MB.'); return; }
 
     const usandoListas = modalidadElectoral === 'paso';
@@ -2282,6 +2302,7 @@ export default function Elecciones2027() {
         : Object.fromEntries(primera.votos.map((fila: any) => [fila.partido_id, fila.votos]));
       setEscrutinioGuardado({ id: resultado.reporte_id, user_id: perfil.user_id, estado: resultado.estado || 'pendiente', votos_partidos: votosPartidos, votos_listas: usandoListas ? Object.fromEntries(primera.votos.map((fila: any) => [fila.lista_id, fila.votos])) : undefined, votos_blancos: primera.votos_blancos, votos_nulos: primera.votos_nulos });
       setFotoActa(null); setEscrutinioEditando(false);
+      try { window.localStorage.removeItem('olm-escrutinio-borrador:' + perfil.user_id + ':' + mesaActiva.id); } catch { /* almacenamiento local no disponible */ }
       setMensaje(resultado.mensaje || 'Los resultados de Gobernador, Senadores, Intendente y Concejales quedaron guardados y enviados a revisión.');
       await cargarPublico(true);
     } catch (err) {
@@ -4869,11 +4890,11 @@ export default function Elecciones2027() {
                           </div>
                           <div className="e27-scrutiny-live-total">
                             <span>Votantes registrados: <strong>{votantesUltimoRegistro.toLocaleString('es-AR')}</strong></span>
-                            {totalesPorCategoria.map((item) => <span key={item.categoria}>{item.categoria === 'gobernador' ? 'Gobernador' : item.categoria === 'senadores' ? 'Senadores' : 'Intendente'}: <strong>{item.total.toLocaleString('es-AR')} votos · {item.disponibles.toLocaleString('es-AR')} disponibles</strong></span>)}
+                            {totalesPorCategoria.map((item) => <span key={item.categoria}>{item.categoria === 'gobernador' ? 'Gobernador' : item.categoria === 'senadores' ? 'Senadores' : item.categoria === 'intendente' ? 'Intendente' : 'Concejales'}: <strong>{item.total.toLocaleString('es-AR')} votos · {item.disponibles.toLocaleString('es-AR')} disponibles</strong></span>)}
                           </div>
                           <div className="e27-multicategory-table-wrap">
                             <table className="e27-multicategory-table">
-                              <thead><tr><th>Fuerza / votos</th><th>Gob.</th><th>Sen.</th><th>Int.</th></tr></thead>
+                              <thead><tr><th>Fuerza</th><th>Gob.</th><th>Sen.</th><th>Int.</th><th>Con.</th></tr></thead>
                               <tbody>
                                 {(modalidadElectoral === 'paso' ? listasElectorales.filter((lista) => lista.activo) : partidos.filter((partido) => partido.activo)).map((item: any) => {
                                   const id = item.id;
@@ -4899,7 +4920,7 @@ export default function Elecciones2027() {
                           <div className="e27-acta-upload">
                             <div><strong>Foto del acta de escrutinio</strong><span>Adjuntá una imagen completa, nítida y legible. Formatos JPG, PNG o WEBP · Máximo 10 MB.</span></div>
                             <label className="e27-acta-file-label">
-                              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFotoActa(event.target.files?.[0] || null)} required={!escrutinioGuardado?.acta_url} />
+                              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFotoActa(event.target.files?.[0] || null)} />
                               <span>{fotoActa ? `✓ ${fotoActa.name}` : escrutinioGuardado ? 'Reemplazar foto del acta' : 'Seleccionar foto del acta'}</span>
                             </label>
                             {fotoActa && <small>{(fotoActa.size / 1024 / 1024).toFixed(2)} MB · Foto lista para enviar</small>}
