@@ -5818,3 +5818,29 @@ body,
   .e27-home-hero-light .e27-home-municipio { font-size:23px; margin-bottom:28px; }
   .e27-home-hero-light .e27-home-primary { width:100%; min-width:0; min-height:64px; padding:17px 19px; font-size:12px; }
 }
+
+
+/* Ajuste de contraste celeste en portada */
+.e27-home-hero-light {
+  background:linear-gradient(112deg,rgba(224,244,250,.97) 0%,rgba(211,237,246,.91) 54%,rgba(194,226,239,.84) 100%) !important;
+}
+.e27-home-hero-light::after {
+  background:linear-gradient(90deg,rgba(226,245,250,.88) 0%,rgba(220,241,248,.70) 45%,rgba(205,233,243,.18) 100%);
+}
+.e27-home-hero-light h1,
+.e27-home-hero-light h1 span {
+  color:#2584a5 !important;
+  -webkit-text-fill-color:#2584a5 !important;
+  text-shadow:none;
+}
+.e27-home-hero-light .e27-home-primary {
+  background:#58b5d2 !important;
+  color:#073b55 !important;
+  box-shadow:0 10px 25px rgba(35,116,147,.22);
+}
+.e27-home-hero-light .e27-home-primary:hover {
+  background:#79c8df !important;
+}
+.e27-home-hero-light .e27-home-map-backdrop {
+  opacity:.94;
+}
