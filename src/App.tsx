@@ -1194,11 +1194,11 @@ function App() {
                     <GeoJSON
                       data={data}
                       style={() => ({
-                        color: '#5c9db5',
-                        weight: 1.5,
-                        opacity: 0.9,
-                        fillColor: '#a9d9e7',
-                        fillOpacity: 0.38,
+                        color: '#f4fbff',
+                        weight: 1.65,
+                        opacity: 0.95,
+                        fillColor: '#b9e3f3',
+                        fillOpacity: 0.30,
                       })}
                     />
                   </MapContainer>
