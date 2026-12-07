@@ -4920,6 +4920,7 @@
 }
 .e27-variation-pill.is-up { color:#087b61; background:#e4f6ef; }
 .e27-variation-pill.is-down { color:#a84a4a; background:#fff0ed; }
+.e27-variation-pill.is-flat { color:#526579; background:#edf2f6; }
 .e27-election-comparison { display:none !important; }
 
 @media (max-width:900px) {
