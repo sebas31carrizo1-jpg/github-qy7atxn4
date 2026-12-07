@@ -1175,8 +1175,7 @@ function App() {
 
         {seccion === 'Inicio' ? (
           <>
-            <section className="e27-home-hero e27-home-hero-identity">
-              <div className="e27-home-hero-glow" />
+            <section className="e27-home-hero e27-home-hero-identity e27-home-hero-light">
               {data && (
                 <div className="e27-home-map-backdrop" aria-hidden="true">
                   <MapContainer
@@ -1195,35 +1194,23 @@ function App() {
                     <GeoJSON
                       data={data}
                       style={() => ({
-                        color: '#f1d36e',
-                        weight: 1.25,
-                        opacity: 0.8,
-                        fillColor: '#5db8c7',
-                        fillOpacity: 0.2,
+                        color: '#5c9db5',
+                        weight: 1.5,
+                        opacity: 0.9,
+                        fillColor: '#a9d9e7',
+                        fillOpacity: 0.38,
                       })}
                     />
                   </MapContainer>
                 </div>
               )}
               <div className="e27-home-hero-copy">
-                <span className="e27-home-eyebrow"><i /> OBSERVATORIO LA MATANZA · ELECCIONES 2027</span>
-                <div className="e27-home-kicker">TERRITORIO, IDENTIDAD Y PARTICIPACIÓN</div>
-                <h1>La Matanza <span>decide.</span></h1>
-                <div className="e27-home-municipio">Elecciones 2027</div>
-                <p>Una comunidad con historia, trabajo y organización. Un espacio para seguir cada circuito, conocer la participación y consultar los resultados electorales de nuestro distrito.</p>
-                <div className="e27-home-actions">
-                  <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>Ingresar al escrutinio 2027 <b>→</b></button>
-                  <span className="e27-home-live"><i className={`estado-punto ${estadoSupabase}`} /> {estadoSupabase === 'conectado' ? 'Datos conectados' : estadoSupabase === 'comprobando' ? 'Conectando datos' : 'Datos no disponibles'}</span>
-                </div>
+                <h1>La Matanza <span>DECIDE</span></h1>
+                <div className="e27-home-municipio">Escrutinio provisorio 2027</div>
+                <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>
+                  INGRESAR AL ESCRUTINIO 2027 <b>→</b>
+                </button>
               </div>
-              <div className="e27-home-hero-art" aria-hidden="true">
-                <div className="e27-home-ring e27-home-ring-one" />
-                <div className="e27-home-ring e27-home-ring-two" />
-                <div className="e27-home-map-mark">LM</div>
-                <div className="e27-home-hero-caption"><strong>25</strong><span>CIRCUITOS<br />ELECTORALES</span></div>
-                <div className="e27-home-hero-year">2027</div>
-              </div>
-              <div className="e27-home-hero-bottom"><span>TRABAJO</span><i /><span>COMUNIDAD</span><i /><span>IDENTIDAD MATANCERA</span><i /><span>PARTICIPACIÓN</span></div>
             </section>
 
             <section className="e27-home-section">
