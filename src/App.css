@@ -5844,3 +5844,184 @@ body,
 .e27-home-hero-light .e27-home-map-backdrop {
   opacity:.94;
 }
+
+
+/* Identidad visual matancera: celeste, blanco y rojo federal */
+.e27-home-hero-light {
+  min-height:470px;
+  padding:62px 64px;
+  overflow:hidden;
+  background:linear-gradient(115deg,#e5f4f9 0%,#d1eaf3 52%,#b9dce9 100%) !important;
+  border:1px solid #a9d3e2;
+  box-shadow:0 18px 48px rgba(32,91,117,.13);
+}
+.e27-home-hero-light::after {
+  background:linear-gradient(90deg,rgba(231,246,250,.96) 0%,rgba(221,241,247,.82) 47%,rgba(194,225,237,.22) 100%);
+}
+.e27-home-hero-light .e27-home-map-backdrop {
+  inset:0 0 0 20%;
+  opacity:.88;
+  filter:saturate(.92) contrast(1.04);
+}
+.e27-home-hero-light .e27-home-map-backdrop .leaflet-interactive {
+  stroke:#438ba8;
+  fill:#83bfd3;
+  fill-opacity:.32;
+  filter:drop-shadow(0 5px 7px rgba(38,103,130,.18));
+}
+.e27-home-hero-light .e27-home-hero-copy {
+  max-width:720px;
+  position:relative;
+  z-index:4;
+}
+.olm-home-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:20px;
+  color:#397b96;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:2.1px;
+}
+.olm-federal-star {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:27px;
+  height:27px;
+  border-radius:50%;
+  color:#fff;
+  background:#b64c50;
+  font-size:17px;
+  box-shadow:0 3px 9px rgba(145,55,62,.2);
+}
+.e27-home-hero-light h1 {
+  margin:0;
+  color:#277f9f !important;
+  -webkit-text-fill-color:#277f9f !important;
+  font-family:'Source Serif 4',Georgia,serif;
+  font-size:clamp(54px,7vw,86px);
+  line-height:.96;
+  letter-spacing:-3.6px;
+  font-weight:900;
+}
+.e27-home-hero-light h1 span {
+  display:inline;
+  color:#277f9f !important;
+  -webkit-text-fill-color:#277f9f !important;
+}
+.e27-home-hero-light .e27-home-municipio {
+  margin:20px 0 10px;
+  color:#24536d !important;
+  -webkit-text-fill-color:#24536d !important;
+  font-size:clamp(23px,3vw,31px);
+  font-weight:800;
+}
+.olm-home-description {
+  margin:0 0 27px;
+  max-width:440px;
+  color:#4c7184;
+  font-size:15px;
+  line-height:1.55;
+}
+.e27-home-hero-light .e27-home-primary {
+  min-width:320px;
+  min-height:66px;
+  padding:17px 24px;
+  border-radius:12px;
+  background:#398eaf !important;
+  color:#fff !important;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.65px;
+  box-shadow:0 10px 24px rgba(35,105,137,.25);
+}
+.e27-home-hero-light .e27-home-primary:hover { background:#287b9b !important; transform:translateY(-2px); }
+.e27-home-hero-light .e27-home-primary b { font-size:23px; }
+.olm-home-quickfacts {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:24px;
+  color:#47758a;
+  font-size:11px;
+  font-weight:800;
+}
+.olm-home-quickfacts span { display:flex; align-items:center; gap:7px; }
+.olm-home-quickfacts i { width:7px; height:7px; border-radius:50%; background:#b84e54; }
+.olm-home-seal {
+  position:absolute;
+  z-index:3;
+  right:8%;
+  top:50%;
+  width:210px;
+  height:210px;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.olm-home-seal-orbit {
+  position:absolute;
+  inset:0;
+  border:1px solid rgba(54,132,161,.28);
+  border-radius:50%;
+  box-shadow:inset 0 0 0 13px rgba(255,255,255,.12),0 0 0 18px rgba(255,255,255,.12);
+}
+.olm-home-seal-core {
+  width:132px;
+  height:132px;
+  border-radius:38% 38% 45% 45%;
+  transform:rotate(-7deg);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#3b91b1,#1f6687);
+  border:2px solid rgba(255,255,255,.85);
+  color:#fff;
+  box-shadow:0 14px 28px rgba(34,93,119,.22);
+}
+.olm-home-seal-core span { font-size:23px; color:#f0d36e; line-height:1; }
+.olm-home-seal-core b { font-family:'Source Serif 4',Georgia,serif; font-size:48px; line-height:1.1; }
+.olm-home-seal > small {
+  position:absolute;
+  bottom:-28px;
+  color:#397b96;
+  text-align:center;
+  font-size:9px;
+  font-weight:900;
+  line-height:1.5;
+  letter-spacing:2px;
+}
+.e27-home-section-heading h2 { color:#24536d; }
+.e27-home-tool-card { border-color:#c6e1eb; background:rgba(255,255,255,.82); }
+.e27-home-tool-symbol { color:#398eaf; }
+.e27-home-community-line { border-left-color:#b84e54; }
+.e27-home-community-line span { color:#398eaf; }
+.e27-home-community-line b { color:#24536d; }
+@media(max-width:850px) {
+  .e27-home-hero-light { min-height:440px; padding:48px 38px; }
+  .olm-home-seal { right:5%; width:150px; height:150px; opacity:.8; }
+  .olm-home-seal-core { width:98px; height:98px; }
+  .olm-home-seal-core b { font-size:35px; }
+}
+@media(max-width:620px) {
+  .e27-home-hero-light { min-height:490px; padding:35px 22px; }
+  .e27-home-hero-light::after { background:linear-gradient(90deg,rgba(231,246,250,.96),rgba(221,241,247,.76)); }
+  .e27-home-hero-light .e27-home-map-backdrop { inset:0; opacity:.42; }
+  .e27-home-hero-light h1 { font-size:clamp(46px,12vw,62px); letter-spacing:-2.5px; }
+  .e27-home-hero-light h1 span { display:block; }
+  .e27-home-hero-light .e27-home-municipio { font-size:23px; margin-top:16px; }
+  .olm-home-description { font-size:14px; max-width:300px; }
+  .e27-home-hero-light .e27-home-primary { width:100%; min-width:0; font-size:11px; }
+  .olm-home-quickfacts { gap:12px; font-size:10px; }
+  .olm-home-seal { right:18px; top:auto; bottom:18px; transform:none; width:82px; height:82px; opacity:.5; }
+  .olm-home-seal-core { width:58px; height:58px; }
+  .olm-home-seal-core b { font-size:22px; }
+  .olm-home-seal-core span { font-size:12px; }
+  .olm-home-seal > small { display:none; }
+}
