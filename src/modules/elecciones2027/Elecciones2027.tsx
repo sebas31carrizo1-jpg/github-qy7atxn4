@@ -689,6 +689,10 @@ export default function Elecciones2027() {
   const [resultadosHistoricos, setResultadosHistoricos] = useState<ResultadoComparativo[]>([]);
   const [bancasHistoricas, setBancasHistoricas] = useState<BancaComparativa[]>([]);
   const [comparativaAnio, setComparativaAnio] = useState<'2023'|'2025'|'2027'>('2023');
+  const [historicoTerritorio, setHistoricoTerritorio] = useState<'TOTAL'|'CIRCUITO'>('TOTAL');
+  const [historicoCircuito, setHistoricoCircuito] = useState('');
+  const [historicoElecciones, setHistoricoElecciones] = useState<string[]>(['2023|general','2025|general']);
+  const [historicoFuerzas, setHistoricoFuerzas] = useState<string[]>([]);
   const [comparativaTipo, setComparativaTipo] = useState<'paso'|'general'|'balotaje'>('general');
   const [comparativaCategoria, setComparativaCategoria] = useState<'concejales'|'consejeros_escolares'>('concejales');
   const [comparativaOrganismo, setComparativaOrganismo] = useState<'concejo_deliberante'|'consejo_escolar'>('concejo_deliberante');
@@ -2901,23 +2905,29 @@ export default function Elecciones2027() {
                 <span className="e27-kicker">OBSERVATORIO ELECTORAL · LA MATANZA</span>
                 <h2>Comparación histórica</h2>
                 <p>Resultados, participación y composición legislativa. Las comparaciones se separan por tipo de elección; cuando no hay datos cargados, se informa como pendiente y no se estiman cifras.</p>
-                <div className="e27-comparativa-controls">
-                  <label>AÑO
-                    <select value={comparativaAnio} onChange={e=>{
-                      const anio=e.target.value as typeof comparativaAnio;
-                      setComparativaAnio(anio);
-                      if(anio==='2025') setComparativaTipo('general');
-                    }}>
-                      <option value="2023">2023</option><option value="2025">2025</option><option value="2027">2027</option>
-                    </select>
-                  </label>
-                  <label>INSTANCIA
-                    <select value={comparativaTipo} onChange={e=>setComparativaTipo(e.target.value as 'paso'|'general')}>
-                      {comparativaAnio!=='2025' && <option value="paso">PASO</option>}
-                      <option value="general">Generales</option>
-                    </select>
-                  </label>
-                  <label>CATEGORÍA
+                <div className="e27-historico-territorio">
+                  <button className={historicoTerritorio==='TOTAL'?'is-active':''} onClick={()=>{setHistoricoTerritorio('TOTAL');setHistoricoCircuito('');}}>Total Matanza</button>
+                  <button className={historicoTerritorio==='CIRCUITO'?'is-active':''} onClick={()=>setHistoricoTerritorio('CIRCUITO')}>Total circuito</button>
+                </div>
+                {historicoTerritorio==='CIRCUITO' && <label className="e27-historico-circuito">CIRCUITO ELECTORAL
+                  <select value={historicoCircuito} onChange={e=>setHistoricoCircuito(e.target.value)}>
+                    <option value="">Seleccionar circuito</option>
+                    {CIRCUITOS_ELECTORALES.filter(codigo=>resultadosHistoricos.some(x=>x.circuito===codigo)).map(codigo=><option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>)}
+                  </select>
+                </label>}
+                <div className="e27-historico-election-picker">
+                  <strong>ELECCIONES A COMPARAR</strong><span>Elegí una o varias elecciones.</span>
+                  <div className="e27-historico-election-list">
+                    {[
+                      {key:'2015|general',label:'2015 · Generales'},{key:'2015|balotaje',label:'2015 · Ballotage'},
+                      {key:'2017|general',label:'2017 · Legislativas'},{key:'2019|general',label:'2019 · Generales'},
+                      {key:'2019|balotaje',label:'2019 · Ballotage'},{key:'2021|general',label:'2021 · Legislativas'},
+                      {key:'2023|general',label:'2023 · Generales'},{key:'2023|balotaje',label:'2023 · Ballotage'},
+                      {key:'2025|provincial',label:'2025 · Provinciales'},{key:'2025|nacional',label:'2025 · Legislativas nacionales'}
+                    ].filter(e=>historicoTerritorio==='TOTAL'||(historicoCircuito && resultadosHistoricos.some(x=>x.circuito===historicoCircuito&&e.key===x.anio+'|'+x.tipo_eleccion)))
+                    .map(e=><button key={e.key} className={historicoElecciones.includes(e.key)?'is-selected':''} onClick={()=>setHistoricoElecciones(current=>current.includes(e.key)?current.filter(x=>x!==e.key):[...current,e.key])}>{historicoElecciones.includes(e.key)?'✓ ':''}{e.label}</button>)}
+                  </div>
+                  <label className="e27-historico-category">CATEGORÍA
                     <select value={comparativaCategoria} onChange={e=>setComparativaCategoria(e.target.value as typeof comparativaCategoria)}>
                       <option value="concejales">Concejales</option><option value="consejeros_escolares">Consejeros escolares</option>
                     </select>
@@ -2925,13 +2935,19 @@ export default function Elecciones2027() {
                 </div>
               </div>
               <div className="e27-comparativa-grid">
-                <article className="e27-panel e27-comparativa-card">
-                  <span className="e27-kicker">RESULTADOS MUNICIPALES</span>
-                  <h3>{comparativaCategoria === 'concejales' ? 'Concejales' : 'Consejeros escolares'} · {comparativaAnio}</h3>
-                  {(() => {
-                    const filas = [...resultadosHistoricos.filter(x=>!(x.anio===2025&&x.tipo_eleccion==='general'&&x.categoria==='concejales')), ...RESULTADOS_2025_CONCEJALES].filter(x=>x.anio===Number(comparativaAnio)&&x.tipo_eleccion===comparativaTipo&&x.categoria===comparativaCategoria&&x.circuito==='TOTAL').sort((a,b)=>b.votos-a.votos);
-                    return filas.length ? <div className="e27-historical-results">{filas.map(x=><div className="e27-historical-row" key={x.id}><span><i style={{background:x.partido_color}} />{x.partido_nombre}</span><strong>{Number(x.porcentaje).toFixed(2)}%</strong><small>{numeroAR(Number(x.votos))} votos</small><em>{x.verificado?'Fuente verificada':'Pendiente de verificación'} · {x.fuente||'Sin fuente registrada'}</em></div>)}</div> : <div className="e27-historical-empty"><strong>Datos históricos pendientes</strong><span>No hay resultados cargados para esta combinación de año, instancia y categoría.</span></div>;
-                  })()}
+                <article className="e27-panel e27-comparativa-card e27-historico-results-card">
+                  <span className="e27-kicker">{historicoTerritorio==='TOTAL'?'RESULTADOS · TOTAL MATANZA':`RESULTADOS · CIRCUITO ${historicoCircuito||'A SELECCIONAR'}`}</span>
+                  <h3>Comparación de resultados</h3>
+                  <div className="e27-historico-force-filter"><strong>FILTRAR FUERZAS POLÍTICAS</strong><div>
+                    {[...new Map(resultadosHistoricos.filter(x=>x.categoria===comparativaCategoria).map(x=>[x.espacio_clave,{key:x.espacio_clave,name:x.partido_nombre,color:x.partido_color}])).values()].map(p=><label key={p.key}><input type="checkbox" checked={historicoFuerzas.length===0||historicoFuerzas.includes(p.key)} onChange={e=>setHistoricoFuerzas(current=>e.target.checked?[...current,p.key]:current.filter(x=>x!==p.key))}/><i style={{background:p.color}}/>{p.name}</label>)}
+                  </div><small>Sin filtros seleccionados se muestran todas las fuerzas.</small></div>
+                  {historicoElecciones.length===0?<div className="e27-historical-empty"><strong>Seleccioná al menos una elección</strong><span>Los resultados aparecerán acá.</span></div>:historicoElecciones.map(key=>{
+                    const [year,type]=key.split('|'); const circuit=historicoTerritorio==='TOTAL'?'TOTAL':historicoCircuito;
+                    const filas=[...resultadosHistoricos.filter(x=>!(x.anio===2025&&x.tipo_eleccion==='general'&&x.categoria==='concejales')),...RESULTADOS_2025_CONCEJALES]
+                      .filter(x=>x.anio===Number(year)&&x.tipo_eleccion===type&&x.categoria===comparativaCategoria&&x.circuito===circuit&&(historicoFuerzas.length===0||historicoFuerzas.includes(x.espacio_clave))).sort((a,b)=>b.votos-a.votos);
+                    const titulo=({general:'Generales / legislativas',balotaje:'Ballotage',provincial:'Provinciales',nacional:'Legislativas nacionales'} as Record<string,string>)[type]||type;
+                    return <section className="e27-historico-election-result" key={key}><h4>{year} · {titulo}</h4>{filas.length?<div className="e27-historical-results">{filas.map(x=><div className="e27-historical-row" key={x.id}><span><i style={{background:x.partido_color}}/>{x.partido_nombre}</span><strong>{Number(x.porcentaje).toFixed(2)}%</strong><small>{numeroAR(Number(x.votos))} votos</small><em>{x.verificado?'Fuente verificada':'Pendiente de verificación'} · {x.fuente||'Sin fuente registrada'}</em></div>)}</div>:<div className="e27-historical-empty"><strong>Datos pendientes</strong><span>No hay resultados cargados para esta elección y territorio.</span></div>}</section>;
+                  })}
                 </article>
                 <article className="e27-panel e27-comparativa-card">
                   <span className="e27-kicker">COMPOSICIÓN LEGISLATIVA</span>
