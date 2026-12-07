@@ -745,11 +745,11 @@ function etiquetaVariacionPp(variacion: number) {
 }
 
 // Comparación municipal de cargos ejecutivos y legislativos provinciales: elección general 2023.
-// Los porcentajes corresponden a votos positivos; por eso se excluyen blancos y nulos del denominador actual.
+// Partidos: porcentaje sobre votos positivos. Blancos y nulos: porcentaje sobre el total de votos.
 const RESULTADOS_2023_CARGOS: Record<'gobernador'|'senadores'|'intendente', Record<string, number>> = {
-  gobernador: { 'fuerza-patria': 54.72, 'la-libertad-avanza': 22.73, 'juntos-por-el-cambio': 17.63, 'fit-u': 4.93 },
-  senadores: { 'fuerza-patria': 54.49, 'la-libertad-avanza': 22.77, 'juntos-por-el-cambio': 17.66, 'fit-u': 5.08 },
-  intendente: { 'fuerza-patria': 53.68, 'la-libertad-avanza': 22.39, 'juntos-por-el-cambio': 18.47, 'fit-u': 5.45 },
+  gobernador: { 'fuerza-patria': 54.72, 'la-libertad-avanza': 22.73, 'juntos-por-el-cambio': 17.63, 'fit-u': 4.93, '__blancos': 7.9, '__nulos': 0.50 },
+  senadores: { 'fuerza-patria': 54.49, 'la-libertad-avanza': 22.77, 'juntos-por-el-cambio': 17.66, 'fit-u': 5.08, '__blancos': 8.4, '__nulos': 0.50 },
+  intendente: { 'fuerza-patria': 53.68, 'la-libertad-avanza': 22.39, 'juntos-por-el-cambio': 18.47, 'fit-u': 5.45, '__blancos': 10.0, '__nulos': 0.51 },
 };
 
 function textoError(error: unknown, fallback: string) {
@@ -3232,7 +3232,7 @@ export default function Elecciones2027() {
                             ? (votosPositivosAmbito > 0 ? item.votos / votosPositivosAmbito * 100 : 0)
                             : (totalVotosAmbitoEscrutinioPublico > 0 ? item.votos / totalVotosAmbitoEscrutinioPublico * 100 : 0);
                           let referenciaPct: number | null = null;
-                          if (comparaCon2023 && !esBlanco && !esNulo && !esOtra) {
+                          if (comparaCon2023 && !esOtra) {
                             referenciaPct = RESULTADOS_2023_CARGOS[categoriaPublica as keyof typeof RESULTADOS_2023_CARGOS][claveItem] ?? null;
                           } else if (categoriaPublica === 'concejales' && ambitoComparativo) {
                             if (esBlanco && ambitoComparativo === 'TOTAL') {
