@@ -543,7 +543,7 @@ const RESUMEN_ELECCIONES_HISTORICAS: Record<string,{electores:number;votantes:nu
   '2021|general':{electores:1148935,votantes:777284,participacion:67.65,votosTotales:777284,mesas:3178,blancos:32942,nulos:7322,fuente:'Junta Electoral PBA · Escrutinio definitivo 2021 · Distrito 061',verificado:true},
   '2023|general':{electores:1180085,votantes:871048,participacion:73.81,votosTotales:871048,mesas:3274,blancos:88085,nulos:4542,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true},
   '2025|provincial':{electores:1200368,votantes:701641,participacion:58.45,votosTotales:701641,mesas:3076,blancos:21767,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true},
-  '2025|nacional':{electores:1056920,votantes:null as unknown as number,participacion:67.41,votosTotales:null as unknown as number,mesas:3032,fuente:'Ministerio del Interior · Elecciones nacionales octubre 2025 · La Matanza · Provisorio',verificado:false},
+  '2025|nacional':{electores:1056920,votantes:null as unknown as number,participacion:67.41,votosTotales:null as unknown as number,mesas:3032,blancos:1.02,nulos:1.80,fuente:'Ministerio del Interior · Elecciones nacionales octubre 2025 · La Matanza · Porcentajes de blancos y nulos informados por el usuario',verificado:false},
 };
 
 const RESULTADOS_HISTORICOS_DISTRITO: ResultadoComparativo[] = [
@@ -573,7 +573,7 @@ const RESULTADOS_HISTORICOS_DISTRITO: ResultadoComparativo[] = [
   {id:'2023-up',anio:2023,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fuerza-patria',partido_nombre:'Unión por la Patria',partido_color:'#1594D2',votos:418256,porcentaje:53.73,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true,tipo_eleccion:'general'},
   {id:'2023-lla',anio:2023,circuito:'TOTAL',categoria:'concejales',espacio_clave:'la-libertad-avanza',partido_nombre:'La Libertad Avanza',partido_color:'#6B4EFF',votos:174430,porcentaje:22.41,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true,tipo_eleccion:'general'},
   {id:'2023-jxc',anio:2023,circuito:'TOTAL',categoria:'concejales',espacio_clave:'juntos-por-el-cambio',partido_nombre:'Juntos por el Cambio',partido_color:'#E2B52B',votos:143504,porcentaje:18.44,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true,tipo_eleccion:'general'},
-  {id:'2023-fit',anio:2023,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fit-u',partido_nombre:'Frente de Izquierda y Trabajadores Unidad',partido_color:'#D34A4A',votos:42231,porcentaje:5.43,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true,tipo_eleccion:'general'}
+  {id:'2023-fit',anio:2023,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fit-u',partido_nombre:'Frente de Izquierda y Trabajadores Unidad',partido_color:'#D34A4A',votos:42231,porcentaje:5.43,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true,tipo_eleccion:'general'},
 
   // Votos en blanco y nulos del escrutinio definitivo: se muestran como categorías separadas.
   {id:'2015-blancos',anio:2015,circuito:'TOTAL',categoria:'concejales',espacio_clave:'__blancos',partido_nombre:'Votos en blanco',partido_color:'#64748b',votos:77908,porcentaje:9.50,fuente:'Junta Electoral PBA · Escrutinio definitivo 2015 · Distrito 061',verificado:true,tipo_eleccion:'general'},
