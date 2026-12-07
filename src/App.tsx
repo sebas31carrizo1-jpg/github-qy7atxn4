@@ -1205,11 +1205,23 @@ function App() {
                 </div>
               )}
               <div className="e27-home-hero-copy">
+                <div className="olm-home-eyebrow"><span className="olm-federal-star">✦</span> OBSERVATORIO ELECTORAL · LA MATANZA</div>
                 <h1>La Matanza <span>DECIDE</span></h1>
                 <div className="e27-home-municipio">Escrutinio provisorio 2027</div>
+                <p className="olm-home-description">La información electoral de nuestro distrito, en un solo lugar.</p>
                 <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>
-                  INGRESAR AL ESCRUTINIO 2027 <b>→</b>
+                  INGRESAR AL ESCRUTINIO <b>→</b>
                 </button>
+                <div className="olm-home-quickfacts">
+                  <span><i /> Participación</span>
+                  <span><i /> Resultados</span>
+                  <span><i /> 25 circuitos</span>
+                </div>
+              </div>
+              <div className="olm-home-seal" aria-hidden="true">
+                <div className="olm-home-seal-orbit" />
+                <div className="olm-home-seal-core"><span>✦</span><b>LM</b></div>
+                <small>LA MATANZA<br/>2027</small>
               </div>
             </section>
 
