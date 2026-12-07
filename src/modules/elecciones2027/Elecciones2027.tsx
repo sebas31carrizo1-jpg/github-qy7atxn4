@@ -333,7 +333,7 @@ function MapaColegios({
 
   return (
     <MapContainer center={[-34.75, -58.62]} zoom={10} scrollWheelZoom className="e27-map e27-map-college-only">
-      <AjustarMapa data={municipio ?? data} />
+      <AjustarMapa data={data} />
       <CentrarPoligonoColegio data={data} colegioSeleccionado={colegioSeleccionado} />
       <GeoJSON
         key={firmaResultados}
