@@ -3215,8 +3215,8 @@ export default function Elecciones2027() {
                         {resultadosVotosAmbitoEscrutinioPublico.map((item) => {
                           const ambitoComparativo = mapaPrincipal === 'municipio'
                             ? 'TOTAL'
-                            : mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado
-                              ? normalizarCodigoCircuito(circuitoResultadoSeleccionado)
+                            : mapaPrincipal === 'circuitos'
+                              ? (circuitoResultadoSeleccionado ? normalizarCodigoCircuito(circuitoResultadoSeleccionado) : 'TOTAL')
                               : null;
                           const claveItem = claveComparativaElectoral(item.nombre, item.key);
                           const esBlanco = claveItem === '__blancos';
