@@ -5405,3 +5405,17 @@
 .e27-historico-election-result{padding:14px 0;border-top:1px solid #dce9ee}
 .e27-historico-election-result h4{font-size:16px;color:#24566f;margin:0 0 10px}
 @media(max-width:600px){.e27-historico-election-list{grid-template-columns:1fr}.e27-historico-territorio button{flex:1}.e27-historico-category{align-items:flex-start;flex-direction:column}}
+
+
+/* Evolución porcentual histórica: líneas por fuerza, escala compartida y adaptación móvil */
+.e27-historico-evolution{margin:16px 0 20px;padding:15px;border:1px solid #d6e7ed;border-radius:14px;background:#fbfdfe}
+.e27-historico-evolution-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.e27-historico-evolution-heading>div{display:flex;flex-direction:column;gap:4px}
+.e27-historico-evolution-heading strong{font-size:11px;letter-spacing:.8px;color:#34778f}
+.e27-historico-evolution-heading small,.e27-historico-evolution-heading>span{font-size:11px;color:#718b99}
+.e27-historico-chart-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.e27-historico-chart-scroll svg{display:block;width:100%;min-width:340px;height:auto;overflow:visible}
+.e27-historico-chart-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.e27-historico-chart-legend span{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#315b70}
+.e27-historico-chart-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+@media(max-width:600px){.e27-historico-evolution{padding:11px}.e27-historico-evolution-chart{min-width:340px}.e27-historico-chart-legend{gap:8px 10px}.e27-historico-chart-legend span{font-size:9px}}
