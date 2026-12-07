@@ -692,10 +692,7 @@ export default function Elecciones2027() {
   const [historicoCircuito, setHistoricoCircuito] = useState('');
   const [historicoElecciones, setHistoricoElecciones] = useState<string[]>(['2023|general','2025|general']);
   const [historicoFuerzas, setHistoricoFuerzas] = useState<string[]>([]);
-  const [comparativaAnio, setComparativaAnio] = useState<'2023'|'2025'|'2027'>('2023');
-  const [comparativaTipo, setComparativaTipo] = useState<'paso'|'general'|'balotaje'>('general');
   const [comparativaCategoria, setComparativaCategoria] = useState<'concejales'|'consejeros_escolares'>('concejales');
-  const [comparativaOrganismo, setComparativaOrganismo] = useState<'concejo_deliberante'|'consejo_escolar'>('concejo_deliberante');
   useEffect(() => {
     let vigente = true;
     const cargarComparativas = async () => {
