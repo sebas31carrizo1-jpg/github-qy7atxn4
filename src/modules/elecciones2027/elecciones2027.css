@@ -5364,3 +5364,23 @@
   .e27-scrutiny-live-total { gap: 6px; font-size: 11px; }
   .e27-scrutiny-form { gap: 12px; }
 }
+
+
+/* Comparador de ritmo de participación contra referencia 2025 */
+.e27-turnout-2025-compare {
+  margin:12px 0;
+  padding:13px 15px;
+  border:1px solid #cfe3eb;
+  border-radius:13px;
+  background:linear-gradient(135deg,#f4fafc,#eaf5f9);
+}
+.e27-turnout-2025-heading { display:flex; flex-direction:column; gap:3px; margin-bottom:10px; }
+.e27-turnout-2025-heading span { color:#397c94; font-size:10px; font-weight:900; letter-spacing:1.1px; }
+.e27-turnout-2025-heading small,.e27-turnout-2025-values small { color:#668394; font-size:11px; }
+.e27-turnout-2025-values { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.e27-turnout-2025-values > div { display:flex; flex-direction:column; gap:3px; }
+.e27-turnout-2025-values strong { color:#286e89; font-size:23px; line-height:1.15; font-weight:900; }
+.e27-turnout-2025-values .is-ahead strong,.e27-turnout-2025-values .is-ahead em { color:#18845e; }
+.e27-turnout-2025-values .is-behind strong,.e27-turnout-2025-values .is-behind em { color:#c05a52; }
+.e27-turnout-2025-values em { font-size:11px; font-style:normal; font-weight:800; }
+.e27-turnout-2025-foot { margin-top:9px; color:#718b99; font-size:10px; line-height:1.4; }
