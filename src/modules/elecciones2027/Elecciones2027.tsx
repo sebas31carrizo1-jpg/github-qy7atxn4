@@ -724,6 +724,25 @@ function numeroAR(valor: number) {
   return new Intl.NumberFormat('es-AR').format(valor);
 }
 
+function claveComparativaElectoral(nombre: string, clave?: string) {
+  const texto = normalizarNombreColegio(`${nombre} ${clave || ''}`);
+  if (texto.includes('blanco')) return '__blancos';
+  if (texto.includes('nulo')) return '__nulos';
+  if (texto.includes('fuerzapatria') || texto.includes('unionporlapatria') || texto.includes('frentedetodos') || texto.includes('unidadciudadana')) return 'fuerza-patria';
+  if (texto.includes('lalibertadavanza') || texto.includes('avanzalibertad')) return 'la-libertad-avanza';
+  if (texto.includes('frentedeizquierda') || texto.includes('trabajadoresunidad') || texto.includes('fitu') || texto.includes('fitunidad')) return 'fit-u';
+  return clave || texto;
+}
+
+function variacionPuntosPorcentuales(actual: number, referencia?: ResultadoComparativo | null) {
+  return referencia ? actual - Number(referencia.porcentaje) : null;
+}
+
+function etiquetaVariacionPp(variacion: number) {
+  const valor = Math.abs(variacion) < 0.05 ? 0 : variacion;
+  return `${valor > 0 ? '+' : ''}${valor.toFixed(1)} pp`;
+}
+
 function textoError(error: unknown, fallback: string) {
   if (error instanceof Error && error.message) return error.message;
   if (error && typeof error === 'object') {
@@ -3735,16 +3754,15 @@ export default function Elecciones2027() {
                     ) : resultadosVotosCircuito.length ? (
                       <div className="e27-party-results-list">
                         {resultadosVotosCircuito.map((item) => {
-                          const porcentaje = totalVotosEscrutadosCircuito > 0
-                            ? item.votos / totalVotosEscrutadosCircuito * 100
-                            : 0;
-                          const historico = !['votos-blancos', 'votos-nulos'].includes(item.key)
-                            ? filasComparacion2025.find((fila) =>
-                                normalizarNombreColegio(fila.partido_nombre) === normalizarNombreColegio(item.nombre)
-                                || fila.espacio_clave === item.key
-                              )
-                            : null;
-                          const variacion = historico ? porcentaje - Number(historico.porcentaje) : null;
+                          const esEspecial = ['votos-blancos', 'votos-nulos'].includes(item.key);
+                          const porcentaje = esEspecial
+                            ? (totalVotosEscrutadosCircuito > 0 ? item.votos / totalVotosEscrutadosCircuito * 100 : 0)
+                            : (totalVotosPartidosCircuito > 0 ? item.votos / totalVotosPartidosCircuito * 100 : 0);
+                          const clave = claveComparativaElectoral(item.nombre, item.key);
+                          const historico = filasComparacion2025.find((fila) =>
+                            claveComparativaElectoral(fila.partido_nombre, fila.espacio_clave) === clave
+                          );
+                          const variacion = variacionPuntosPorcentuales(porcentaje, historico);
                           return (
                             <article className="e27-party-result" key={item.key}>
                               <div className="e27-party-result-line">
@@ -3756,7 +3774,7 @@ export default function Elecciones2027() {
                                 <small>{numeroAR(item.votos)} votos</small>
                                 {variacion !== null && (
                                   <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
-                                    {variacion >= 0 ? '▲' : '▼'} {variacion > 0 ? '+' : ''}{variacion.toFixed(1)} p.p.
+                                    {variacion > 0.049 ? '▲' : variacion < -0.049 ? '▼' : '●'} {etiquetaVariacionPp(variacion)}
                                   </span>
                                 )}
                               </div>
@@ -3842,14 +3860,27 @@ export default function Elecciones2027() {
                       ) : resultadosVotosMunicipio.length ? (
                         <div className="e27-party-results-list">
                           {resultadosVotosMunicipio.map((item) => {
-                            const porcentaje = totalVotosEscrutadosMunicipio > 0
-                              ? (item.votos / totalVotosEscrutadosMunicipio) * 100
-                              : 0;
+                            const esEspecial = ['votos-blancos', 'votos-nulos'].includes(item.key);
+                            const porcentaje = esEspecial
+                              ? (totalVotosEscrutadosMunicipio > 0 ? item.votos / totalVotosEscrutadosMunicipio * 100 : 0)
+                              : (totalVotosMunicipio > 0 ? item.votos / totalVotosMunicipio * 100 : 0);
+                            const clave = claveComparativaElectoral(item.nombre, item.key);
+                            const historico = filasComparacion2025.find((fila) =>
+                              claveComparativaElectoral(fila.partido_nombre, fila.espacio_clave) === clave
+                            );
+                            const variacion = variacionPuntosPorcentuales(porcentaje, historico);
                             return (
                               <article className="e27-party-result" key={item.key}>
                                 <div className="e27-party-result-line"><span><i style={{ background: item.color }} />{item.nombre}</span><strong>{porcentaje.toFixed(1)}%</strong></div>
                                 <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
-                                <small>{numeroAR(item.votos)} votos</small>
+                                <div className="e27-party-result-meta">
+                                  <small>{numeroAR(item.votos)} votos</small>
+                                  {variacion !== null && (
+                                    <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
+                                      {variacion > 0.049 ? '▲' : variacion < -0.049 ? '▼' : '●'} {etiquetaVariacionPp(variacion)}
+                                    </span>
+                                  )}
+                                </div>
                               </article>
                             );
                           })}
