@@ -5727,3 +5727,94 @@ body,
   .e27-home-community-line { align-items:flex-start; flex-direction:column; gap:5px; padding:15px; }
   .e27-home-community-line small { margin-left:0; }
 }
+
+
+/* Portada clara: La Matanza Decide · Escrutinio provisorio 2027 */
+.e27-home-hero-light {
+  min-height: 430px;
+  margin: 28px 0 30px;
+  padding: 64px 62px;
+  color: #173e58;
+  border: 1px solid #c8e4ee;
+  border-radius: 22px;
+  background: linear-gradient(112deg, rgba(247,252,254,.96) 0%, rgba(232,247,251,.82) 52%, rgba(215,239,246,.66) 100%) !important;
+  box-shadow: 0 16px 42px rgba(37,94,119,.10);
+}
+.e27-home-hero-light::before { display:none; }
+.e27-home-hero-light::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(247,252,254,.97) 0%,rgba(242,250,252,.88) 43%,rgba(230,246,250,.28) 100%);
+}
+.e27-home-hero-light .e27-home-map-backdrop {
+  inset:0 0 0 23%;
+  opacity:.82;
+  filter:saturate(.72) contrast(.95);
+}
+.e27-home-hero-light .e27-home-leaflet-map .leaflet-interactive {
+  filter:drop-shadow(0 3px 5px rgba(48,112,139,.14));
+}
+.e27-home-hero-light .e27-home-hero-copy {
+  max-width:850px;
+  z-index:3;
+}
+.e27-home-hero-light h1 {
+  margin:0 0 17px;
+  color:#174766 !important;
+  -webkit-text-fill-color:#174766 !important;
+  font-size:clamp(48px,7vw,88px);
+  line-height:.98;
+  letter-spacing:-3.5px;
+  font-weight:900;
+  text-shadow:none;
+}
+.e27-home-hero-light h1 span {
+  display:block;
+  color:#d0a92e !important;
+  -webkit-text-fill-color:#d0a92e !important;
+}
+.e27-home-hero-light .e27-home-municipio {
+  margin:0 0 30px;
+  color:#3d718b !important;
+  -webkit-text-fill-color:#3d718b !important;
+  font-size:clamp(22px,3vw,31px);
+  font-weight:700;
+  letter-spacing:-.5px;
+}
+.e27-home-hero-light .e27-home-primary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:30px;
+  min-width:340px;
+  min-height:68px;
+  padding:18px 27px;
+  border:0;
+  border-radius:12px;
+  background:#e9c85c;
+  color:#173e58;
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:.35px;
+  box-shadow:0 10px 25px rgba(116,94,28,.16);
+}
+.e27-home-hero-light .e27-home-primary:hover {
+  background:#f3d979;
+  transform:translateY(-2px);
+}
+.e27-home-hero-light .e27-home-primary b { font-size:24px; }
+@media(max-width:850px) {
+  .e27-home-hero-light { min-height:390px; padding:48px 36px; }
+  .e27-home-hero-light .e27-home-map-backdrop { inset:0 0 0 12%; opacity:.58; }
+}
+@media(max-width:620px) {
+  .e27-home-hero-light { min-height:410px; padding:40px 22px; border-radius:17px; }
+  .e27-home-hero-light::after { background:linear-gradient(90deg,rgba(247,252,254,.95),rgba(239,249,252,.78)); }
+  .e27-home-hero-light .e27-home-map-backdrop { inset:0; opacity:.38; }
+  .e27-home-hero-light h1 { font-size:clamp(47px,13vw,65px); letter-spacing:-2.6px; }
+  .e27-home-hero-light .e27-home-municipio { font-size:23px; margin-bottom:28px; }
+  .e27-home-hero-light .e27-home-primary { width:100%; min-width:0; min-height:64px; padding:17px 19px; font-size:12px; }
+}
