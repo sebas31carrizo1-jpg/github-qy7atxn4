@@ -730,6 +730,7 @@ function claveComparativaElectoral(nombre: string, clave?: string) {
   if (texto.includes('nulo')) return '__nulos';
   if (texto.includes('fuerzapatria') || texto.includes('unionporlapatria') || texto.includes('frentedetodos') || texto.includes('unidadciudadana')) return 'fuerza-patria';
   if (texto.includes('lalibertadavanza') || texto.includes('avanzalibertad')) return 'la-libertad-avanza';
+  if (texto.includes('juntosporelcambio') || texto.includes('juntosporcambio')) return 'juntos-por-el-cambio';
   if (texto.includes('frentedeizquierda') || texto.includes('trabajadoresunidad') || texto.includes('fitu') || texto.includes('fitunidad')) return 'fit-u';
   return clave || texto;
 }
@@ -742,6 +743,14 @@ function etiquetaVariacionPp(variacion: number) {
   const valor = Math.abs(variacion) < 0.05 ? 0 : variacion;
   return `${valor > 0 ? '+' : ''}${valor.toFixed(1)} pp`;
 }
+
+// Comparación municipal de cargos ejecutivos y legislativos provinciales: elección general 2023.
+// Los porcentajes corresponden a votos positivos; por eso se excluyen blancos y nulos del denominador actual.
+const RESULTADOS_2023_CARGOS: Record<'gobernador'|'senadores'|'intendente', Record<string, number>> = {
+  gobernador: { 'fuerza-patria': 54.72, 'la-libertad-avanza': 22.73, 'juntos-por-el-cambio': 17.63, 'fit-u': 4.93 },
+  senadores: { 'fuerza-patria': 54.49, 'la-libertad-avanza': 22.77, 'juntos-por-el-cambio': 17.66, 'fit-u': 5.08 },
+  intendente: { 'fuerza-patria': 53.68, 'la-libertad-avanza': 22.39, 'juntos-por-el-cambio': 18.47, 'fit-u': 5.45 },
+};
 
 function textoError(error: unknown, fallback: string) {
   if (error instanceof Error && error.message) return error.message;
@@ -3201,7 +3210,65 @@ export default function Elecciones2027() {
                     <div className="e27-dashboard-total"><strong>{numeroAR(totalVotosAmbitoEscrutinioPublico)}</strong><span>votos escrutados en este ámbito</span></div>
                     <div className="e27-dashboard-progress"><span style={{width:String(porcentajeMesasEscrutadasAmbitoPublico)+'%'}}/></div>
                     <small className="e27-dashboard-caption">{numeroAR(mesasConEscrutinioAmbitoPublico)} de {numeroAR(mesasAmbitoEscrutinioPublico.length)} mesas con escrutinio publicado · {porcentajeMesasEscrutadasAmbitoPublico.toFixed(1)}%</small>
-                    {resultadosVotosAmbitoEscrutinioPublico.length?<div className="e27-party-results-list">{resultadosVotosAmbitoEscrutinioPublico.map(item=>{const pct=totalVotosAmbitoEscrutinioPublico?item.votos/totalVotosAmbitoEscrutinioPublico*100:0;const ambitoComparativo=mapaPrincipal==='municipio'?'TOTAL':mapaPrincipal==='circuitos'&&circuitoResultadoSeleccionado?normalizarCodigoCircuito(circuitoResultadoSeleccionado):null;const claveItem=claveComparativaElectoral(item.nombre,item.key);const esBlanco=claveItem==='__blancos';const esNulo=claveItem==='__nulos';const esOtra=normalizarNombreColegio(item.nombre).includes('otras');const votosPositivosAmbito=totalVotosAmbitoEscrutinioPublico-votosBlancosAmbitoEscrutinioPublico-votosNulosAmbitoEscrutinioPublico;const pctComparativo=votosPositivosAmbito>0&&!esBlanco&&!esNulo?item.votos/votosPositivosAmbito*100:pct;let referenciaPct:number|null=null;if(categoriaPublica==='concejales'&&ambitoComparativo){if(esBlanco&&ambitoComparativo==='TOTAL'){referenciaPct=3.1;}else if(!esBlanco&&!esNulo){if(esOtra){const principales=historicos2025.filter(f=>f.circuito===ambitoComparativo&&['fuerza-patria','la-libertad-avanza','fit-u'].includes(f.espacio_clave));if(principales.length===3)referenciaPct=Math.max(0,100-principales.reduce((sum,f)=>sum+Number(f.porcentaje||0),0));}else if(['fuerza-patria','la-libertad-avanza','fit-u'].includes(claveItem)){const referencia=historicos2025.find(f=>normalizarCodigoCircuito(f.circuito)===normalizarCodigoCircuito(ambitoComparativo)&&f.espacio_clave===claveItem);if(referencia)referenciaPct=Number(referencia.porcentaje);}}}const variacion=referenciaPct===null?null:pctComparativo-referenciaPct;return <article className="e27-party-result" key={item.key}><div className="e27-party-result-line"><span><i style={{background:item.color}}/>{item.nombre}</span><div className="e27-party-result-value"><strong>{pct.toFixed(1)}%</strong>{variacion!==null&&<span className={`e27-variation-pill ${variacion>=0?'is-up':'is-down'}`}>{etiquetaVariacionPp(variacion)}</span>}</div></div><div className="e27-party-result-track"><span style={{width:String(pct)+'%',background:item.color}}/></div><small>{numeroAR(item.votos)} votos</small>{'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}</article>;})}</div>:<div className="e27-empty-state"><strong>{mapaPrincipal==='mesas'&&!mesaSeleccionadaPublica?'Seleccioná una mesa para ver el escrutinio':'Todavía no hay escrutinios publicados'}</strong><span>{mapaPrincipal==='mesas'&&!mesaSeleccionadaPublica?'Elegí una mesa en el panel territorial de la derecha.':'Los resultados aparecerán cuando se aprueben las cargas del ámbito seleccionado.'}</span></div>}
+                    {resultadosVotosAmbitoEscrutinioPublico.length ? (
+                      <div className="e27-party-results-list">
+                        {resultadosVotosAmbitoEscrutinioPublico.map((item) => {
+                          const ambitoComparativo = mapaPrincipal === 'municipio'
+                            ? 'TOTAL'
+                            : mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado
+                              ? normalizarCodigoCircuito(circuitoResultadoSeleccionado)
+                              : null;
+                          const claveItem = claveComparativaElectoral(item.nombre, item.key);
+                          const esBlanco = claveItem === '__blancos';
+                          const esNulo = claveItem === '__nulos';
+                          const esOtra = normalizarNombreColegio(item.nombre).includes('otras');
+                          const votosPositivosAmbito = Math.max(0, totalVotosAmbitoEscrutinioPublico - votosBlancosAmbitoEscrutinioPublico - votosNulosAmbitoEscrutinioPublico);
+                          const comparaCon2023 = ambitoComparativo === 'TOTAL'
+                            && categoriaPublica !== 'concejales'
+                            && categoriaPublica in RESULTADOS_2023_CARGOS;
+                          // Los partidos se comparan sobre votos positivos, igual que los porcentajes oficiales 2023.
+                          // Blancos y nulos conservan su porcentaje sobre el total de votos y no reciben una variación partidaria.
+                          const pct = comparaCon2023 && !esBlanco && !esNulo
+                            ? (votosPositivosAmbito > 0 ? item.votos / votosPositivosAmbito * 100 : 0)
+                            : (totalVotosAmbitoEscrutinioPublico > 0 ? item.votos / totalVotosAmbitoEscrutinioPublico * 100 : 0);
+                          let referenciaPct: number | null = null;
+                          if (comparaCon2023 && !esBlanco && !esNulo && !esOtra) {
+                            referenciaPct = RESULTADOS_2023_CARGOS[categoriaPublica as keyof typeof RESULTADOS_2023_CARGOS][claveItem] ?? null;
+                          } else if (categoriaPublica === 'concejales' && ambitoComparativo) {
+                            if (esBlanco && ambitoComparativo === 'TOTAL') {
+                              referenciaPct = 3.1;
+                            } else if (!esBlanco && !esNulo) {
+                              if (esOtra) {
+                                const principales = historicos2025.filter(f => f.circuito === ambitoComparativo && ['fuerza-patria', 'la-libertad-avanza', 'fit-u'].includes(f.espacio_clave));
+                                if (principales.length === 3) referenciaPct = Math.max(0, 100 - principales.reduce((sum, f) => sum + Number(f.porcentaje || 0), 0));
+                              } else if (['fuerza-patria', 'la-libertad-avanza', 'fit-u'].includes(claveItem)) {
+                                const referencia = historicos2025.find(f => normalizarCodigoCircuito(f.circuito) === normalizarCodigoCircuito(ambitoComparativo) && f.espacio_clave === claveItem);
+                                if (referencia) referenciaPct = Number(referencia.porcentaje);
+                              }
+                            }
+                          }
+                          const variacion = referenciaPct === null ? null : pct - referenciaPct;
+                          return (
+                            <article className="e27-party-result" key={item.key}>
+                              <div className="e27-party-result-line">
+                                <span><i style={{ background: item.color }} />{item.nombre}</span>
+                                <div className="e27-party-result-value">
+                                  <strong>{pct.toFixed(1)}%</strong>
+                                  {variacion !== null && (
+                                    <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
+                                      {etiquetaVariacionPp(variacion)}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} /></div>
+                              <small>{numeroAR(item.votos)} votos</small>
+                              {'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}
+                            </article>
+                          );
+                        })}
+                      </div>
+                    ) : <div className="e27-empty-state"><strong>{mapaPrincipal === 'mesas' && !mesaSeleccionadaPublica ? 'Seleccioná una mesa para ver el escrutinio' : 'Todavía no hay escrutinios publicados'}</strong><span>{mapaPrincipal === 'mesas' && !mesaSeleccionadaPublica ? 'Elegí una mesa en el panel territorial de la derecha.' : 'Los resultados aparecerán cuando se aprueben las cargas del ámbito seleccionado.'}</span></div>}
                   </>}
                 </aside>
                 <section className="e27-panel e27-dashboard-map">
