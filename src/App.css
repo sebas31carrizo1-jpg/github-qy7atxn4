@@ -6025,3 +6025,121 @@ body,
   .olm-home-seal-core span { font-size:12px; }
   .olm-home-seal > small { display:none; }
 }
+
+
+/* Portada territorial inspirada en cartografía pública */
+.e27-home-hero-light {
+  min-height:560px;
+  padding:72px 64px;
+  background:linear-gradient(120deg,#2d78ae 0%,#246a9e 54%,#1b5a88 100%) !important;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:0 0 22px 22px;
+  box-shadow:0 18px 45px rgba(17,66,103,.22);
+  color:#fff;
+}
+.e27-home-hero-light::after {
+  background:linear-gradient(90deg,rgba(29,91,139,.96) 0%,rgba(35,107,159,.82) 43%,rgba(32,102,153,.2) 100%);
+}
+.e27-home-hero-light .e27-home-map-backdrop {
+  inset:0 0 0 31%;
+  opacity:1;
+  filter:none;
+}
+.e27-home-hero-light .e27-home-map-backdrop .leaflet-interactive {
+  stroke:#f4fbff;
+  fill:#9bd1ec;
+  fill-opacity:.22;
+  filter:drop-shadow(0 3px 5px rgba(5,44,75,.18));
+}
+.e27-home-hero-light .e27-home-hero-copy { max-width:600px; }
+.e27-home-hero-light .olm-home-eyebrow { color:#d5edf8; }
+.e27-home-hero-light .olm-federal-star {
+  color:#1e6192;
+  background:#f5d15e;
+  box-shadow:0 3px 10px rgba(6,43,71,.2);
+}
+.e27-home-hero-light h1 {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  font-family:'Source Serif 4',Georgia,serif;
+  font-size:clamp(58px,7vw,88px);
+  line-height:.96;
+  letter-spacing:-3.8px;
+  text-shadow:0 3px 12px rgba(5,39,67,.12);
+}
+.e27-home-hero-light h1 span {
+  color:#f5d15e !important;
+  -webkit-text-fill-color:#f5d15e !important;
+}
+.e27-home-hero-light .e27-home-municipio {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  font-size:clamp(23px,3vw,31px);
+  margin:19px 0 12px;
+}
+.e27-home-hero-light .olm-home-description { color:#e3f3fa; font-size:16px; }
+.e27-home-hero-light .e27-home-primary {
+  min-width:315px;
+  min-height:66px;
+  border-radius:7px;
+  background:#fff !important;
+  color:#205f8d !important;
+  box-shadow:0 9px 25px rgba(5,42,71,.2);
+}
+.e27-home-hero-light .e27-home-primary:hover { background:#f5d15e !important; color:#174e78 !important; }
+.e27-home-hero-light .olm-home-quickfacts { color:#e1f1f8; }
+.e27-home-hero-light .olm-home-quickfacts i { background:#f5d15e; }
+.olm-home-map-caption {
+  position:absolute;
+  z-index:4;
+  right:7%;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  color:#fff;
+  text-shadow:0 2px 10px rgba(7,42,68,.25);
+}
+.olm-home-federal-sun {
+  width:100px;
+  height:100px;
+  display:grid;
+  place-items:center;
+  margin-bottom:18px;
+  border-radius:50%;
+  color:#f5c84e;
+  font-size:96px;
+  line-height:1;
+  text-shadow:0 0 28px rgba(246,205,88,.25);
+}
+.olm-home-map-caption strong { font-size:27px; line-height:1.15; font-weight:900; }
+.olm-home-map-caption > span { margin-top:8px; color:#d5edf8; font-size:14px; }
+.e27-home-section-heading h2 { color:#24536d; }
+.e27-home-tool-card { border-color:#c6e1eb; background:rgba(255,255,255,.82); }
+.e27-home-tool-symbol { color:#398eaf; }
+.e27-home-community-line { border-left-color:#b84e54; }
+.e27-home-community-line span { color:#398eaf; }
+.e27-home-community-line b { color:#24536d; }
+@media(max-width:900px) {
+  .e27-home-hero-light { min-height:510px; padding:56px 38px; }
+  .e27-home-hero-light .e27-home-map-backdrop { inset:0 0 0 23%; opacity:.85; }
+  .olm-home-map-caption { right:4%; opacity:.9; }
+  .olm-home-federal-sun { width:70px; height:70px; font-size:68px; }
+  .olm-home-map-caption strong { font-size:22px; }
+}
+@media(max-width:620px) {
+  .e27-home-hero-light { min-height:590px; padding:38px 22px; border-radius:0 0 16px 16px; }
+  .e27-home-hero-light::after { background:linear-gradient(180deg,rgba(29,91,139,.97) 0%,rgba(35,107,159,.9) 58%,rgba(32,102,153,.42) 100%); }
+  .e27-home-hero-light .e27-home-map-backdrop { inset:15% 0 0 0; opacity:.56; }
+  .e27-home-hero-light h1 { font-size:clamp(49px,12vw,64px); letter-spacing:-2.8px; }
+  .e27-home-hero-light h1 span { display:block; }
+  .e27-home-hero-light .e27-home-municipio { font-size:23px; }
+  .e27-home-hero-light .olm-home-description { font-size:14px; max-width:310px; }
+  .e27-home-hero-light .e27-home-primary { width:100%; min-width:0; font-size:11px; }
+  .e27-home-hero-light .olm-home-quickfacts { gap:12px; font-size:10px; }
+  .olm-home-map-caption { right:20px; top:auto; bottom:18px; transform:none; flex-direction:row; align-items:center; gap:10px; }
+  .olm-home-federal-sun { width:38px; height:38px; font-size:38px; margin:0; }
+  .olm-home-map-caption strong { font-size:13px; }
+  .olm-home-map-caption > span { display:none; }
+}
