@@ -4913,6 +4913,9 @@
   gap:8px; margin-top:5px;
 }
 .e27-party-result-meta > small { margin:0 !important; }
+.e27-party-result-value{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;white-space:nowrap}
+.e27-party-result-value>strong{font-variant-numeric:tabular-nums}
+.e27-party-result-value .e27-variation-pill{font-size:10px;padding:4px 7px}
 .e27-variation-pill {
   display:inline-flex; align-items:center; gap:4px;
   padding:4px 8px; border-radius:999px; font-size:10px;
