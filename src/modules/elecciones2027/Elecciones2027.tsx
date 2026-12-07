@@ -536,15 +536,7 @@ function MapaCircuitos({
   );
 }
 
-const RESUMEN_ELECCIONES_HISTORICAS: Record<string,{electores:number;votantes:number;participacion:number;votosTotales:number;mesas?:number;blancos?:number;nulos?:number;fuente:string;verificado:boolean}> = {
-  '2015|general':{electores:1039552,votantes:820072,participacion:78.88,votosTotales:820072,mesas:2931,blancos:77908,nulos:3916,fuente:'Junta Electoral PBA · Escrutinio definitivo 2015 · Distrito 061',verificado:true},
-  '2017|general':{electores:1087303,votantes:821726,participacion:75.57,votosTotales:821726,mesas:3064,blancos:23155,nulos:4238,fuente:'Junta Electoral PBA · Escrutinio definitivo 2017 · Distrito 061',verificado:true},
-  '2019|general':{electores:1117152,votantes:870425,participacion:77.91,votosTotales:870425,mesas:3093,blancos:37737,nulos:5320,fuente:'Junta Electoral PBA · Escrutinio definitivo 2019 · Distrito 061',verificado:true},
-  '2021|general':{electores:1148935,votantes:777284,participacion:67.65,votosTotales:777284,mesas:3178,blancos:32942,nulos:7322,fuente:'Junta Electoral PBA · Escrutinio definitivo 2021 · Distrito 061',verificado:true},
-  '2023|general':{electores:1180085,votantes:871048,participacion:73.81,votosTotales:871048,mesas:3274,blancos:88085,nulos:4542,fuente:'Junta Electoral PBA · Escrutinio definitivo 2023 · Distrito 061',verificado:true},
-  '2025|provincial':{electores:1200368,votantes:701641,participacion:58.45,votosTotales:701641,mesas:3076,blancos:21767,nulos:0,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true},
-  '2025|nacional':{electores:1056920,votantes:null as unknown as number,participacion:67.41,votosTotales:null as unknown as number,mesas:3032,blancos:1.02,nulos:1.80,fuente:'Ministerio del Interior · Elecciones nacionales octubre 2025 · La Matanza · Porcentajes de blancos y nulos informados por el usuario',verificado:false},
-};
+
 
 const RESULTADOS_HISTORICOS_DISTRITO: ResultadoComparativo[] = [
   // Junta Electoral PBA · Escrutinio definitivo · Distrito 061 · Total La Matanza.
