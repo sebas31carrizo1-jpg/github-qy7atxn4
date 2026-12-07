@@ -596,7 +596,7 @@ const RESULTADOS_HISTORICOS_DISTRITO: ResultadoComparativo[] = [
   {id:'2025p-tiempo',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'tiempo-de-todos',partido_nombre:'Partido Tiempo de Todos',partido_color:'#0E7490',votos:1829,porcentaje:0.27,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'provincial'},
   {id:'2025p-es-con-vos',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'es-con-vos',partido_nombre:'Alianza Es con Vos es con Nosotros',partido_color:'#64748B',votos:326,porcentaje:0.05,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'provincial'},
   {id:'2025p-blancos',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'__blancos',partido_nombre:'Votos en blanco',partido_color:'#64748b',votos:21767,porcentaje:3.10,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061',verificado:true,tipo_eleccion:'provincial'},
-  {id:'2025p-nulos',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'__nulos',partido_nombre:'Votos nulos',partido_color:'#8b5cf6',votos:0,porcentaje:0,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061 · No figura cantidad de votos nulos; total de votos = positivos + blancos',verificado:true,tipo_eleccion:'provincial'},
+  {id:'2025p-nulos',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'__nulos',partido_nombre:'Votos nulos',partido_color:'#8b5cf6',votos:0,votos_informados:false,porcentaje:0,fuente:'Junta Electoral PBA · Escrutinio definitivo 2025 · Distrito 061 · No figura cantidad de votos nulos; total de votos = positivos + blancos',verificado:true,tipo_eleccion:'provincial'},
   // Octubre 2025: elección nacional, separada de la elección provincial de concejales del 7/9/2025.
   {id:'2025n-fp',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'fuerza-patria',partido_nombre:'Alianza Fuerza Patria',partido_color:'#1594D2',votos:335217,porcentaje:48.45,fuente:'Ministerio del Interior · Elecciones nacionales octubre 2025 · La Matanza · Provisorio',verificado:false,tipo_eleccion:'nacional'},
   {id:'2025n-lla',anio:2025,circuito:'TOTAL',categoria:'concejales',espacio_clave:'la-libertad-avanza',partido_nombre:'Alianza La Libertad Avanza',partido_color:'#6B4EFF',votos:225035,porcentaje:32.52,fuente:'Ministerio del Interior · Elecciones nacionales octubre 2025 · La Matanza · Provisorio',verificado:false,tipo_eleccion:'nacional'},
@@ -735,7 +735,7 @@ function claveComparativaElectoral(nombre: string, clave?: string) {
 }
 
 function variacionPuntosPorcentuales(actual: number, referencia?: ResultadoComparativo | null) {
-  return referencia ? actual - Number(referencia.porcentaje) : null;
+  return referencia && referencia.votos_informados !== false ? actual - Number(referencia.porcentaje) : null;
 }
 
 function etiquetaVariacionPp(variacion: number) {
