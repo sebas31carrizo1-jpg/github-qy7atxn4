@@ -2956,6 +2956,11 @@ export default function Elecciones2027() {
                       <option value="concejo_deliberante">Concejo Deliberante</option><option value="consejo_escolar">Consejo Escolar</option>
                     </select>
                   </label>
+                  <label className="e27-organismo-select">AÑO
+                    <select value={comparativaAnio} onChange={e=>setComparativaAnio(e.target.value as typeof comparativaAnio)}>
+                      <option value="2023">2023</option><option value="2025">2025</option><option value="2027">2027</option>
+                    </select>
+                  </label>
                   {(() => {
                     const anio=Number(comparativaAnio);
                     // Continuidad de espacios: Unión por la Patria -> Fuerza Patria.
