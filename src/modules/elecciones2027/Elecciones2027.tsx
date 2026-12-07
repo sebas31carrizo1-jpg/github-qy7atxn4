@@ -829,6 +829,7 @@ export default function Elecciones2027() {
   const [mapaEscrutinioAnio, setMapaEscrutinioAnio] = useState<'2025'|'2027'>('2027');
   const [colegioSeleccionadoPublico, setColegioSeleccionadoPublico] = useState('');
   const [colegioPoligonoSeleccionado, setColegioPoligonoSeleccionado] = useState('');
+  const [circuitoMapaFiltro, setCircuitoMapaFiltro] = useState('');
   const [busquedaColegio, setBusquedaColegio] = useState('');
   const [mostrarResultadosBusquedaColegio, setMostrarResultadosBusquedaColegio] = useState(false);
   const [errorDatosPublicos, setErrorDatosPublicos] = useState('');
@@ -2560,6 +2561,31 @@ export default function Elecciones2027() {
   }, [colegiosPublicos, busquedaColegio]);
 
   const colegioPublicoActivo = colegiosPublicos.find((colegio) => colegio.id === colegioSeleccionadoPublico) || null;
+  const colegiosKmlTerritoriales = useMemo(() => {
+    if (!colegiosKml || !circuitoMapaFiltro) return colegiosKml;
+    const nombresDelCircuito = new Set(
+      colegiosPublicos
+        .filter((colegio) => normalizarCodigoCircuito(String(colegio.circuito || '')) === circuitoMapaFiltro)
+        .flatMap((colegio) => [
+          normalizarNombreColegio(colegio.nombre),
+          normalizarNombreColegio(String(colegio.identificador_kml || colegio.nombre_normalizado || '')),
+        ])
+        .filter(Boolean),
+    );
+    return {
+      ...colegiosKml,
+      features: colegiosKml.features.filter((feature) =>
+        nombresDelCircuito.has(normalizarNombreColegio(String((feature.properties as any)?.nombre || ''))),
+      ),
+    };
+  }, [colegiosKml, colegiosPublicos, circuitoMapaFiltro]);
+  const colegiosDelFiltroTerritorial = useMemo(
+    () => colegiosPublicos
+      .filter((colegio) => !circuitoMapaFiltro || normalizarCodigoCircuito(String(colegio.circuito || '')) === circuitoMapaFiltro)
+      .slice()
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [colegiosPublicos, circuitoMapaFiltro],
+  );
   const mesasDelColegio = useMemo(
     () => mesasPublicas.filter((mesa) => mesa.colegio_id === colegioSeleccionadoPublico).sort((a, b) => a.numero - b.numero),
     [mesasPublicas, colegioSeleccionadoPublico],
@@ -3182,7 +3208,29 @@ export default function Elecciones2027() {
                   {muestraSelectorVistaConcejales&&<div className="e27-council-view-switch" role="group" aria-label="Vista de Concejales"><button type="button" aria-pressed={vistaConcejales==='escrutinio'} className={vistaConcejales==='escrutinio'?'is-active':''} onClick={()=>setVistaConcejales('escrutinio')}>Escrutinio</button><button type="button" aria-pressed={vistaConcejales==='composicion'} className={vistaConcejales==='composicion'?'is-active':''} onClick={()=>setVistaConcejales('composicion')}>Composición de bancas</button></div>}
                   <div className="e27-panel-heading"><div><span className="e27-kicker">{muestraHemicicloConcejales?'REPRESENTACIÓN DEL CONCEJO DELIBERANTE':mapaPrincipal==='mesas'?'CONSULTA POR ESTABLECIMIENTO':'VISUALIZACIÓN TERRITORIAL'}</span><h3>{muestraHemicicloConcejales?'Composición del Concejo · 24 bancas':mapaPrincipal==='municipio'?'Total Matanza':mapaPrincipal==='circuitos'?'Circuitos electorales':mapaPrincipal==='colegios'?'Colegios electorales':'Selección de mesas'}</h3><p>{muestraHemicicloConcejales?'12 bancas permanecen en la composición actual y 12 se renuevan en esta elección.':mapaPrincipal==='mesas'?'Seleccioná el circuito y el colegio para ver sus mesas.':'Elegí el nivel territorial que querés consultar.'}</p></div>{!muestraHemicicloConcejales&&mapaPrincipal!=='mesas'&&<span className="e27-map-label">LA MATANZA</span>}</div>
                   {!muestraHemicicloConcejales&&<div className="e27-dashboard-map-controls" role="group" aria-label="Nivel territorial">
-                    {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={mapaPrincipal===id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');}}>{label}</button>)}
+                    {([['municipio','Total Matanza'],['circuitos','Circuitos'],['colegios','Colegios'],['mesas','Mesas']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={mapaPrincipal===id} className={mapaPrincipal===id?'is-active':''} onClick={()=>{setMapaPrincipal(id);setMesaCircuitoFiltro('');setMesaColegioFiltro('');setMesaSeleccionadaPublica('');if(id==='municipio'){setCircuitoResultadoSeleccionado('');setCircuitoSeleccionado('');setCircuitoMapaFiltro('');setColegioSeleccionadoPublico('');setColegioPoligonoSeleccionado('');}if(id==='circuitos'){setCircuitoResultadoSeleccionado('');setCircuitoSeleccionado('');setColegioSeleccionadoPublico('');setColegioPoligonoSeleccionado('');}if(id==='colegios'){setCircuitoMapaFiltro('');setColegioSeleccionadoPublico('');setColegioPoligonoSeleccionado('');}}}>{label}</button>)}
+                  </div>}
+                  {!muestraHemicicloConcejales&&mapaPrincipal==='circuitos'&&<div className="e27-territory-selectors">
+                    <label className="e27-public-filter">Consultar circuito
+                      <select value={circuitoResultadoSeleccionado} onChange={e=>{const codigo=e.target.value;setCircuitoResultadoSeleccionado(codigo);setCircuitoSeleccionado(codigo);}}>
+                        <option value="">Total Matanza · todos los circuitos</option>
+                        {CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}
+                      </select>
+                    </label>
+                  </div>}
+                  {!muestraHemicicloConcejales&&mapaPrincipal==='colegios'&&<div className="e27-territory-selectors">
+                    <label className="e27-public-filter">Primero, seleccioná un circuito
+                      <select value={circuitoMapaFiltro} onChange={e=>{setCircuitoMapaFiltro(e.target.value);setColegioSeleccionadoPublico('');setColegioPoligonoSeleccionado('');setBusquedaColegio('');}}>
+                        <option value="">Total Matanza · todos los circuitos</option>
+                        {CIRCUITOS_ELECTORALES.map(c=>{const codigo=normalizarCodigoCircuito(c);return <option key={codigo} value={codigo}>{etiquetaCircuito(codigo)}</option>;})}
+                      </select>
+                    </label>
+                    <label className="e27-public-filter">Después, seleccioná un colegio
+                      <select value={colegioSeleccionadoPublico} onChange={e=>{const colegio=colegiosDelFiltroTerritorial.find(c=>c.id===e.target.value);if(colegio)seleccionarColegioPublico(colegio);else{setColegioSeleccionadoPublico('');setColegioPoligonoSeleccionado('');}}}>
+                        <option value="">Todos los colegios del ámbito</option>
+                        {colegiosDelFiltroTerritorial.map(colegio=><option key={colegio.id} value={colegio.id}>{colegio.nombre}</option>)}
+                      </select>
+                    </label>
                   </div>}
                   {muestraHemicicloConcejales ? <div className="e27-council-preview">
                     <div className="e27-seat-summary"><div><small>BANCAS TOTALES</small><strong>24</strong></div><div><small>BANCAS EN RENOVACIÓN</small><strong>12</strong></div><div><small>BANCAS QUE PERMANECEN</small><strong>12</strong></div></div>
@@ -3213,7 +3261,7 @@ export default function Elecciones2027() {
                   </div> : <>
                     {mapaPrincipal==='municipio'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaMunicipal data={municipio} color={panelPublico==='participacion'?'#d8f3df':colorGanadorEscrutinio}/></div>}
                     {mapaPrincipal==='circuitos'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaCircuitos data={circuitosGeo} valores={panelPublico==='participacion'?participacionCircuitos:resultadosCircuitosDashboard} modo={panelPublico==='participacion'?'participacion':'resultados'} selectedCircuit={circuitoResultadoSeleccionado} onSeleccionarCircuito={codigo=>{seleccionarCircuito(codigo);setMapaPrincipal('circuitos');}}/></div>}
-                    {mapaPrincipal==='colegios'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKml} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={nombre=>{seleccionarPoligonoColegio(nombre);setMapaPrincipal('colegios');}}/></div>}
+                    {mapaPrincipal==='colegios'&&<div className="e27-map-wrap e27-dashboard-map-wrap"><MapaColegios data={colegiosKmlTerritoriales} municipio={municipio} resultados={resultadosPorColegio} colegioSeleccionado={colegioPoligonoSeleccionado} onSeleccionar={nombre=>{seleccionarPoligonoColegio(nombre);setMapaPrincipal('colegios');}}/></div>}
                   </>}
                   {errorMunicipio&&<div className="e27-feedback e27-map-error">{errorMunicipio}</div>}
                 </section>
