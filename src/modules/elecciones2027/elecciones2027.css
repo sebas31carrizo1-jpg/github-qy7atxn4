@@ -5419,3 +5419,12 @@
 .e27-historico-chart-legend span{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#315b70}
 .e27-historico-chart-legend i{width:9px;height:9px;border-radius:50%;flex:none}
 @media(max-width:600px){.e27-historico-evolution{padding:11px}.e27-historico-evolution-chart{min-width:340px}.e27-historico-chart-legend{gap:8px 10px}.e27-historico-chart-legend span{font-size:9px}}
+
+.e27-comparativa-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.e27-comparativa-mode-switch button,.e27-historico-year-list button,.e27-historico-type-list button{border:1px solid #cbdfe7;background:#f3f8fa;color:#315b70;border-radius:999px;padding:11px 14px;font-weight:750;font-size:13px;cursor:pointer}
+.e27-comparativa-mode-switch button.is-active,.e27-historico-year-list button.is-active,.e27-historico-type-list button.is-active{background:#147f99;color:white;border-color:#147f99}
+.e27-historico-year-picker{padding:14px;border:1px solid #d6e7ed;border-radius:14px;background:#fbfdfe;display:flex;flex-direction:column;gap:12px}
+.e27-historico-year-picker>strong,.e27-historico-type-list>strong{display:block;font-size:11px;letter-spacing:.7px;color:#34778f}
+.e27-historico-year-list{display:flex;flex-wrap:wrap;gap:8px}.e27-historico-year-list button{min-width:64px}
+.e27-historico-type-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.e27-historico-type-list>strong{width:100%}
+@media(max-width:600px){.e27-comparativa-mode-switch{grid-template-columns:1fr}.e27-historico-year-list button{flex:1 0 25%}}
