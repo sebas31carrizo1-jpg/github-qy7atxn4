@@ -6609,3 +6609,71 @@ body,
   #root .e27-home-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   #root .e27-home-stats-note { grid-column: 1/-1 !important; }
 }
+
+
+/* === Ajuste de legibilidad + rayos de sol OLM === */
+#root .e27-home-hero-light {
+  position: relative !important;
+  background-color: #fbfdfe !important;
+  background-image:
+    radial-gradient(circle at 88% 48%, rgba(255, 222, 133, .22) 0 5%, transparent 5.2% 100%),
+    repeating-conic-gradient(from -7deg at 88% 48%,
+      rgba(232, 198, 111, .13) 0deg 2deg,
+      rgba(139, 190, 207, .11) 2deg 5deg,
+      transparent 5deg 13deg),
+    linear-gradient(135deg, #ffffff 0%, #f5fafc 65%, #f0f8f4 100%) !important;
+}
+#root .e27-home-hero-light::after {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.98) 0%,
+    rgba(255,255,255,.92) 55%,
+    rgba(255,255,255,.48) 100%) !important;
+  pointer-events: none !important;
+}
+#root .e27-home-hero-light .e27-home-hero-copy {
+  position: relative !important;
+  z-index: 6 !important;
+  opacity: 1 !important;
+}
+#root .e27-home-hero-light .olm-home-description {
+  color: #29495e !important;
+  -webkit-text-fill-color: #29495e !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+#root .e27-home-hero-light .olm-home-eyebrow,
+#root .e27-home-hero-light .e27-home-municipio,
+#root .e27-home-hero-light .olm-home-quickfacts {
+  opacity: 1 !important;
+  filter: none !important;
+}
+#root .e27-home-hero-light .olm-home-quickfacts {
+  color: #29495e !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .07 !important;
+}
+#root .e27-home-hero-light .olm-home-map-caption {
+  z-index: 1 !important;
+}
+@media (max-width: 620px) {
+  #root .e27-home-hero-light {
+    background-image:
+      radial-gradient(circle at 92% 17%, rgba(255, 222, 133, .20) 0 7%, transparent 7.2% 100%),
+      repeating-conic-gradient(from -8deg at 92% 17%,
+        rgba(232, 198, 111, .12) 0deg 2deg,
+        rgba(139, 190, 207, .10) 2deg 5deg,
+        transparent 5deg 13deg),
+      linear-gradient(145deg, #ffffff 0%, #f6fbfd 70%, #f0f8f4 100%) !important;
+  }
+  #root .e27-home-hero-light::after {
+    background: rgba(255,255,255,.72) !important;
+  }
+  #root .e27-home-hero-light .olm-home-description {
+    color: #29495e !important;
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+  }
+}
