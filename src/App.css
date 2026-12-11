@@ -6143,3 +6143,211 @@ body,
   .olm-home-map-caption strong { font-size:13px; }
   .olm-home-map-caption > span { display:none; }
 }
+
+
+
+/* === Preview portal claro: padrón nacional + escrutinio === */
+:root {
+  --olm-portal-bg: #f7fbfd;
+  --olm-portal-sky: #e5f2f8;
+  --olm-portal-sky-strong: #cfe7f1;
+  --olm-portal-mint: #e2f2ec;
+  --olm-portal-yellow: #fff1c7;
+  --olm-portal-ink: #496575;
+  --olm-portal-accent: #83b8ce;
+}
+#root .app,
+#root .contenido {
+  background: var(--olm-portal-bg) !important;
+}
+#root .encabezado {
+  background: rgba(255,255,255,.96) !important;
+  border-bottom: 1px solid #e4edf1 !important;
+  box-shadow: 0 3px 16px rgba(67,112,132,.04);
+}
+#root .marca-texto strong { color: #526e7d !important; }
+#root .marca-texto span { color: #83b8ce !important; }
+#root .boton-login-header,
+#root .boton-volver-header {
+  background: #e7f2f7 !important;
+  border: 1px solid #d5e7ef !important;
+  color: #55788a !important;
+  border-radius: 10px !important;
+  padding: 10px 15px !important;
+  font-weight: 750 !important;
+}
+#root .boton-login-header:hover,
+#root .boton-volver-header:hover {
+  background: #dcecf3 !important;
+  color: #3f687d !important;
+}
+#root .e27-home-hero-light {
+  min-height: 475px !important;
+  padding: 64px 58px !important;
+  border: 1px solid #dcebf1 !important;
+  border-radius: 0 0 25px 25px !important;
+  background: linear-gradient(118deg,#f2f9fc 0%,#e6f3f8 54%,#e4f2ed 100%) !important;
+  color: var(--olm-portal-ink) !important;
+  box-shadow: 0 12px 32px rgba(73,116,136,.07) !important;
+}
+#root .e27-home-hero-light::after {
+  background: linear-gradient(90deg,rgba(246,251,253,.97) 0%,rgba(239,248,251,.87) 54%,rgba(228,243,239,.42) 100%) !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  inset: 0 0 0 35% !important;
+  opacity: .38 !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop .leaflet-interactive {
+  stroke: #a9cbd9 !important;
+  fill: #b9dce9 !important;
+  fill-opacity: .24 !important;
+}
+#root .e27-home-hero-light .olm-home-eyebrow {
+  color: #779aaa !important;
+}
+#root .e27-home-hero-light .olm-federal-star {
+  color: #8a7740 !important;
+  background: var(--olm-portal-yellow) !important;
+  box-shadow: none !important;
+}
+#root .e27-home-hero-light h1,
+#root .e27-home-hero-light h1 span {
+  color: #5c7d8d !important;
+  -webkit-text-fill-color: #5c7d8d !important;
+  text-shadow: none !important;
+}
+#root .e27-home-hero-light h1 span {
+  color: #83b8a8 !important;
+  -webkit-text-fill-color: #83b8a8 !important;
+}
+#root .e27-home-hero-light .e27-home-municipio {
+  color: #69899a !important;
+  -webkit-text-fill-color: #69899a !important;
+}
+#root .e27-home-hero-light .olm-home-description {
+  color: #718b98 !important;
+}
+#root .e27-home-access-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+  width: min(100%,680px);
+  margin-top: 27px;
+}
+#root .e27-home-access-button {
+  min-width: 0 !important;
+  min-height: 82px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 15px 18px !important;
+  border: 1px solid #d6e8ef !important;
+  border-radius: 15px !important;
+  box-shadow: 0 7px 18px rgba(85,125,143,.08) !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+#root .e27-home-access-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(85,125,143,.13) !important;
+}
+#root .e27-home-access-button span {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#root .e27-home-access-button small {
+  color: #7c9aa8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+#root .e27-home-access-button strong {
+  color: #526f7e;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+#root .e27-home-access-button b {
+  color: #7399a9;
+  font-size: 22px;
+}
+#root .e27-home-access-escrutinio {
+  background: var(--olm-portal-sky) !important;
+  color: #526f7e !important;
+}
+#root .e27-home-access-padron {
+  background: var(--olm-portal-yellow) !important;
+  color: #6e684f !important;
+  border-color: #f0e4bd !important;
+}
+#root .e27-home-access-padron strong { color: #776d4d !important; }
+#root .e27-home-access-padron small { color: #99895d !important; }
+#root .e27-home-access-padron b { color: #a08d55 !important; }
+#root .e27-home-hero-light .olm-home-quickfacts {
+  color: #7a98a5 !important;
+}
+#root .e27-home-hero-light .olm-home-quickfacts i {
+  background: #a8cfc0 !important;
+}
+#root .olm-home-map-caption {
+  color: #7594a2 !important;
+  text-shadow: none !important;
+}
+#root .olm-home-federal-sun { color: #d5b85f !important; text-shadow: none !important; }
+#root .olm-home-map-caption > span { color: #829eaa !important; }
+#root .e27-home-section-heading h2,
+#root .e27-home-community-line b { color: #58798a !important; }
+#root .e27-home-section-label,
+#root .e27-home-tool-symbol,
+#root .e27-home-community-line span { color: #83b8a8 !important; }
+#root .e27-home-tool-card {
+  background: #fff !important;
+  border-color: #e1edf1 !important;
+  box-shadow: 0 5px 18px rgba(76,117,135,.04);
+}
+#root .e27-home-community-line { border-left-color: #f0d98f !important; }
+#root .e27-home-stats {
+  border-color: #e3edf0 !important;
+  box-shadow: 0 5px 18px rgba(76,117,135,.04);
+}
+#root .e27-home-stats > div > strong { color: #78a9b9 !important; }
+#root .e27-home-stats-note { background: #f3f8f7 !important; }
+#root .e27-home-stats-note b { background: #e1f0e9 !important; color: #6e9b89 !important; }
+@media(max-width:900px) {
+  #root .e27-home-hero-light { min-height: auto !important; padding: 48px 34px !important; }
+}
+@media(max-width:620px) {
+  #root .encabezado { min-height: 68px; padding-left: 16px !important; padding-right: 16px !important; margin-left: -16px !important; margin-right: -16px !important; }
+  #root .encabezado-derecha { gap: 7px !important; }
+  #root .estado-header { display: none !important; }
+  #root .boton-login-header { padding: 8px 10px !important; font-size: 10px !important; }
+  #root .e27-home-hero-light {
+    min-height: auto !important;
+    padding: 36px 20px 32px !important;
+    border-radius: 0 0 18px 18px !important;
+  }
+  #root .e27-home-hero-light::after {
+    background: linear-gradient(180deg,rgba(246,251,253,.97),rgba(239,248,251,.89)) !important;
+  }
+  #root .e27-home-hero-light .e27-home-map-backdrop {
+    inset: 0 !important;
+    opacity: .25 !important;
+  }
+  #root .e27-home-hero-light h1 { font-size: clamp(42px,11vw,58px) !important; letter-spacing: -2px !important; }
+  #root .e27-home-hero-light h1 span { display: block; }
+  #root .e27-home-hero-light .e27-home-municipio { font-size: 21px !important; margin: 14px 0 10px !important; }
+  #root .e27-home-hero-light .olm-home-description { font-size: 13px !important; max-width: 340px; }
+  #root .e27-home-access-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 21px; }
+  #root .e27-home-access-button { width: 100% !important; min-height: 74px !important; padding: 13px 15px !important; }
+  #root .e27-home-access-button strong { font-size: 16px; }
+  #root .e27-home-hero-light .olm-home-quickfacts { gap: 10px 14px !important; font-size: 9px !important; }
+  #root .olm-home-map-caption { display: none !important; }
+  #root .e27-home-section-heading { display: block !important; }
+  #root .e27-home-section-heading p { margin-top: 9px; }
+  #root .e27-home-tools-grid { grid-template-columns: 1fr !important; }
+  #root .e27-home-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #root .e27-home-stats-note { grid-column: 1/-1; }
+}
