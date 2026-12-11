@@ -6351,3 +6351,261 @@ body,
   #root .e27-home-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   #root .e27-home-stats-note { grid-column: 1/-1; }
 }
+
+
+/* =========================================================
+   PORTADA OLM — AJUSTE DE CONTRASTE Y LEGIBILIDAD
+   Basado en la referencia móvil aprobada · Preview 2027
+   ========================================================= */
+:root {
+  --olm-home-ink: #17344d;
+  --olm-home-muted: #496477;
+  --olm-home-blue: #dceef7;
+  --olm-home-green: #e2f1e9;
+  --olm-home-green-ink: #39745d;
+  --olm-home-yellow: #fff0bd;
+}
+#root .app,
+#root .contenido {
+  background: #f4f8fb !important;
+  color: var(--olm-home-ink) !important;
+}
+#root .encabezado {
+  min-height: 82px !important;
+  background: #fff !important;
+  border-bottom: 1px solid #dce7ed !important;
+  box-shadow: 0 3px 15px rgba(25, 57, 78, .07) !important;
+}
+#root .logo {
+  background: #fff !important;
+  border: 2px solid #e4bd48 !important;
+  border-radius: 9px !important;
+  color: #24516b !important;
+  box-shadow: none !important;
+}
+#root .marca-texto strong {
+  color: #173b55 !important;
+  font-size: 14px !important;
+  letter-spacing: 1.25px !important;
+}
+#root .marca-texto span {
+  color: #6599aa !important;
+  font-size: 11px !important;
+  letter-spacing: 2.4px !important;
+}
+#root .boton-login-header,
+#root .boton-volver-header {
+  background: #e7f1f7 !important;
+  border: 1px solid #d3e3ec !important;
+  color: #34596f !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+#root .e27-home-hero-light {
+  min-height: 0 !important;
+  margin: 28px 0 34px !important;
+  padding: clamp(30px, 5vw, 58px) !important;
+  border: 1px solid #dce8ed !important;
+  border-radius: 24px !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f7fbfd 66%, #f0f7f3 100%) !important;
+  color: var(--olm-home-ink) !important;
+  box-shadow: 0 12px 30px rgba(38, 76, 96, .09) !important;
+}
+#root .e27-home-hero-light::after {
+  background: linear-gradient(90deg, rgba(255,255,255,.99) 0%, rgba(255,255,255,.96) 66%, rgba(244,250,247,.86) 100%) !important;
+  opacity: 1 !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  inset: 0 0 0 42% !important;
+  opacity: .13 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+#root .e27-home-hero-light .olm-home-eyebrow {
+  color: #54788a !important;
+  font-weight: 850 !important;
+  letter-spacing: 2px !important;
+}
+#root .e27-home-hero-light .olm-federal-star {
+  color: #8a681d !important;
+  background: #fff1c4 !important;
+}
+#root .e27-home-hero-light h1 {
+  color: #17344d !important;
+  -webkit-text-fill-color: #17344d !important;
+  text-shadow: none !important;
+  font-size: clamp(46px, 6.5vw, 76px) !important;
+  line-height: .99 !important;
+  letter-spacing: -2.8px !important;
+  font-weight: 800 !important;
+}
+#root .e27-home-hero-light h1 span {
+  color: #4d9278 !important;
+  -webkit-text-fill-color: #4d9278 !important;
+}
+#root .e27-home-hero-light .e27-home-municipio {
+  color: #294f68 !important;
+  -webkit-text-fill-color: #294f68 !important;
+  font-size: clamp(21px, 2.6vw, 29px) !important;
+  font-weight: 800 !important;
+}
+#root .e27-home-hero-light .olm-home-description {
+  color: #405d70 !important;
+  opacity: 1 !important;
+  max-width: 660px !important;
+  font-size: 16px !important;
+  line-height: 1.65 !important;
+  font-weight: 500 !important;
+}
+#root .e27-home-access-grid {
+  width: min(100%, 760px) !important;
+  gap: 14px !important;
+  margin-top: 28px !important;
+}
+#root .e27-home-access-button {
+  min-height: 88px !important;
+  padding: 17px 20px !important;
+  border-radius: 18px !important;
+  border: 1px solid #d4e4eb !important;
+  box-shadow: 0 5px 15px rgba(40, 75, 93, .07) !important;
+}
+#root .e27-home-access-button small {
+  color: #426276 !important;
+  font-size: 10px !important;
+  letter-spacing: .9px !important;
+  font-weight: 850 !important;
+}
+#root .e27-home-access-button strong {
+  color: #173c56 !important;
+  font-size: 19px !important;
+  font-weight: 850 !important;
+}
+#root .e27-home-access-button b {
+  color: #315f78 !important;
+  font-size: 25px !important;
+}
+#root .e27-home-access-escrutinio {
+  background: #dceefa !important;
+  border-color: #c5dfed !important;
+}
+#root .e27-home-access-padron {
+  background: #fff0bd !important;
+  border-color: #efdfa7 !important;
+}
+#root .e27-home-access-padron small { color: #705b2e !important; }
+#root .e27-home-access-padron strong { color: #493b20 !important; }
+#root .e27-home-access-padron b { color: #80672f !important; }
+#root .e27-home-hero-light .olm-home-quickfacts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px 20px !important;
+  margin-top: 25px !important;
+  color: #3f6172 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+#root .e27-home-hero-light .olm-home-quickfacts i {
+  background: #72ae91 !important;
+  width: 9px !important;
+  height: 9px !important;
+}
+#root .e27-home-section {
+  margin: 0 0 30px !important;
+}
+#root .e27-home-section-heading h2 {
+  color: #173b55 !important;
+  font-size: clamp(25px, 3vw, 36px) !important;
+  line-height: 1.15 !important;
+}
+#root .e27-home-section-heading p {
+  color: #496477 !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+}
+#root .e27-home-section-label,
+#root .e27-home-tool-card small {
+  color: #548a76 !important;
+  font-weight: 850 !important;
+}
+#root .e27-home-tool-card {
+  background: #fff !important;
+  border: 1px solid #dce8ed !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 16px rgba(38, 76, 96, .05) !important;
+}
+#root .e27-home-tool-card strong { color: #24485f !important; }
+#root .e27-home-tool-card p { color: #526b7b !important; }
+#root .e27-home-community-line b { color: #315f78 !important; }
+#root .e27-home-community-line span { color: #548a76 !important; }
+#root .e27-home-stats {
+  background: #fff !important;
+  border: 1px solid #dce8ed !important;
+  border-radius: 18px !important;
+}
+#root .e27-home-stats > div > span,
+#root .e27-home-stats > div > small { color: #526b7b !important; }
+#root .e27-home-stats > div > strong { color: #315f78 !important; }
+@media (max-width: 900px) {
+  #root .e27-home-hero-light { padding: 36px 28px !important; }
+}
+@media (max-width: 620px) {
+  #root .encabezado {
+    min-height: 72px !important;
+    padding: 0 14px !important;
+    margin: 0 -13px !important;
+  }
+  #root .logo { width: 46px !important; height: 46px !important; }
+  #root .marca { gap: 9px !important; }
+  #root .marca-texto strong { font-size: 11px !important; letter-spacing: .8px !important; }
+  #root .marca-texto span { font-size: 9px !important; letter-spacing: 1.8px !important; }
+  #root .boton-login-header { padding: 9px 11px !important; font-size: 10px !important; }
+  #root .e27-home-hero-light {
+    margin: 16px 0 27px !important;
+    padding: 28px 20px 25px !important;
+    border-radius: 20px !important;
+  }
+  #root .e27-home-hero-light::after {
+    background: rgba(255,255,255,.94) !important;
+  }
+  #root .e27-home-hero-light .e27-home-map-backdrop {
+    inset: 0 !important;
+    opacity: .08 !important;
+  }
+  #root .e27-home-hero-light h1 {
+    font-size: clamp(42px, 11.5vw, 54px) !important;
+    letter-spacing: -2px !important;
+    line-height: 1 !important;
+  }
+  #root .e27-home-hero-light .e27-home-municipio {
+    font-size: 21px !important;
+    margin: 13px 0 9px !important;
+  }
+  #root .e27-home-hero-light .olm-home-description {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    max-width: none !important;
+    color: #405d70 !important;
+  }
+  #root .e27-home-access-grid {
+    grid-template-columns: 1fr !important;
+    gap: 11px !important;
+    margin-top: 21px !important;
+  }
+  #root .e27-home-access-button {
+    min-height: 76px !important;
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+  }
+  #root .e27-home-access-button strong { font-size: 17px !important; }
+  #root .e27-home-hero-light .olm-home-quickfacts {
+    display: flex !important;
+    gap: 10px 14px !important;
+    margin-top: 19px !important;
+    font-size: 10px !important;
+  }
+  #root .e27-home-section-heading { display: block !important; }
+  #root .e27-home-section-heading p { margin-top: 10px !important; font-size: 14px !important; }
+  #root .e27-home-tools-grid { grid-template-columns: 1fr !important; }
+  #root .e27-home-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #root .e27-home-stats-note { grid-column: 1/-1 !important; }
+}
