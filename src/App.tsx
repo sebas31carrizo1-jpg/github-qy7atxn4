@@ -160,6 +160,9 @@ function App() {
     setMostrarLogin(false);
     setPasswordLogin('');
     setCargandoLogin(false);
+    // El acceso superior abre el módulo electoral con los permisos de la cuenta.
+    setSeccion('Escrutinio 2027');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const restablecerPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1162,6 +1165,14 @@ function App() {
                 : 'Conexión pendiente'}
             </span>
 
+            <button
+              type="button"
+              className="boton-login-header"
+              onClick={() => setMostrarLogin(true)}
+            >
+              Administración
+            </button>
+
             {seccion !== 'Inicio' && (
               <button
                 className="boton-volver-header"
@@ -1206,16 +1217,32 @@ function App() {
               )}
               <div className="e27-home-hero-copy">
                 <div className="olm-home-eyebrow"><span className="olm-federal-star">✦</span> OBSERVATORIO ELECTORAL · LA MATANZA</div>
-                <h1>La Matanza <span>DECIDE</span></h1>
-                <div className="e27-home-municipio">Escrutinio provisorio 2027</div>
-                <p className="olm-home-description">Datos, participación y resultados electorales de nuestro distrito.</p>
-                <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>
-                  INGRESAR AL ESCRUTINIO <b>→</b>
-                </button>
+                <h1>Observatorio <span>Electoral</span></h1>
+                <div className="e27-home-municipio">Ciclo electoral 2027</div>
+                <p className="olm-home-description">Información electoral, organización territorial y herramientas para seguir el proceso democrático de nuestro distrito.</p>
+                <div className="e27-home-access-grid">
+                  <button
+                    type="button"
+                    className="e27-home-primary e27-home-access-button e27-home-access-escrutinio"
+                    onClick={() => irASeccion('Escrutinio 2027')}
+                  >
+                    <span><small>RESULTADOS Y PARTICIPACIÓN</small><strong>Escrutinio 2027</strong></span>
+                    <b>→</b>
+                  </button>
+                  <a
+                    className="e27-home-primary e27-home-access-button e27-home-access-padron"
+                    href="https://www.padron.gob.ar/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span><small>JUSTICIA NACIONAL ELECTORAL</small><strong>Padrón Electoral 2027</strong></span>
+                    <b>↗</b>
+                  </a>
+                </div>
                 <div className="olm-home-quickfacts">
                   <span><i /> 25 circuitos</span>
-                  <span><i /> Participación</span>
-                  <span><i /> Resultados</span>
+                  <span><i /> Padrón nacional</span>
+                  <span><i /> Escrutinio en tiempo real</span>
                 </div>
               </div>
               <div className="olm-home-map-caption" aria-hidden="true">
@@ -1240,8 +1267,8 @@ function App() {
 
             <section className="e27-home-stats">
               <div><span>COBERTURA TERRITORIAL</span><strong>25</strong><small>Circuitos electorales</small></div>
-              <div><span>PADRÓN DE REFERENCIA</span><strong>1.056.920</strong><small>Personas habilitadas para votar</small></div>
-              <div><span>PRÓXIMO CICLO</span><strong>2027</strong><small>Elecciones municipales y provinciales</small></div>
+              <div><span>HERRAMIENTAS</span><strong>02</strong><small>Padrón nacional y escrutinio</small></div>
+              <div><span>CICLO ELECTORAL</span><strong>2027</strong><small>Información y seguimiento</small></div>
               <div className="e27-home-stats-note"><b>OLM</b><p>Observatorio La Matanza<br />Información pública para conocer y comprender el proceso electoral.</p></div>
             </section>
           </>
