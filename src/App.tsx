@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import './App.css';
 import { supabase } from './lib/supabase';
 import Elecciones2027 from './modules/elecciones2027/Elecciones2027';
+import SeguridadInforme from './modules/seguridad/SeguridadInforme';
 
 function AjustarMapa({ data }: { data: any }) {
   const map = useMap();
@@ -1265,6 +1266,8 @@ function App() {
               <div className="e27-home-stats-note"><b>OLM</b><p>Observatorio La Matanza<br />Información pública para conocer y comprender el proceso electoral.</p></div>
             </section>
           </>
+        ) : seccion === 'Seguridad' ? (
+          <SeguridadInforme onBack={() => irASeccion('Inicio')} />
         ) : seccion === 'Datos La Matanza' ? (
           <section className="olm-datos-hub">
             <div className="olm-datos-hub-heading">
