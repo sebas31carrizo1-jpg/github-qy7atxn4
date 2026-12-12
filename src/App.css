@@ -6143,3 +6143,44 @@ body,
   .olm-home-map-caption strong { font-size:13px; }
   .olm-home-map-caption > span { display:none; }
 }
+
+
+/* Accesos institucionales: botones principales y administración */
+.boton-administracion-superior {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:42px; padding:10px 17px; border:1px solid #b9dce7; border-radius:999px;
+  background:#fff; color:#286b84; font-size:12px; font-weight:800; cursor:pointer;
+  box-shadow:0 4px 12px rgba(37,103,127,.07); transition:background .2s,transform .2s;
+}
+.boton-administracion-superior:hover { background:#e9f7f8; transform:translateY(-1px); }
+.boton-administracion-superior span { font-size:17px; line-height:1; }
+.olm-home-access {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;
+  width:min(100%,680px); margin-top:26px;
+}
+.e27-home-hero-light .olm-home-access .e27-home-primary {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  width:100%; min-width:0; min-height:82px; padding:15px 20px;
+  border-radius:14px; text-align:left; text-decoration:none; cursor:pointer;
+  box-shadow:0 8px 20px rgba(35,92,115,.12);
+}
+.olm-home-access .e27-home-primary span { display:flex; flex-direction:column; gap:5px; }
+.olm-home-access .e27-home-primary small { font-size:9px; letter-spacing:1.1px; font-weight:800; opacity:.78; }
+.olm-home-access .e27-home-primary strong { font-size:17px; font-weight:900; letter-spacing:0; }
+.e27-home-hero-light .olm-home-access .olm-access-escrutinio {
+  background:#fff !important; color:#286d89 !important; border:1px solid #b9dce7;
+}
+.e27-home-hero-light .olm-home-access .olm-access-padron {
+  background:#dff2e9 !important; color:#286b5a !important; border:1px solid #b8dfce;
+}
+.e27-home-hero-light .olm-home-access .olm-access-padron:hover { background:#ccebdc !important; }
+.e27-home-hero-light .olm-home-access .olm-access-escrutinio:hover { background:#eaf7fb !important; }
+.e27-home-hero-light .olm-home-access .e27-home-primary b { font-size:23px; }
+@media(max-width:620px) {
+  .boton-administracion-superior { min-height:38px; padding:8px 12px; font-size:10px; }
+  .encabezado-derecha { gap:8px; }
+  .estado-header { display:none; }
+  .olm-home-access { grid-template-columns:1fr; gap:10px; margin-top:20px; }
+  .e27-home-hero-light .olm-home-access .e27-home-primary { min-height:68px; padding:13px 17px; }
+  .olm-home-access .e27-home-primary strong { font-size:16px; }
+}
