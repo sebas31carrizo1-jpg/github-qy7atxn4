@@ -1151,7 +1151,9 @@ function App() {
           </button>
 
           <div className="encabezado-derecha">
-
+            <button className="boton-administracion-superior" onClick={() => setMostrarLogin(true)}>
+              <span aria-hidden="true">⌑</span> Administración
+            </button>
             <span className="estado-header">
               <i className={`estado-punto ${estadoSupabase}`} />
 
@@ -1209,9 +1211,14 @@ function App() {
                 <h1>La Matanza <span>DECIDE</span></h1>
                 <div className="e27-home-municipio">Escrutinio provisorio 2027</div>
                 <p className="olm-home-description">Datos, participación y resultados electorales de nuestro distrito.</p>
-                <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>
-                  INGRESAR AL ESCRUTINIO <b>→</b>
-                </button>
+                <div className="olm-home-access">
+                  <button className="e27-home-primary olm-access-escrutinio" onClick={() => irASeccion('Escrutinio 2027')}>
+                    <span><small>CONSULTA ELECTORAL</small><strong>Escrutinio</strong></span><b>→</b>
+                  </button>
+                  <a className="e27-home-primary olm-access-padron" href="https://www.padron.gob.ar/" target="_blank" rel="noopener noreferrer">
+                    <span><small>CONSULTA OFICIAL</small><strong>Padrón electoral</strong></span><b>↗</b>
+                  </a>
+                </div>
                 <div className="olm-home-quickfacts">
                   <span><i /> 25 circuitos</span>
                   <span><i /> Participación</span>
