@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import './SeguridadInforme.css';
 
 type Dato = { label: string; value: number; color?: string };
 type Slide = { page: number; title: string; question?: string; note?: string; data?: Dato[]; group?: string; kind?: 'bars' | 'stacked' | 'scatter' | 'intro' | 'profile'; sourcePage?: number };
