@@ -1232,6 +1232,19 @@ function App() {
               </div>
             </section>
 
+            <section className="olm-info-matanza-card">
+              <div className="olm-info-matanza-copy">
+                <span className="olm-info-kicker">OBSERVATORIO · LA MATANZA</span>
+                <h2>Información sobre La Matanza</h2>
+                <p>Conocé las principales dimensiones de nuestro distrito y accedé a información de interés para la comunidad.</p>
+              </div>
+              <button type="button" className="olm-info-seguridad-button" onClick={() => irASeccion('Seguridad')}>
+                <span className="olm-info-security-icon" aria-hidden="true">⌂</span>
+                Seguridad
+                <b aria-hidden="true">→</b>
+              </button>
+            </section>
+
             <section className="e27-home-section">
               <div className="e27-home-section-heading">
                 <div><span className="e27-home-section-label">OBSERVATORIO ELECTORAL</span><h2>La elección se sigue en todo el territorio.</h2></div>
