@@ -80,3 +80,40 @@
 .seg-total-positive,.seg-total-negative,.seg-total-balance{font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
 .seg-total-positive{color:#159b79}.seg-total-negative{color:#c32645}.seg-total-balance{color:#526c75}
 @media(max-width:720px){.seg-eval-head{display:none}.seg-eval-row{grid-template-columns:minmax(0,1fr) repeat(3,48px);gap:5px;padding:10px 0}.seg-eval-row>b{grid-column:1/-1;font-size:12px}.seg-eval-row .seg-stack{grid-column:1/-1;grid-row:2;height:16px}.seg-eval-row .seg-total-positive,.seg-eval-row .seg-total-negative,.seg-eval-row .seg-total-balance{grid-row:3;font-size:11px}.seg-eval-row .seg-total-positive:before{content:'+';font-size:9px;display:block;color:#789}.seg-eval-row .seg-total-negative:before{content:'−';font-size:9px;display:block;color:#789}.seg-eval-row .seg-total-balance:before{content:'<> ';font-size:9px;display:block;color:#789}}
+
+/* Filmina 03: leyenda legible, totales rotulados y columnas apiladas */
+.seg-eval-legend{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px 16px;flex-wrap:wrap;margin:0 0 18px;padding:8px 0 14px}
+.seg-eval-legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;line-height:1.35}
+.seg-eval-legend i{width:12px;height:12px;min-width:12px;border-radius:50%;display:inline-block}
+.seg-eval-head{grid-template-columns:minmax(145px,205px) minmax(120px,1fr) 62px 62px 62px;gap:8px}
+.seg-eval-row{grid-template-columns:minmax(145px,205px) minmax(120px,1fr) 62px 62px 62px;gap:8px}
+.seg-eval-row .seg-stack{height:20px;display:flex;overflow:hidden;border-radius:5px}
+.seg-eval-row .seg-stack i{display:block;height:100%;min-width:0}
+.seg-total-positive,.seg-total-negative,.seg-total-balance{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:850}
+.seg-total-positive small,.seg-total-negative small,.seg-total-balance small{font-size:10px;font-weight:900}
+.seg-total-positive{color:#159b79}.seg-total-negative{color:#c32645}.seg-total-balance{color:#526c75}
+.seg-eval-footnote{display:block;margin-top:15px;color:#71868d;font-size:11px;line-height:1.5}
+.seg-eval-columns{display:flex;align-items:stretch;gap:12px;overflow-x:auto;padding:12px 4px 14px;scroll-snap-type:x proximity}
+.seg-eval-column{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;gap:9px;scroll-snap-align:start}
+.seg-eval-column-bar{height:220px;width:42px;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:7px;background:#eef2f3;box-shadow:inset 0 0 0 1px #e0e8e9}
+.seg-eval-column-bar i{display:block;width:100%;min-height:0}
+.seg-eval-column>b{font-size:10px;line-height:1.25;text-align:center;color:#526c75;min-height:38px}
+.seg-eval-column-totals{display:flex;flex-direction:column;gap:4px;width:100%;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.seg-eval-column-totals span{text-align:center;padding:4px 2px;border-radius:5px;background:#f4f8f8}
+.seg-eval-column-totals span:first-child{color:#159b79}.seg-eval-column-totals span:nth-child(2){color:#c32645}.seg-eval-column-totals span:nth-child(3){color:#526c75}
+@media(max-width:720px){
+ .seg-eval-legend{gap:9px 12px;padding:6px 0 13px}
+ .seg-eval-legend span{font-size:10px}
+ .seg-eval-head{display:none!important}
+ .seg-eval-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:11px 0}
+ .seg-eval-row>b{grid-column:1/-1;font-size:12px;line-height:1.3}
+ .seg-eval-row .seg-stack{grid-column:1/-1;grid-row:2;height:17px}
+ .seg-eval-row .seg-total-positive,.seg-eval-row .seg-total-negative,.seg-eval-row .seg-total-balance{grid-row:3;display:flex;flex-direction:column;gap:1px;font-size:12px;padding:4px 2px;border-radius:6px;background:#f5f8f8}
+ .seg-eval-row .seg-total-positive:before{content:'POSITIVA';font-size:8px;letter-spacing:.4px;color:#789}
+ .seg-eval-row .seg-total-negative:before{content:'NEGATIVA';font-size:8px;letter-spacing:.4px;color:#789}
+ .seg-eval-row .seg-total-balance:before{content:'BALANCE';font-size:8px;letter-spacing:.4px;color:#789}
+ .seg-eval-row .seg-total-positive small,.seg-eval-row .seg-total-negative small,.seg-eval-row .seg-total-balance small{display:none}
+ .seg-eval-columns{gap:9px}
+ .seg-eval-column{flex-basis:72px}
+ .seg-eval-column-bar{height:190px;width:38px}
+}
