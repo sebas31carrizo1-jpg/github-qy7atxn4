@@ -1117,14 +1117,19 @@ export default function Elecciones2027() {
       setMensaje('Ese colegio ya tiene otra mesa con ese número. Corregí la numeración antes de guardar.'); return;
     }
     setEliminandoElemento(mesaId);
+    setMensaje('');
     try {
-      const { error } = await supabase.from('elecciones_mesas').update({ numero, electores_habilitados: electores }).eq('id', mesaId);
+      const { data, error } = await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios', {
+        body: { action: 'actualizar_datos_mesa', mesa_id: mesaId, numero, electores_habilitados: electores },
+      });
       if (error) throw error;
-      setMensaje('Se actualizaron el número de mesa y los electores habilitados.');
+      if (!data?.success) throw new Error(data?.error || 'No se pudo guardar la mesa.');
+      setMensaje(data.mensaje || 'Se actualizaron el número de mesa y los electores habilitados.');
       setMesaDirectorioEditandoId(null);
       await Promise.all([cargarColegiosMesasAdmin(), cargarPublico(true)]);
-    } catch (err) { setMensaje(err instanceof Error ? err.message : 'No se pudo editar la mesa.'); }
-    finally { setEliminandoElemento(null); }
+    } catch (err) {
+      setMensaje(await textoErrorFuncion(err, 'No se pudo editar la mesa.'));
+    } finally { setEliminandoElemento(null); }
   };
 
   const cambiarEstadoMesaDirectorio = async (mesa: {id:string;numero:number;activo:boolean}) => {
