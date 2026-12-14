@@ -905,6 +905,10 @@ export default function Elecciones2027() {
   const [busquedaColegios, setBusquedaColegios] = useState('');
   const [cargandoUsuariosAdmin, setCargandoUsuariosAdmin] = useState(false);
   const [usuarioPasswordEditando, setUsuarioPasswordEditando] = useState<string | null>(null);
+  const [usuarioDatosEditando, setUsuarioDatosEditando] = useState<string | null>(null);
+  const [nombreUsuarioEditado, setNombreUsuarioEditado] = useState('');
+  const [emailUsuarioEditado, setEmailUsuarioEditado] = useState('');
+  const [guardandoDatosUsuario, setGuardandoDatosUsuario] = useState<string | null>(null);
   const [nuevaPasswordUsuario, setNuevaPasswordUsuario] = useState('');
   const [confirmarNuevaPasswordUsuario, setConfirmarNuevaPasswordUsuario] = useState('');
   const [guardandoPasswordUsuario, setGuardandoPasswordUsuario] = useState<string | null>(null);
@@ -1199,6 +1203,35 @@ export default function Elecciones2027() {
       setMensaje(await textoErrorFuncion(err, 'No se pudo cambiar la contraseña.'));
     } finally {
       setGuardandoPasswordUsuario(null);
+    }
+  };
+
+  const guardarDatosResponsable = async (userId: string) => {
+    const nombre = nombreUsuarioEditado.trim().replace(/\\s+/g, ' ');
+    const email = emailUsuarioEditado.trim().toLowerCase();
+    if (nombre.length < 2 || nombre.length > 120) {
+      setMensaje('El nombre debe tener entre 2 y 120 caracteres.');
+      return;
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      setMensaje('Ingresá un correo electrónico válido.');
+      return;
+    }
+    setGuardandoDatosUsuario(userId);
+    setMensaje('');
+    try {
+      const { data, error } = await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios', {
+        body: { action: 'actualizar_datos_responsable', user_id: userId, nombre, email },
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.success) throw new Error(data?.error || 'No se pudieron actualizar los datos del responsable.');
+      setUsuariosAdmin((actuales) => actuales.map((u) => u.user_id === userId ? { ...u, nombre, email } : u));
+      setUsuarioDatosEditando(null);
+      setMensaje(data.mensaje || 'Se actualizaron los datos del responsable.');
+    } catch (err) {
+      setMensaje(await textoErrorFuncion(err, 'No se pudieron actualizar los datos del responsable.'));
+    } finally {
+      setGuardandoDatosUsuario(null);
     }
   };
 
@@ -4433,6 +4466,13 @@ export default function Elecciones2027() {
                                 <span className={`e27-user-status ${usuario.activo ? 'is-active' : 'is-inactive'}`}>{usuario.activo ? 'Activo' : 'Inactivo'}</span>
                               </div>
                               <div className="e27-user-actions-row">
+                                <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {
+                                  const abrir = usuarioDatosEditando !== usuario.user_id;
+                                  setUsuarioDatosEditando(abrir ? usuario.user_id : null);
+                                  setNombreUsuarioEditado(usuario.nombre || '');
+                                  setEmailUsuarioEditado(usuario.email || '');
+                                  setMensaje('');
+                                }}>✎ Modificar datos</button>
                                 <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setUsuarioPasswordEditando(usuarioPasswordEditando === usuario.user_id ? null : usuario.user_id); setNuevaPasswordUsuario(''); setConfirmarNuevaPasswordUsuario(''); setMensaje(''); }}>♧ Cambiar contraseña</button>
                                 <button
                                   type="button"
@@ -4444,18 +4484,29 @@ export default function Elecciones2027() {
                                   }}
                                 >Eliminar responsable</button>
                               </div>
+                              {usuarioDatosEditando === usuario.user_id && (
+                                <form className="e27-user-edit-form" onSubmit={(e) => { e.preventDefault(); void guardarDatosResponsable(usuario.user_id); }}>
+                                  <div className="e27-user-edit-grid">
+                                    <label>Nombre y apellido
+                                      <input type="text" value={nombreUsuarioEditado} onChange={(e) => setNombreUsuarioEditado(e.target.value)} minLength={2} maxLength={120} autoComplete="name" required />
+                                    </label>
+                                    <label>Correo electrónico de acceso
+                                      <input type="email" value={emailUsuarioEditado} onChange={(e) => setEmailUsuarioEditado(e.target.value)} maxLength={254} autoComplete="email" required />
+                                    </label>
+                                  </div>
+                                  <div className="e27-user-edit-buttons">
+                                    <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setUsuarioDatosEditando(null)}>Cancelar</button>
+                                    <button type="submit" className="e27-white-button" disabled={guardandoDatosUsuario === usuario.user_id}>{guardandoDatosUsuario === usuario.user_id ? 'Guardando…' : 'Guardar datos'}</button>
+                                  </div>
+                                </form>
+                              )}
                               {usuarioEliminarConfirmando === usuario.user_id && (
                                 <div className="e27-delete-confirm-panel">
                                   <strong>Eliminar definitivamente a {usuario.nombre || usuario.email}</strong>
                                   <p>Se borrará su cuenta de acceso y sus reportes de participación y escrutinio. Los colegios y las mesas no se eliminan. Los reportes cargados por otras personas se conservan.</p>
                                   <p>Esta acción no se puede deshacer. Para confirmar, escribí <b>ELIMINAR CUENTA</b>.</p>
                                   <label>Confirmación
-                                    <input
-                                      value={confirmacionEliminarUsuario}
-                                      onChange={(e) => setConfirmacionEliminarUsuario(e.target.value)}
-                                      autoComplete="off"
-                                      placeholder="ELIMINAR CUENTA"
-                                    />
+                                    <input value={confirmacionEliminarUsuario} onChange={(e) => setConfirmacionEliminarUsuario(e.target.value)} autoComplete="off" placeholder="ELIMINAR CUENTA" />
                                   </label>
                                   <div className="e27-delete-confirm-actions">
                                     <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setUsuarioEliminarConfirmando(null); setConfirmacionEliminarUsuario(''); }}>Cancelar</button>
