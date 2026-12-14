@@ -6229,3 +6229,32 @@ body,
 @media(max-width:620px) {
  #root .marca .logo {width:46px !important;height:46px !important}
 }
+
+/* Logo: escala legible y placa blanca para integrar el PNG en el encabezado celeste */
+#root .marca .logo {
+  display:block !important;
+  width:78px !important;
+  height:78px !important;
+  object-fit:contain !important;
+  padding:5px !important;
+  background:#fff !important;
+  border:1px solid rgba(28,76,105,.10) !important;
+  border-radius:14px !important;
+  image-rendering:auto !important;
+  flex:0 0 78px !important;
+}
+#root .login-logo {
+  display:block !important;
+  width:96px !important;
+  height:96px !important;
+  object-fit:contain !important;
+  padding:6px !important;
+  margin:0 auto 18px !important;
+  background:#fff !important;
+  border:1px solid rgba(28,76,105,.10) !important;
+  border-radius:18px !important;
+  image-rendering:auto !important;
+}
+@media(max-width:620px) {
+  #root .marca .logo {width:68px !important;height:68px !important;flex-basis:68px !important}
+}
