@@ -4148,53 +4148,100 @@ export default function Elecciones2027() {
             <div className="e27-admin-area">
               {seccionAdmin === 'inicio' ? (
                 <>
-                  <section className="e27-admin-dashboard">
-                    <div className="e27-admin-dashboard-heading">
-                      <div><span className="e27-kicker">ADMINISTRACIÓN CENTRAL</span><h2>Centro de operaciones</h2><p>Gestioná la estructura electoral y el seguimiento de las Elecciones 2027.</p></div>
-                      <span className="e27-admin-dashboard-tag">PANEL ADMINISTRADOR</span>
+                  <section className="e27-admin-dashboard e27-operations-dashboard">
+                    <div className="e27-admin-dashboard-heading e27-operations-heading">
+                      <div><span className="e27-kicker">ADMINISTRACIÓN CENTRAL</span><h2>Panel de Administración</h2><p>Gestión integral del escrutinio – La Matanza</p></div>
+                      <div className="e27-operations-heading-right"><span className="e27-election-active"><small>Elección activa</small><strong>Generales 2027</strong><em>● En preparación</em></span><span className="e27-admin-dashboard-tag">PANEL ADMINISTRADOR</span></div>
                     </div>
-                    <div className="e27-admin-workspace">
-                      <nav className="e27-admin-sidebar" aria-label="Menú de administración">
+                    <div className="e27-admin-workspace e27-operations-workspace">
+                      <nav className="e27-admin-sidebar e27-operations-sidebar" aria-label="Menú de administración">
+                        <div className="e27-operations-brand"><strong>Observatorio<br/>La Matanza</strong><small>Centro de Operaciones Electoral</small></div>
                         <span className="e27-admin-sidebar-label">GESTIÓN ELECTORAL</span>
-                        <button type="button" className="is-current" onClick={() => setSeccionAdmin('inicio')}><span>⌂</span><strong>Resumen</strong></button>
-                        <button type="button" onClick={() => setSeccionAdmin('responsables')}><span>♙</span><strong>Responsables</strong></button>
-                        <button type="button" onClick={() => setSeccionAdmin('usuarios')}><span>♧</span><strong>Administrar usuarios</strong></button>
-                        <button type="button" onClick={() => setSeccionAdmin('colegios')}><span>⌂</span><strong>Establecimientos</strong></button>
-                        <button type="button" onClick={() => { setPestanaColegiosMesas('colegios'); setBusquedaDirectorioAdmin(''); setFiltroCircuitoMesasAdmin(''); setFiltroColegioMesasAdmin(''); setSeccionAdmin('colegios-mesas'); }}><span>▦</span><strong>Colegios y mesas</strong></button>
-                        <button type="button" onClick={() => setSeccionAdmin('partidos')}><span>◈</span><strong>Partidos políticos</strong></button>
-                        <button type="button" onClick={() => { setSeccionAdmin('escrutinio'); setPestanaEscrutinio('carga'); }}><span>▤</span><strong>Registro de escrutinio</strong></button>
+                        <button type="button" className="is-current" onClick={() => setSeccionAdmin('inicio')}><span>⌂</span><strong>Inicio / Resumen</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('partidos')}><span>▱</span><strong>Partidos y Listas</strong><b>›</b></button>
+                        <button type="button" onClick={() => setSeccionAdmin('usuarios')}><span>♙</span><strong>Usuarios y Roles</strong><b>›</b></button>
+                        <button type="button" onClick={() => setSeccionAdmin('colegios-mesas')}><span>▦</span><strong>Colegios y Mesas</strong><b>›</b></button>
+                        <span className="e27-admin-sidebar-label">ESCRUTINIO</span>
+                        <button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}><span>▤</span><strong>Reportes de Mesas</strong><b className="e27-sidebar-count">{reportes.length}</b></button>
+                        <button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('publicados');}}><span>▥</span><strong>Escrutinio Publicado</strong></button>
+                        <button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('publicados');}}><span>◷</span><strong>Participación</strong></button>
+                        <button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('publicados');}}><span>♜</span><strong>Resultados</strong></button>
+                        <span className="e27-admin-sidebar-label">CONFIGURACIÓN</span>
+                        <button type="button" onClick={() => setSeccionAdmin('colegios-mesas')}><span>⌖</span><strong>Circuitos</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('partidos')}><span>⚙</span><strong>Parámetros generales</strong></button>
+                        <button type="button" onClick={() => setSeccionAdmin('usuarios')}><span>▧</span><strong>Auditoría y accesos</strong></button>
                       </nav>
-                      <div className="e27-admin-workspace-main">
-                    <div className="e27-database-metrics" aria-label="Resumen de datos guardados en Supabase">
-                      <article className="e27-metric-card e27-metric-schools"><span className="e27-metric-icon">⌂</span><div><small>ESTABLECIMIENTOS ACTIVOS</small><strong>{numeroAR(cantidadColegiosActivos)}</strong><em>Colegios registrados</em></div></article>
-                      <article className="e27-metric-card e27-metric-maps"><span className="e27-metric-icon">⌖</span><div><small>COLEGIOS CARTOGRAFIADOS</small><strong>{numeroAR(cantidadColegiosCartografiados)}</strong><em>Con polígono KML asociado</em></div></article>
-                      <article className="e27-metric-card e27-metric-tables"><span className="e27-metric-icon">▤</span><div><small>MESAS ACTIVAS</small><strong>{numeroAR(cantidadMesasActivas)}</strong><em>Mesas configuradas</em></div></article>
-                    </div>
-                    <section className="e27-admin-turnout-panel">
-                      <div className="e27-admin-turnout-heading">
-                        <div><span className="e27-kicker">SEGUIMIENTO DE LA JORNADA</span><h3>Participación por circuito electoral</h3><p>Porcentaje calculado con los últimos reportes de participación aprobados y publicados.</p></div>
-                        <span className="e27-admin-turnout-total">{(() => {
+                      <div className="e27-admin-workspace-main e27-operations-main">
+                        {(() => {
                           const datos = Object.values(participacionCircuitos);
-                          const votantes = datos.reduce((s, d) => s + Number(d.votantes || 0), 0);
-                          const habilitados = datos.reduce((s, d) => s + Number(d.habilitados || 0), 0);
-                          return habilitados ? `${(votantes / habilitados * 100).toFixed(1)}%` : '—';
-                        })()}<small>PARTICIPACIÓN MUNICIPAL</small></span>
-                      </div>
-                      <div className="e27-admin-turnout-grid">
-                        {CIRCUITOS_ELECTORALES.map((codigo) => {
-                          const dato = Object.entries(participacionCircuitos).find(([clave]) => normalizarCodigoCircuito(clave) === normalizarCodigoCircuito(codigo))?.[1];
-                          const votantes = Number(dato?.votantes || 0);
-                          const habilitados = Number(dato?.habilitados || 0);
-                          const porcentaje = habilitados ? Math.min(100, votantes / habilitados * 100) : 0;
-                          return <article className="e27-admin-turnout-card" key={codigo}>
-                            <div className="e27-admin-turnout-card-top"><strong>{etiquetaCircuito(codigo)}</strong><b>{habilitados ? `${porcentaje.toFixed(1)}%` : '—'}</b></div>
-                            <div className="e27-admin-turnout-track"><span style={{ width: `${porcentaje}%` }} /></div>
-                            <small>{habilitados ? `${numeroAR(votantes)} votantes · ${numeroAR(habilitados)} electores` : 'Sin padrón habilitado'}</small>
-                          </article>;
-                        })}
-                      </div>
-                      <div className="e27-admin-turnout-footnote">Se muestra el último registro aprobado de cada mesa. Los circuitos sin reportes aparecen sin porcentaje hasta recibir datos validados.</div>
-                    </section>
+                          const votantes = datos.reduce((sum,d) => sum + Number(d.votantes || 0),0);
+                          const habilitados = datos.reduce((sum,d) => sum + Number(d.habilitados || 0),0);
+                          const porcentajeParticipacion = habilitados ? votantes / habilitados * 100 : 0;
+                          const mesasEscrutadas = new Set(reportesEscrutinioPublicos.map((r:any) => String(r.mesa_id))).size;
+                          const totalMesas = mesasPublicas.length || cantidadMesasActivas;
+                          const colegiosPorId = new Map(colegiosPublicos.map(c => [c.id,c]));
+                          const mesasPorCircuito: Record<string,Mesa[]> = {};
+                          for (const mesa of mesasPublicas) {
+                            const circuito = String(colegiosPorId.get(mesa.colegio_id)?.circuito || '').trim();
+                            if (circuito) (mesasPorCircuito[circuito] ||= []).push(mesa);
+                          }
+                          const reportesPorMesa = new Set(reportesEscrutinioPublicos.map((r:any) => String(r.mesa_id)));
+                          const circuitos = [...new Set([...CIRCUITOS_ELECTORALES,...Object.keys(participacionCircuitos),...Object.keys(mesasPorCircuito)])].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).slice(0,8);
+                          return <>
+                            <div className="e27-operations-kpis">
+                              <article className="e27-operations-kpi kpi-turnout"><span>♟</span><div><small>PARTICIPACIÓN</small><strong>{habilitados ? porcentajeParticipacion.toFixed(1)+'%' : '—'}</strong><em>{habilitados ? numeroAR(votantes)+' de '+numeroAR(habilitados) : 'Sin reportes aprobados'}</em></div></article>
+                              <article className="e27-operations-kpi kpi-published"><span>▣</span><div><small>MESAS ESCRUTADAS</small><strong>{numeroAR(mesasEscrutadas)} / {numeroAR(totalMesas)}</strong><em>{totalMesas ? (mesasEscrutadas/totalMesas*100).toFixed(1)+'% del total' : 'Sin mesas configuradas'}</em></div></article>
+                              <article className="e27-operations-kpi kpi-approved"><span>✓</span><div><small>MESAS APROBADAS</small><strong>{numeroAR(mesasEscrutadas)}</strong><em>Reportes publicados</em></div></article>
+                              <article className="e27-operations-kpi kpi-pending"><span>◷</span><div><small>REPORTES PENDIENTES</small><strong>{numeroAR(reportes.length)}</strong><em>Para revisar</em></div></article>
+                            </div>
+                            <div className="e27-operations-overview">
+                              <section className="e27-operations-card e27-operations-map">
+                                <div className="e27-operations-card-heading"><h3>⌖ Participación por circuito</h3><button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('publicados');}}>Ver detalle →</button></div>
+                                {circuitosGeo ? <MapContainer center={[-34.78,-58.62]} zoom={10} scrollWheelZoom={false} zoomControl={false} dragging={false} doubleClickZoom={false} className="e27-mini-map"><GeoJSON data={circuitosGeo} style={{color:'#ffffff',weight:1.5,fillColor:'#168ba9',fillOpacity:.78}} /></MapContainer> : <div className="e27-map-placeholder"><span>⌖</span><strong>Mapa de La Matanza</strong><small>La cartografía se mostrará al terminar de cargar los circuitos.</small></div>}
+                                <div className="e27-map-legend"><span><i style={{background:'#155b7a'}}/> ≥ 80%</span><span><i style={{background:'#168ba9'}}/> 60–79%</span><span><i style={{background:'#55b7c5'}}/> 40–59%</span><span><i style={{background:'#c5e8ee'}}/> Sin datos</span></div>
+                              </section>
+                              <section className="e27-operations-card e27-operations-circuit-table">
+                                <div className="e27-operations-card-heading"><h3>▥ Resumen por circuito</h3><button type="button" onClick={() => setSeccionAdmin('colegios-mesas')}>Ver todos →</button></div>
+                                <div className="e27-operations-table-wrap"><table><thead><tr><th>Circuito</th><th>Mesas</th><th>Escrutado</th><th>Participación</th></tr></thead><tbody>
+                                  {circuitos.map(codigo => {
+                                    const dato = Object.entries(participacionCircuitos).find(([key])=>normalizarCodigoCircuito(key)===normalizarCodigoCircuito(codigo))?.[1];
+                                    const mesasCircuito = mesasPorCircuito[codigo] || [];
+                                    const publicadas = mesasCircuito.filter(m=>reportesPorMesa.has(String(m.id))).length;
+                                    const p = Number(dato?.habilitados||0) ? Number(dato?.votantes||0)/Number(dato?.habilitados||1)*100 : null;
+                                    return <tr key={codigo}><td><strong>{codigo}</strong><small>{etiquetaCircuito(codigo).replace(/^Circuito\s*[^ ]+\s*/,'')}</small></td><td>{mesasCircuito.length || '—'}</td><td>{mesasCircuito.length ? publicadas+' ('+(publicadas/mesasCircuito.length*100).toFixed(0)+'%)' : '—'}</td><td>{p === null ? '—' : p.toFixed(1)+'%'}</td></tr>;
+                                  })}
+                                </tbody></table></div>
+                              </section>
+                            </div>
+                            <section className="e27-operations-quick">
+                              <div className="e27-operations-card-heading"><h3>ϟ Gestión rápida</h3><span>Accesos directos a tareas frecuentes</span></div>
+                              <div className="e27-quick-grid">
+                                <button onClick={() => setSeccionAdmin('responsables')}><span>♙+</span><strong>Crear usuario</strong></button>
+                                <button onClick={() => setSeccionAdmin('colegios')}><span>⌂+</span><strong>Nuevo colegio</strong></button>
+                                <button onClick={() => setSeccionAdmin('colegios-mesas')}><span>▤+</span><strong>Nueva mesa</strong></button>
+                                <button onClick={() => setSeccionAdmin('partidos')}><span>⚑</span><strong>Cargar partido</strong></button>
+                                <button onClick={() => setSeccionAdmin('partidos')}><span>▱+</span><strong>Agregar lista</strong></button>
+                                <button onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}><span>▤+</span><strong>Revisar reportes</strong></button>
+                              </div>
+                            </section>
+                            <div className="e27-operations-bottom">
+                              <section className="e27-operations-card e27-operations-structure">
+                                <div className="e27-operations-card-heading"><h3>☷ Elección: Generales 2027</h3><button onClick={() => setSeccionAdmin('partidos')}>Administrar →</button></div>
+                                <button onClick={() => setSeccionAdmin('partidos')}><span>⚑</span>Partidos políticos <b>{partidos.length}</b><i>›</i></button>
+                                <button onClick={() => setSeccionAdmin('partidos')}><span>▱</span>Listas registradas <b>—</b><i>›</i></button>
+                                <button onClick={() => setSeccionAdmin('usuarios')}><span>♙</span>Usuarios / Responsables <b>{usuariosAdmin.length}</b><i>›</i></button>
+                                <button onClick={() => setSeccionAdmin('colegios')}><span>⌂</span>Colegios <b>{numeroAR(cantidadColegiosActivos)}</b><i>›</i></button>
+                                <button onClick={() => setSeccionAdmin('colegios-mesas')}><span>▦</span>Mesas <b>{numeroAR(totalMesas)}</b><i>›</i></button>
+                                <button className="e27-structure-manage" onClick={() => setSeccionAdmin('partidos')}>⚙ Administrar elección</button>
+                              </section>
+                              <section className="e27-operations-card e27-operations-recent">
+                                <div className="e27-operations-card-heading"><h3>▣ Últimos reportes recibidos</h3><button onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}>Ver todos →</button></div>
+                                {reportes.slice(0,3).length ? reportes.slice(0,3).map((r:any)=><article key={r.id} className="e27-recent-report"><span>▤</span><div><strong>{r.colegio || 'Colegio'} · Circuito {r.circuito || '—'}</strong><small>Mesa {r.mesa ?? '—'} · {r.tipo === 'participacion' ? 'Participación' : 'Escrutinio'}</small></div><b>En revisión</b></article>) : <div className="e27-operations-empty">No hay reportes pendientes para mostrar. Actualizá la bandeja para consultar novedades.</div>}
+                                <button className="e27-operations-view-all" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}>Ver todos los reportes →</button>
+                              </section>
+                            </div>
+                          </>;
+                        })()}
                       </div>
                     </div>
                   </section>
