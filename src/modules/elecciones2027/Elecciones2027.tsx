@@ -4774,13 +4774,13 @@ export default function Elecciones2027() {
                             return <details className="e27-admin-party-block" key={partido.id}>
                               <summary className="e27-party-row">
                                 <i style={{ background: partido.color }} />
-                                <span><b>{partido.nombre}</b>{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}<small>{partido.sigla} · {listasDelPartido.length} listas</small></span>
-                                <span className="e27-admin-party-actions">
-                                  <button type="button" className="e27-edit-saved-button" onClick={(event) => { event.preventDefault(); editarPartido(partido); }}>Editar partido</button>
-                                  <button type="button" className="e27-edit-saved-button" onClick={(event) => { event.preventDefault(); setListaPartidoId(partido.id); setListaEditandoId(null); setListaNombre(''); setListaSigla(''); setListaCandidatos({ gobernador: '', senadores: '', intendente: '', concejales: '' }); setListaColor(partido.color); }}>+ Agregar lista</button>
-                                  <button type="button" className="e27-edit-saved-button" onClick={(event) => { event.preventDefault(); void cambiarEstadoPartido(partido); }}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button>
-                                </span>
+                                <span><b>{partido.nombre}</b>{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}<small>{partido.sigla} · {listasDelPartido.length} listas · Tocar para ver y administrar</small></span>
                               </summary>
+                              <div className="e27-admin-party-actions">
+                                <button type="button" className="e27-edit-saved-button" onClick={() => editarPartido(partido)}>Editar partido</button>
+                                <button type="button" className="e27-edit-saved-button" onClick={() => { setListaPartidoId(partido.id); setListaEditandoId(null); setListaNombre(''); setListaSigla(''); setListaCandidatos({ gobernador: '', senadores: '', intendente: '', concejales: '' }); setListaColor(partido.color); }}>+ Agregar lista</button>
+                                <button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoPartido(partido)}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button>
+                              </div>
                               <div className="e27-admin-party-lists">
                                 {listasDelPartido.map((lista) => <div className="e27-party-row" key={lista.id}>
                                   <i style={{ background: lista.color }} />
