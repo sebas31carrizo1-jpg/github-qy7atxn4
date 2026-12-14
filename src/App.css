@@ -6284,3 +6284,28 @@ body,
   width:76px !important;height:76px !important;flex:0 0 76px !important;
   object-fit:contain !important;background:transparent !important;border:0 !important;border-radius:0 !important;
 }
+
+
+/* Portada OLM: un único fondo continuo, sin paneles superpuestos */
+#root .e27-home-hero.e27-home-hero-light {
+  background:
+    radial-gradient(ellipse 85% 135% at 22% 48%, rgba(188, 228, 242, .58) 0%, rgba(207, 236, 246, .30) 42%, rgba(231, 246, 250, 0) 78%),
+    linear-gradient(112deg, #d5edf6 0%, #e6f4f9 48%, #c9e7f2 100%) !important;
+  background-color: #dceff6 !important;
+}
+#root .e27-home-hero.e27-home-hero-light::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+#root .e27-home-hero-light .e27-home-hero-copy,
+#root .e27-home-hero-light .olm-home-map-caption,
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .20 !important;
+}
