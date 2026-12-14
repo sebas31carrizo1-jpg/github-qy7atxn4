@@ -824,6 +824,8 @@ export default function Elecciones2027() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [reportes, setReportes] = useState<ReportePendiente[]>([]);
+  const [edicionEscrutinioAdmin, setEdicionEscrutinioAdmin] = useState<any | null>(null);
+  const [guardandoEdicionEscrutinioAdmin, setGuardandoEdicionEscrutinioAdmin] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const [municipio, setMunicipio] = useState<FeatureCollection | null>(null);
   const [circuitosGeo, setCircuitosGeo] = useState<FeatureCollection | null>(null);
@@ -1636,7 +1638,7 @@ export default function Elecciones2027() {
         .select('id,mesa_id,user_id,estado,creado_en,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_participacion_franjas(hora,votantes)')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(nombre,sigla,color),elecciones_listas(nombre,sigla,color,candidato_principal,partido_id)))')
+        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color)),elecciones_escrutinio_categorias(id,categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(id,votos,partido_id,lista_id,elecciones_partidos(nombre,sigla,color),elecciones_listas(nombre,sigla,color,candidato_principal,partido_id)))')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
     ]);
     const userIds = [...new Set([...(part.data ?? []), ...(escr.data ?? [])].map((r: any) => String(r.user_id)).filter(Boolean))];
@@ -1661,9 +1663,9 @@ export default function Elecciones2027() {
           const filas = (categoria.elecciones_escrutinio_categoria_votos ?? []).map((fila: any) => {
             const relacion = fila.elecciones_listas || fila.elecciones_partidos;
             const entidad = Array.isArray(relacion) ? relacion[0] : relacion;
-            return entidad ? { nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, candidato: entidad.candidato_principal || '', votos: Number(fila.votos || 0) } : null;
+            return entidad ? { id: fila.id, partido_id: fila.partido_id, lista_id: fila.lista_id, nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, candidato: entidad.candidato_principal || '', votos: Number(fila.votos || 0) } : null;
           }).filter(Boolean);
-          return { categoria: categoria.categoria, blancos: Number(categoria.votos_blancos || 0), nulos: Number(categoria.votos_nulos || 0), filas, total: filas.reduce((sum: number, fila: any) => sum + fila.votos, 0) + Number(categoria.votos_blancos || 0) + Number(categoria.votos_nulos || 0) };
+          return { id: categoria.id, categoria: categoria.categoria, blancos: Number(categoria.votos_blancos || 0), nulos: Number(categoria.votos_nulos || 0), filas, total: filas.reduce((sum: number, fila: any) => sum + fila.votos, 0) + Number(categoria.votos_blancos || 0) + Number(categoria.votos_nulos || 0) };
         });
         const totalVotos = votosCategorias.length ? Math.max(...votosCategorias.map((categoria: any) => categoria.total)) : votosPartidos.reduce((total: number, fila: any) => total + fila.votos, 0) + Number(r.votos_blancos || 0) + Number(r.votos_nulos || 0);
         return {
@@ -2094,12 +2096,43 @@ export default function Elecciones2027() {
     setMensaje(`La lista ${lista.nombre} quedó ${lista.activo ? 'inactiva' : 'activa'}.`);
   };
 
+  const guardarEdicionEscrutinioAdmin = async () => {
+    if (!edicionEscrutinioAdmin?.id || edicionEscrutinioAdmin.tipo !== 'escrutinio') return;
+    setGuardandoEdicionEscrutinioAdmin(true);
+    setMensaje('');
+    try {
+      for (const categoria of edicionEscrutinioAdmin.votosCategorias || []) {
+        const blancos = Number(categoria.blancos);
+        const nulos = Number(categoria.nulos);
+        if (!categoria.id || !Number.isSafeInteger(blancos) || blancos < 0 || !Number.isSafeInteger(nulos) || nulos < 0) {
+          throw new Error('Revisá los votos en blanco y nulos: deben ser números enteros no negativos.');
+        }
+        const { error: categoriaError } = await supabase.from('elecciones_escrutinio_categorias')
+          .update({ votos_blancos: blancos, votos_nulos: nulos, actualizado_en: new Date().toISOString() })
+          .eq('id', categoria.id);
+        if (categoriaError) throw categoriaError;
+        for (const fila of categoria.filas || []) {
+          const votos = Number(fila.votos);
+          if (!fila.id || !Number.isSafeInteger(votos) || votos < 0) {
+            throw new Error('Revisá los votos de las listas o partidos: deben ser números enteros no negativos.');
+          }
+          const { error: votoError } = await supabase.from('elecciones_escrutinio_categoria_votos')
+            .update({ votos }).eq('id', fila.id).eq('categoria_id', categoria.id);
+          if (votoError) throw votoError;
+        }
+      }
+      setEdicionEscrutinioAdmin(null);
+      await Promise.all([cargarReportesAdmin(), cargarPublico(true)]);
+      setMensaje('Los resultados del escrutinio fueron modificados correctamente. El reporte continúa pendiente de aprobación.');
+    } catch (err) {
+      setMensaje('No se pudieron guardar las modificaciones: ' + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setGuardandoEdicionEscrutinioAdmin(false);
+    }
+  };
+
   const aprobarReporte = async (r: ReportePendiente) => {
     setMensaje('');
-    if (r.tipo === 'escrutinio' && !r.acta_url) {
-      setMensaje('No se puede aprobar: el reporte de escrutinio no tiene una foto del acta adjunta.');
-      return;
-    }
     const tabla = r.tipo === 'participacion' ? 'elecciones_reportes_participacion' : 'elecciones_reportes_escrutinio';
     const { data, error: updateError } = await supabase.from(tabla)
       .update({ estado: 'publicado', actualizado_en: new Date().toISOString() })
@@ -4769,10 +4802,37 @@ export default function Elecciones2027() {
                                   {r.acta_signed_url ? <a className="e27-acta-review-link" href={r.acta_signed_url} target="_blank" rel="noreferrer"><img src={r.acta_signed_url} alt={`Acta de escrutinio de la mesa ${r.mesa}`} /><span>Ver foto del acta en tamaño completo ↗</span></a> : <span className="e27-acta-review-missing">No se adjuntó una foto del acta</span>}
                                 </div>
                               )}
+                              {r.tipo === 'escrutinio' && <button className="e27-white-button" style={{width:'100%',marginTop:8}} onClick={() => setEdicionEscrutinioAdmin({ ...r, votosCategorias: (r.votosCategorias || []).map((c: any) => ({ ...c, filas: (c.filas || []).map((f: any) => ({ ...f })) })) })}>Modificar resultados</button>}
                               <button className="e27-white-button e27-review-approve" onClick={() => aprobarReporte(r)}>Aprobar y publicar</button>
                             </article>;
                           })}</div>}
                         </section>
+                      )}
+                      {edicionEscrutinioAdmin && (
+                        <div role="dialog" aria-modal="true" aria-labelledby="e27-editar-escrutinio-titulo" className="e27-modal-backdrop" style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,35,48,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+                          <section className="e27-panel" style={{width:'min(760px,100%)',maxHeight:'90vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}>
+                            <div className="e27-panel-heading"><div><span className="e27-kicker">EDICIÓN ADMINISTRATIVA</span><h3 id="e27-editar-escrutinio-titulo">Modificar escrutinio · {edicionEscrutinioAdmin.colegio} · Mesa {edicionEscrutinioAdmin.mesa}</h3><p>Corregí los votos cargados por el responsable. Los cambios quedan registrados antes de aprobar.</p></div></div>
+                            {(edicionEscrutinioAdmin.votosCategorias || []).map((categoria: any) => (
+                              <section className="e27-review-category" key={categoria.id} style={{marginBottom:16}}>
+                                <h5>{categoria.categoria === 'gobernador' ? 'Gobernador/a' : categoria.categoria === 'senadores' ? 'Senadores/as' : categoria.categoria === 'intendente' ? 'Intendente/a' : 'Concejales'}</h5>
+                                <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,marginBottom:10}}>
+                                  <label>Votos en blanco<input type="number" min="0" step="1" value={String(categoria.blancos)} onChange={(e) => setEdicionEscrutinioAdmin((actual: any) => ({...actual,votosCategorias:actual.votosCategorias.map((c: any) => c.id===categoria.id?{...c,blancos:e.target.value}:c)}))} /></label>
+                                  <label>Votos nulos<input type="number" min="0" step="1" value={String(categoria.nulos)} onChange={(e) => setEdicionEscrutinioAdmin((actual: any) => ({...actual,votosCategorias:actual.votosCategorias.map((c: any) => c.id===categoria.id?{...c,nulos:e.target.value}:c)}))} /></label>
+                                </div>
+                                {(categoria.filas || []).map((fila: any) => (
+                                  <label key={fila.id} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 110px',alignItems:'center',gap:12,padding:'7px 0',borderBottom:'1px solid #dce7ec'}}>
+                                    <span>{fila.nombre}{fila.sigla ? ' · '+fila.sigla : ''}</span>
+                                    <input aria-label={'Votos de '+fila.nombre} type="number" min="0" step="1" value={String(fila.votos)} onChange={(e) => setEdicionEscrutinioAdmin((actual: any) => ({...actual,votosCategorias:actual.votosCategorias.map((c: any) => c.id===categoria.id?{...c,filas:c.filas.map((f: any)=>f.id===fila.id?{...f,votos:e.target.value}:f)}:c)}))} />
+                                  </label>
+                                ))}
+                              </section>
+                            ))}
+                            <div style={{display:'flex',gap:10,justifyContent:'flex-end',flexWrap:'wrap'}}>
+                              <button className="e27-white-button" disabled={guardandoEdicionEscrutinioAdmin} onClick={() => setEdicionEscrutinioAdmin(null)}>Cancelar</button>
+                              <button className="e27-review-approve" disabled={guardandoEdicionEscrutinioAdmin} onClick={() => void guardarEdicionEscrutinioAdmin()}>{guardandoEdicionEscrutinioAdmin ? 'Guardando…' : 'Guardar correcciones'}</button>
+                            </div>
+                          </section>
+                        </div>
                       )}
                       {pestanaEscrutinio === 'publicados' && (
                         <section className="e27-panel e27-published-dashboard">
