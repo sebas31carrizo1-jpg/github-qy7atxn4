@@ -4231,6 +4231,7 @@ export default function Elecciones2027() {
                                 <button onClick={() => setSeccionAdmin('partidos')}><span>▱</span>Listas registradas <b>—</b><i>›</i></button>
                                 <button onClick={() => setSeccionAdmin('usuarios')}><span>♙</span>Usuarios / Responsables <b>{usuariosAdmin.length}</b><i>›</i></button>
                                 <button onClick={() => setSeccionAdmin('colegios')}><span>⌂</span>Colegios <b>{numeroAR(cantidadColegiosActivos)}</b><i>›</i></button>
+                                <button onClick={() => setSeccionAdmin('colegios')}><span>⌖</span>Colegios cartografiados <b>{numeroAR(cantidadColegiosCartografiados)}</b><i>›</i></button>
                                 <button onClick={() => setSeccionAdmin('colegios-mesas')}><span>▦</span>Mesas <b>{numeroAR(totalMesas)}</b><i>›</i></button>
                                 <button className="e27-structure-manage" onClick={() => setSeccionAdmin('partidos')}>⚙ Administrar elección</button>
                               </section>
