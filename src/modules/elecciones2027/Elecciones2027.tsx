@@ -1663,7 +1663,8 @@ export default function Elecciones2027() {
             const relacion = fila.elecciones_listas || fila.elecciones_partidos;
             const entidad = Array.isArray(relacion) ? relacion[0] : relacion;
             const partidoRel = entidad?.elecciones_partidos;
-            const partidoDeLista = Array.isArray(partidoRel) ? partidoRel[0] : partidoRel;
+            const partidoDeListaRel = Array.isArray(partidoRel) ? partidoRel[0] : partidoRel;
+            const partidoDeLista = partidoDeListaRel || partidos.find((p) => p.id === String(entidad?.partido_id || ''));
             const campoCandidato = categoria.categoria === 'gobernador' ? 'candidato_gobernador' : categoria.categoria === 'senadores' ? 'candidato_senador' : categoria.categoria === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
             return entidad ? { id: fila.id, partido_id: fila.partido_id || entidad.partido_id || partidoDeLista?.id, lista_id: fila.lista_id, nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, partido: partidoDeLista?.nombre || '', candidato: entidad[campoCandidato] || '', votos: Number(fila.votos || 0) } : null;
           }).filter(Boolean);
@@ -2520,7 +2521,7 @@ export default function Elecciones2027() {
         const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
         const partidoRelLista = lista?.elecciones_partidos;
         const partidoDeLista = Array.isArray(partidoRelLista) ? partidoRelLista[0] : partidoRelLista;
-        const partido = partidoDirecto || partidoDeLista;
+        const partido = partidoDirecto || partidoDeLista || partidos.find((p) => p.id === String(lista?.partido_id || ''));
         const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || '');
         if (!partidoId) continue;
         const nombre = String(partido?.nombre || lista?.nombre || 'Partido');
@@ -2549,7 +2550,7 @@ export default function Elecciones2027() {
       });
     }
     return mapa;
-  }, [reportesEscrutinioPublicos, categoriaPublica]);
+  }, [reportesEscrutinioPublicos, categoriaPublica, partidos]);
 
   const sumarPartidos = (mesasParaSumar: Mesa[]) => {
     const acumulados = new Map<string, ResultadoPartidoPublico>();
@@ -3358,7 +3359,7 @@ export default function Elecciones2027() {
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} /></div>
                               <small>{numeroAR(item.votos)} votos</small>
                               {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
-                              {'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}
+                              
                             </article>
                           );
                         })}
@@ -4892,7 +4893,7 @@ export default function Elecciones2027() {
                                     const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
                                     const partidoRel = lista?.elecciones_partidos;
                                     const partidoDesdeLista = Array.isArray(partidoRel) ? partidoRel[0] : partidoRel;
-                                    const partido = partidoDirecto || partidoDesdeLista;
+                                    const partido = partidoDirecto || partidoDesdeLista || partidos.find((p) => p.id === String(lista?.partido_id || ''));
                                     const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || '');
                                     if (!partidoId || !partido) continue;
                                     const votos = Number(fila.votos || 0);
