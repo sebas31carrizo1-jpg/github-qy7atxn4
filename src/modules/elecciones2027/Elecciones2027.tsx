@@ -1665,7 +1665,7 @@ export default function Elecciones2027() {
             const partidoRel = entidad?.elecciones_partidos;
             const partidoDeLista = Array.isArray(partidoRel) ? partidoRel[0] : partidoRel;
             const campoCandidato = categoria.categoria === 'gobernador' ? 'candidato_gobernador' : categoria.categoria === 'senadores' ? 'candidato_senador' : categoria.categoria === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
-            return entidad ? { id: fila.id, partido_id: fila.partido_id || entidad.partido_id || partidoDeLista?.id, lista_id: fila.lista_id, nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, partido: partidoDeLista?.nombre || '', candidato: entidad[campoCandidato] || entidad.candidato_principal || '', votos: Number(fila.votos || 0) } : null;
+            return entidad ? { id: fila.id, partido_id: fila.partido_id || entidad.partido_id || partidoDeLista?.id, lista_id: fila.lista_id, nombre: entidad.nombre, sigla: entidad.sigla, color: entidad.color, partido: partidoDeLista?.nombre || '', candidato: entidad[campoCandidato] || '', votos: Number(fila.votos || 0) } : null;
           }).filter(Boolean);
           return { id: categoria.id, categoria: categoria.categoria, blancos: Number(categoria.votos_blancos || 0), nulos: Number(categoria.votos_nulos || 0), filas, total: filas.reduce((sum: number, fila: any) => sum + fila.votos, 0) + Number(categoria.votos_blancos || 0) + Number(categoria.votos_nulos || 0) };
         });
@@ -3322,7 +3322,7 @@ export default function Elecciones2027() {
                             && categoriaPublica in RESULTADOS_2023_CARGOS;
                           // Los partidos se comparan sobre votos positivos, igual que los porcentajes oficiales 2023.
                           // Blancos y nulos conservan su porcentaje sobre el total de votos y no reciben una variación partidaria.
-                          const pct = comparaCon2023 && !esBlanco && !esNulo
+                          const pct = !esBlanco && !esNulo
                             ? (votosPositivosAmbito > 0 ? item.votos / votosPositivosAmbito * 100 : 0)
                             : (totalVotosAmbitoEscrutinioPublico > 0 ? item.votos / totalVotosAmbitoEscrutinioPublico * 100 : 0);
                           let referenciaPct: number | null = null;
@@ -3357,6 +3357,7 @@ export default function Elecciones2027() {
                               </div>
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} /></div>
                               <small>{numeroAR(item.votos)} votos</small>
+                              {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
                               {'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}
                             </article>
                           );
