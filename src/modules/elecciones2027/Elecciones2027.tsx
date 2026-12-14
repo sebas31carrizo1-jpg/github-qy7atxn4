@@ -2529,7 +2529,6 @@ export default function Elecciones2027() {
         const campoCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
         const campoListaCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
         const candidato = String(lista?.[campoListaCandidato] || (fila.lista_id ? '' : partido?.[campoCandidato]) || '').trim();
-        if (lista && fila.lista_id && !candidato) continue;
         const votos = Number(fila.votos || 0);
         const actual = partidosAcumulados.get(partidoId);
         if (actual) actual.votos += votos;
@@ -3358,7 +3357,7 @@ export default function Elecciones2027() {
                               </div>
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} /></div>
                               <small>{numeroAR(item.votos)} votos</small>
-                              {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
+                              {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato || 'Candidatura no configurada'}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
                               
                             </article>
                           );
@@ -4906,7 +4905,6 @@ export default function Elecciones2027() {
                                     };
                                     if (lista && fila.lista_id) {
                                       const candidato = String(lista[campoCandidato] || '').trim();
-                                      if (!candidato) continue;
                                       const listaId = String(fila.lista_id || lista.id);
                                       const resumenLista = resumenPartido.listas[listaId] ||= {
                                         id: listaId,
@@ -4988,7 +4986,7 @@ export default function Elecciones2027() {
                                                   <summary>Ver listas y candidatos ({Object.keys(partido.listas).length})</summary>
                                                   {Object.values(partido.listas).sort((a, b) => b.votos - a.votos).map((lista) => (
                                                     <div className="e27-list-result-row" key={lista.id}>
-                                                      <span><i style={{ background: lista.color }} />{lista.sigla || lista.nombre}<small>{lista.candidato}</small></span>
+                                                      <span><i style={{ background: lista.color }} />{lista.sigla || lista.nombre}<small>{lista.candidato || 'Candidatura no configurada'}</small></span>
                                                       <strong>{numeroAR(lista.votos)} votos · {partido.votos ? (lista.votos / partido.votos * 100).toFixed(1) : '0.0'}%</strong>
                                                     </div>
                                                   ))}
