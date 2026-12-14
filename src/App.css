@@ -6242,3 +6242,18 @@ body,
 @media(max-width:620px) {
   #root .marca .logo {width:82px !important;height:82px !important;flex-basis:82px !important}
 }
+
+
+/* Ajuste final de portada: degradado celeste continuo, sin corte vertical */
+#root .portada-hero {
+  background:
+    radial-gradient(ellipse 78% 125% at 18% 48%, rgba(174, 222, 241, .82) 0%, rgba(194, 231, 244, .48) 38%, rgba(220, 242, 249, 0) 78%),
+    linear-gradient(112deg, #d8f0f8 0%, #e7f6fb 48%, #cceaf5 100%) !important;
+  background-color: #dff2f8 !important;
+}
+#root .portada-hero .hero-contenido,
+#root .portada-hero .hero-grafico,
+#root .portada-hero > div {
+  background: transparent !important;
+  background-image: none !important;
+}
