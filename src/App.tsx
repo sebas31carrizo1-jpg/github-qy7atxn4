@@ -1143,7 +1143,7 @@ function App() {
             className="marca marca-boton"
             onClick={() => irASeccion('Inicio')}
           >
-            <span className="logo">OLM</span>
+            <img className="logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
             <span className="marca-texto">
               <strong>OBSERVATORIO</strong>
@@ -1353,7 +1353,7 @@ function App() {
                 ×
               </button>
 
-              <span className="login-logo">OLM</span>
+              <img className="login-logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
               <h2>Iniciar sesión</h2>
               <p>Ingresá con tu cuenta del Observatorio.</p>
@@ -1412,7 +1412,7 @@ function App() {
         {mostrarRestablecerPassword && (
           <div className="login-overlay">
             <section className="login-modal">
-              <span className="login-logo">OLM</span>
+              <img className="login-logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
               {exitoRestablecer ? (
                 <>
