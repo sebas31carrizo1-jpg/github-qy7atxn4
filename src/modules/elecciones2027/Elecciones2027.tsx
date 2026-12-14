@@ -24,12 +24,22 @@ type Colegio = {
   identificador_kml?: string | null;
 };
 
+type ResultadoListaPublica = {
+  lista_id: string;
+  nombre: string;
+  sigla: string;
+  candidato: string;
+  color: string;
+  votos: number;
+};
+
 type ResultadoPartidoPublico = {
   partido_id: string;
   nombre: string;
   color: string;
   votos: number;
   candidato?: string;
+  listas?: ResultadoListaPublica[];
 };
 
 type ParticipacionPublicaMesa = {
@@ -2573,13 +2583,30 @@ export default function Elecciones2027() {
         const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
         const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || fila.lista_id || lista?.id || '');
         if (!partidoId) continue;
-        const nombre = String(partido?.nombre || lista?.nombre || 'Partido');
-        const color = String(partido?.color || lista?.color || '#168eae');
+        const nombre = String(partido?.nombre || 'Partido');
+        const color = String(partido?.color || '#168eae');
         const campoCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
-        const candidato = String(lista?.candidato_principal || partido?.[campoCandidato] || '').trim();
-        const actual = partidosAcumulados.get(partidoId);
-        if (actual) actual.votos += Number(fila.votos || 0);
-        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, candidato, votos: Number(fila.votos || 0) });
+        const votosFila = Number(fila.votos || 0);
+        let actual = partidosAcumulados.get(partidoId);
+        if (!actual) {
+          actual = { partido_id: partidoId, nombre, color, candidato: String(partido?.[campoCandidato] || '').trim(), votos: 0, listas: [] };
+          partidosAcumulados.set(partidoId, actual);
+        }
+        actual.votos += votosFila;
+        if (lista) {
+          const listaId = String(fila.lista_id || lista.id);
+          const listasActuales = actual.listas || (actual.listas = []);
+          const listaActual = listasActuales.find(item => item.lista_id === listaId);
+          if (listaActual) listaActual.votos += votosFila;
+          else listasActuales.push({
+            lista_id: listaId,
+            nombre: String(lista.nombre || 'Lista sin nombre'),
+            sigla: String(lista.sigla || ''),
+            candidato: String(lista.candidato_principal || '').trim(),
+            color: String(lista.color || color),
+            votos: votosFila,
+          });
+        }
       }
       mapa.set(String(reporte.mesa_id), {
         mesa_id: String(reporte.mesa_id),
@@ -2596,9 +2623,19 @@ export default function Elecciones2027() {
     for (const mesa of mesasParaSumar) {
       const resultado = escrutinioPublicoPorMesa.get(mesa.id);
       for (const partido of resultado?.partidos ?? []) {
-        const actual = acumulados.get(partido.partido_id);
-        if (actual) { actual.votos += partido.votos; if (!actual.candidato && partido.candidato) actual.candidato = partido.candidato; }
-        else acumulados.set(partido.partido_id, { ...partido });
+        let actual = acumulados.get(partido.partido_id);
+        if (!actual) {
+          actual = { ...partido, listas: (partido.listas || []).map(lista => ({ ...lista })) };
+          acumulados.set(partido.partido_id, actual);
+          continue;
+        }
+        actual.votos += partido.votos;
+        if (!actual.candidato && partido.candidato) actual.candidato = partido.candidato;
+        for (const lista of partido.listas || []) {
+          const listaActual = (actual.listas || (actual.listas = [])).find(item => item.lista_id === lista.lista_id);
+          if (listaActual) listaActual.votos += lista.votos;
+          else (actual.listas || (actual.listas = [])).push({ ...lista });
+        }
       }
     }
     return Array.from(acumulados.values()).sort((a, b) => b.votos - a.votos);
@@ -3338,31 +3375,22 @@ export default function Elecciones2027() {
                     {resultadosVotosAmbitoEscrutinioPublico.length ? (
                       <div className="e27-party-results-list">
                         {resultadosVotosAmbitoEscrutinioPublico.map((item) => {
-                          const ambitoComparativo = mapaPrincipal === 'municipio'
-                            ? 'TOTAL'
-                            : mapaPrincipal === 'circuitos'
-                              ? (circuitoResultadoSeleccionado ? normalizarCodigoCircuito(circuitoResultadoSeleccionado) : 'TOTAL')
-                              : null;
+                          const ambitoComparativo = mapaPrincipal === 'municipio' ? 'TOTAL' : mapaPrincipal === 'circuitos' ? (circuitoResultadoSeleccionado ? normalizarCodigoCircuito(circuitoResultadoSeleccionado) : 'TOTAL') : null;
                           const claveItem = claveComparativaElectoral(item.nombre, item.key);
                           const esBlanco = claveItem === '__blancos';
                           const esNulo = claveItem === '__nulos';
                           const esOtra = normalizarNombreColegio(item.nombre).includes('otras');
                           const votosPositivosAmbito = Math.max(0, totalVotosAmbitoEscrutinioPublico - votosBlancosAmbitoEscrutinioPublico - votosNulosAmbitoEscrutinioPublico);
-                          const comparaCon2023 = ambitoComparativo === 'TOTAL'
-                            && categoriaPublica !== 'concejales'
-                            && categoriaPublica in RESULTADOS_2023_CARGOS;
-                          // Los partidos se comparan sobre votos positivos, igual que los porcentajes oficiales 2023.
-                          // Blancos y nulos conservan su porcentaje sobre el total de votos y no reciben una variación partidaria.
-                          const pct = comparaCon2023 && !esBlanco && !esNulo
-                            ? (votosPositivosAmbito > 0 ? item.votos / votosPositivosAmbito * 100 : 0)
-                            : (totalVotosAmbitoEscrutinioPublico > 0 ? item.votos / totalVotosAmbitoEscrutinioPublico * 100 : 0);
+                          const pct = esBlanco || esNulo
+                            ? (totalVotosAmbitoEscrutinioPublico > 0 ? item.votos / totalVotosAmbitoEscrutinioPublico * 100 : 0)
+                            : (votosPositivosAmbito > 0 ? item.votos / votosPositivosAmbito * 100 : 0);
+                          const comparaCon2023 = ambitoComparativo === 'TOTAL' && categoriaPublica !== 'concejales' && categoriaPublica in RESULTADOS_2023_CARGOS;
                           let referenciaPct: number | null = null;
-                          if (comparaCon2023 && !esOtra) {
+                          if (comparaCon2023 && !esBlanco && !esNulo && !esOtra) {
                             referenciaPct = RESULTADOS_2023_CARGOS[categoriaPublica as keyof typeof RESULTADOS_2023_CARGOS][claveItem] ?? null;
                           } else if (categoriaPublica === 'concejales' && ambitoComparativo) {
-                            if (esBlanco && ambitoComparativo === 'TOTAL') {
-                              referenciaPct = 3.1;
-                            } else if (!esBlanco && !esNulo) {
+                            if (esBlanco && ambitoComparativo === 'TOTAL') referenciaPct = 3.1;
+                            else if (!esBlanco && !esNulo) {
                               if (esOtra) {
                                 const principales = historicos2025.filter(f => f.circuito === ambitoComparativo && ['fuerza-patria', 'la-libertad-avanza', 'fit-u'].includes(f.espacio_clave));
                                 if (principales.length === 3) referenciaPct = Math.max(0, 100 - principales.reduce((sum, f) => sum + Number(f.porcentaje || 0), 0));
@@ -3372,23 +3400,40 @@ export default function Elecciones2027() {
                               }
                             }
                           }
-                          const variacion = referenciaPct === null ? null : pct - referenciaPct;
+                          const variacion = referenciaPct === null || esBlanco || esNulo ? null : pct - referenciaPct;
+                          const listasItem = 'listas' in item ? (item.listas || []).slice().sort((a,b)=>b.votos-a.votos) : [];
+                          const tieneListas = listasItem.length > 0;
                           return (
-                            <article className="e27-party-result" key={item.key}>
+                            <article className={'e27-party-result'+(tieneListas?' has-lists':'')} key={item.key}>
                               <div className="e27-party-result-line">
                                 <span><i style={{ background: item.color }} />{item.nombre}</span>
                                 <div className="e27-party-result-value">
                                   <strong>{pct.toFixed(1)}%</strong>
-                                  {variacion !== null && (
-                                    <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
-                                      {etiquetaVariacionPp(variacion)}
-                                    </span>
-                                  )}
+                                  {variacion !== null && <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>{etiquetaVariacionPp(variacion)}</span>}
                                 </div>
                               </div>
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} /></div>
-                              <small>{numeroAR(item.votos)} votos</small>
-                              {'candidato' in item && item.candidato ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}
+                              <small>{numeroAR(item.votos)} votos · {pct.toFixed(1)}% de los votos válidos</small>
+                              {'candidato' in item && item.candidato && !tieneListas ? <small className="e27-party-candidate"><b>{item.candidato}</b></small> : null}
+                              {tieneListas && (
+                                <details className="e27-party-lists-details">
+                                  <summary><span>Ver {listasItem.length} {listasItem.length === 1 ? 'lista' : 'listas'} y sus candidatos</span><b>Desplegar +</b></summary>
+                                  <div className="e27-party-lists-breakdown">
+                                    {listasItem.map(lista => {
+                                      const porcentajeInterno = item.votos > 0 ? lista.votos / item.votos * 100 : 0;
+                                      return <div className="e27-party-list-detail" key={lista.lista_id}>
+                                        <div className="e27-party-list-detail-heading">
+                                          <span><i style={{background:lista.color}}/>{lista.nombre}{lista.sigla ? ` · ${lista.sigla}` : ''}</span>
+                                          <strong>{porcentajeInterno.toFixed(1)}%</strong>
+                                        </div>
+                                        <div className="e27-party-list-detail-track"><span style={{width:`${Math.min(100,porcentajeInterno)}%`,background:lista.color}}/></div>
+                                        <small>{numeroAR(lista.votos)} votos · {porcentajeInterno.toFixed(1)}% del total de {item.nombre}</small>
+                                        <small className="e27-party-candidate"><b>{lista.candidato || 'Candidatura no configurada'}</b></small>
+                                      </div>;
+                                    })}
+                                  </div>
+                                </details>
+                              )}
                             </article>
                           );
                         })}
