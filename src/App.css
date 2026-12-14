@@ -6213,3 +6213,19 @@ body,
   .olm-info-matanza-copy p { font-size:13px; }
   .olm-info-seguridad-button { width:100%; min-height:58px; }
 }
+
+
+/* Nuevo identificador visual del Observatorio */
+#root .marca .logo {
+  display:block !important; width:54px !important; height:54px !important;
+  object-fit:contain !important; padding:2px !important;
+  background:transparent !important; border:0 !important; border-radius:0 !important;
+}
+#root .login-logo {
+  display:block !important; width:76px !important; height:76px !important;
+  object-fit:contain !important; padding:0 !important; margin:0 auto 18px !important;
+  background:transparent !important; border:0 !important; border-radius:0 !important;
+}
+@media(max-width:620px) {
+ #root .marca .logo {width:46px !important;height:46px !important}
+}
