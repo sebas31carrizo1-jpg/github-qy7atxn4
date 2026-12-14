@@ -1134,6 +1134,62 @@ export default function Elecciones2027() {
     } finally { setEliminandoElemento(null); }
   };
 
+  const eliminarMesaDirectorio = async (mesa: {id:string;numero:number;colegio_nombre:string}) => {
+    const confirmacion = "ELIMINAR MESA Y SUS REPORTES";
+    if (!window.confirm(`¿Eliminar definitivamente la Mesa ${mesa.numero} de ${mesa.colegio_nombre}? Se borrarán sus reportes, votos, horarios y actas. Esta acción no se puede deshacer.`)) return;
+    setEliminandoElemento(mesa.id); setMensaje('');
+    try {
+      const { data, error } = await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios', { body: { action:'eliminar_mesa', mesa_id:mesa.id, confirmacion } });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'No se pudo eliminar la mesa.');
+      const { data: restante, error: verifyError } = await supabase.from('elecciones_mesas').select('id').eq('id',mesa.id).maybeSingle();
+      if (verifyError) throw verifyError;
+      if (restante) throw new Error('La mesa todavía existe en la base de datos.');
+      setMensaje(data.mensaje || 'Mesa eliminada.');
+      await Promise.all([cargarColegiosMesasAdmin(),cargarPublico(true),cargarReportesAdmin()]);
+    } catch(err) { setMensaje(await textoErrorFuncion(err,'No se pudo eliminar la mesa.')); }
+    finally { setEliminandoElemento(null); }
+  };
+
+  const eliminarColegioDirectorio = async (colegio: {id:string;nombre:string}) => {
+    if (!window.confirm(`¿Eliminar definitivamente el colegio “${colegio.nombre}”? Solo se permite si no tiene mesas asociadas.`)) return;
+    setEliminandoElemento(colegio.id); setMensaje('');
+    try {
+      const {data,error}=await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios',{body:{action:'eliminar_colegio',colegio_id:colegio.id,confirmacion:'ELIMINAR COLEGIO'}});
+      if(error) throw error;
+      if(!data?.success) throw new Error(data?.error || 'No se pudo eliminar el colegio.');
+      setMensaje(data.mensaje || 'Colegio eliminado.');
+      await Promise.all([cargarColegiosMesasAdmin(),cargarPublico(true),cargarUsuariosAdmin()]);
+    } catch(err) { setMensaje(await textoErrorFuncion(err,'No se pudo eliminar el colegio.')); }
+    finally { setEliminandoElemento(null); }
+  };
+
+  const eliminarPartidoPolitico = async (partido: Partido) => {
+    if (!window.confirm(`¿Eliminar definitivamente “${partido.nombre}”? Primero deben eliminarse sus listas y no puede tener resultados históricos.`)) return;
+    setEliminandoElemento(partido.id); setMensaje('');
+    try {
+      const {data,error}=await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios',{body:{action:'eliminar_partido',partido_id:partido.id,confirmacion:'ELIMINAR PARTIDO'}});
+      if(error) throw error;
+      if(!data?.success) throw new Error(data?.error || 'No se pudo eliminar el partido.');
+      setPartidos(actuales=>actuales.filter(p=>p.id!==partido.id));
+      await cargarPublico(true); setMensaje(data.mensaje || 'Partido eliminado.');
+    } catch(err) { setMensaje(await textoErrorFuncion(err,'No se pudo eliminar el partido.')); }
+    finally { setEliminandoElemento(null); }
+  };
+
+  const eliminarListaElectoral = async (lista: ListaElectoral) => {
+    if (!window.confirm(`¿Eliminar definitivamente la lista “${lista.nombre}”? Solo se permite si no tiene resultados históricos vinculados.`)) return;
+    setEliminandoElemento(lista.id); setMensaje('');
+    try {
+      const {data,error}=await supabase.functions.invoke('dynamic-elecciones-administrar-usuarios',{body:{action:'eliminar_lista',lista_id:lista.id,confirmacion:'ELIMINAR LISTA'}});
+      if(error) throw error;
+      if(!data?.success) throw new Error(data?.error || 'No se pudo eliminar la lista.');
+      setListasElectorales(actuales=>actuales.filter(l=>l.id!==lista.id));
+      await cargarPublico(true); setMensaje(data.mensaje || 'Lista eliminada.');
+    } catch(err) { setMensaje(await textoErrorFuncion(err,'No se pudo eliminar la lista.')); }
+    finally { setEliminandoElemento(null); }
+  };
+
   const cambiarEstadoMesaDirectorio = async (mesa: {id:string;numero:number;activo:boolean}) => {
     const accion = mesa.activo ? 'desactivar' : 'reactivar';
     if (!window.confirm(`¿Querés ${accion} la Mesa ${mesa.numero}? No se eliminarán actas, reportes ni resultados vinculados.`)) return;
@@ -4298,6 +4354,7 @@ export default function Elecciones2027() {
                                 </form> : <div className="e27-college-edit-actions">
                                   <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setColegioEditandoId(c.id); setColegioNombreEditado(c.nombre); }}>✎ Editar</button>
                                   <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoColegioDirectorio(c)}>{c.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                  <button type="button" className="e27-white-button e27-danger-button" disabled={eliminandoElemento === c.id} onClick={() => void eliminarColegioDirectorio(c)}>{eliminandoElemento === c.id ? 'Eliminando…' : 'Eliminar colegio'}</button>
                                 </div>}
                               </article>;
                             })}
@@ -4333,6 +4390,7 @@ export default function Elecciones2027() {
                                       <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setMesaDirectorioEditandoId(m.id);setMesaDirectorioNumero(String(m.numero));setMesaDirectorioElectores(String(m.electores_habilitados));}}>✎ Editar</button>
                                       <button type="button" className="e27-white-button e27-white-button-outline" disabled={eliminandoElemento === m.id} onClick={() => void cambiarEstadoMesaDirectorio(m)}>{eliminandoElemento === m.id ? 'Actualizando…' : m.activo ? 'Desactivar' : 'Reactivar'}</button>
                                       <button type="button" className="e27-white-button e27-white-button-outline" disabled={eliminandoElemento === m.id || !m.activo} onClick={() => void resetearDatosMesa(m)}>{eliminandoElemento === m.id ? 'Restableciendo…' : 'Restablecer datos'}</button>
+                                      <button type="button" className="e27-white-button e27-danger-button" disabled={eliminandoElemento === m.id} onClick={() => void eliminarMesaDirectorio(m)}>{eliminandoElemento === m.id ? 'Eliminando…' : 'Eliminar mesa'}</button>
                                     </div>}
                                   </article>;
                                 })}
@@ -4789,7 +4847,7 @@ export default function Elecciones2027() {
                           {partidoEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setPartidoEditandoId(null); setPartidoNombre(''); setPartidoSigla(''); setPartidoColor('#2563eb'); setMensaje('Edición cancelada.'); }}>Cancelar edición</button>}
                         </div>
                       </form>
-                      <div className="e27-party-list admin-party-list">{partidos.map((partido) => <div className="e27-party-row" key={partido.id}><i style={{ background: partido.color }} /><span>{partido.nombre}{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}</span><small>{partido.sigla}</small><button type="button" className="e27-edit-saved-button" onClick={() => editarPartido(partido)}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoPartido(partido)}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button></div>)}{!partidos.length && <div className="e27-empty-state"><strong>No hay partidos registrados</strong><span>Cuando agregues un partido, quedará guardado en Supabase y aparecerá en la carga de escrutinio.</span></div>}</div>
+                      <div className="e27-party-list admin-party-list">{partidos.map((partido) => <div className="e27-party-row" key={partido.id}><i style={{ background: partido.color }} /><span>{partido.nombre}{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}</span><small>{partido.sigla}</small><button type="button" className="e27-edit-saved-button" onClick={() => editarPartido(partido)}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoPartido(partido)}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button><button type="button" className="e27-edit-saved-button e27-delete-inline" disabled={eliminandoElemento === partido.id} onClick={() => void eliminarPartidoPolitico(partido)}>{eliminandoElemento === partido.id ? 'Eliminando…' : 'Eliminar'}</button></div>)}{!partidos.length && <div className="e27-empty-state"><strong>No hay partidos registrados</strong><span>Cuando agregues un partido, quedará guardado en Supabase y aparecerá en la carga de escrutinio.</span></div>}</div>
                       <p className="e27-party-edit-note">Para cambiar la denominación de un espacio político, usá “Editar”: se conserva el mismo ID y siguen vinculados sus listas y resultados. Si ya no se presenta, podés desactivarlo sin borrar el historial.</p>
                     </section>
                     <section className="e27-panel">
@@ -4807,7 +4865,7 @@ export default function Elecciones2027() {
                       </form>
                       <div className="e27-party-list admin-party-list">{listasElectorales.map((lista) => {
                         const partido = partidos.find((p) => p.id === lista.partido_id);
-                        return <div className="e27-party-row" key={lista.id}><i style={{background:lista.color}}/><span><b>{lista.nombre}</b><small>{partido?.nombre || 'Partido'} · {lista.sigla} · Candidato: {lista.candidato_principal}</small></span><small>{lista.activo ? 'Activa' : 'Inactiva'}</small><button type="button" className="e27-edit-saved-button" onClick={() => {setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidato(lista.candidato_principal);setListaColor(lista.color);}}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoLista(lista)}>{lista.activo ? 'Desactivar' : 'Activar'}</button></div>;
+                        return <div className="e27-party-row" key={lista.id}><i style={{background:lista.color}}/><span><b>{lista.nombre}</b><small>{partido?.nombre || 'Partido'} · {lista.sigla} · Candidato: {lista.candidato_principal}</small></span><small>{lista.activo ? 'Activa' : 'Inactiva'}</small><button type="button" className="e27-edit-saved-button" onClick={() => {setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidato(lista.candidato_principal);setListaColor(lista.color);}}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoLista(lista)}>{lista.activo ? 'Desactivar' : 'Activar'}</button><button type="button" className="e27-edit-saved-button e27-delete-inline" disabled={eliminandoElemento === lista.id} onClick={() => void eliminarListaElectoral(lista)}>{eliminandoElemento === lista.id ? 'Eliminando…' : 'Eliminar'}</button></div>;
                       })}{!listasElectorales.length && <div className="e27-empty-state"><strong>Todavía no hay listas</strong><span>Creá las listas que competirán dentro de cada partido.</span></div>}</div>
                     </section>
                     </>
