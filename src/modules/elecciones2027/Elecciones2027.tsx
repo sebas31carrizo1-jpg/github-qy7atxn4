@@ -2606,7 +2606,7 @@ export default function Elecciones2027() {
   const votosBlancosCircuito = mesasCircuitoResultados.reduce((total, mesa) => total + (escrutinioPublicoPorMesa.get(mesa.id)?.votos_blancos || 0), 0);
   const votosNulosCircuito = mesasCircuitoResultados.reduce((total, mesa) => total + (escrutinioPublicoPorMesa.get(mesa.id)?.votos_nulos || 0), 0);
   const totalVotosEscrutadosCircuito = totalVotosPartidosCircuito + votosBlancosCircuito + votosNulosCircuito;
-  const resultadosVotosCircuito = [
+  const resultadosVotosCircuito : Array<{ key: string; nombre: string; color: string; candidato?: string; votos: number; listas?: ResultadoListaPublica[] }> = [
     ...partidosCircuitoResultados.map((partido) => ({
       key: partido.partido_id,
       nombre: partido.nombre,
@@ -2923,7 +2923,7 @@ export default function Elecciones2027() {
   const filasComparacion2025 = historicos2025.filter((fila) =>
     fila.circuito === (circuitoResultadoSeleccionado || 'TOTAL')
   );
-  const resultadosVotosMunicipio = [
+  const resultadosVotosMunicipio : Array<{ key: string; nombre: string; color: string; candidato?: string; votos: number; listas?: ResultadoListaPublica[] }> = [
     ...partidosMunicipio.map((partido) => ({
       key: partido.partido_id,
       nombre: partido.nombre,
@@ -2954,7 +2954,7 @@ export default function Elecciones2027() {
       : mapaPrincipal === 'mesas' && mesaSeleccionadaPublica
         ? 'Mesa ' + (mesasPublicas.find(m => m.id === mesaSeleccionadaPublica)?.numero || '')
         : mapaPrincipal === 'mesas' ? 'Seleccioná una mesa' : 'La Matanza';
-  const resultadosVotosAmbitoEscrutinioPublico = [
+  const resultadosVotosAmbitoEscrutinioPublico : Array<{ key: string; nombre: string; color: string; candidato?: string; votos: number; listas?: ResultadoListaPublica[] }> = [
     ...partidosAmbitoEscrutinioPublico.map(p => ({ key: p.partido_id, nombre: p.nombre, color: p.color, candidato: p.candidato, votos: p.votos })),
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosAmbitoEscrutinioPublico },
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosAmbitoEscrutinioPublico },
