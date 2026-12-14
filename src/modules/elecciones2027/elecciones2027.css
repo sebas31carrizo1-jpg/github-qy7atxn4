@@ -5438,3 +5438,18 @@
 .e27-historico-year-list{display:flex;flex-wrap:wrap;gap:8px}.e27-historico-year-list button{min-width:64px}
 .e27-historico-type-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.e27-historico-type-list>strong{width:100%}
 @media(max-width:600px){.e27-comparativa-mode-switch{grid-template-columns:1fr}.e27-historico-year-list button{flex:1 0 25%}}
+
+
+/* Desglose de listas por partido y candidaturas por categoría */
+.e27-category-candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:1px solid #d8e5ed;border-radius:14px;padding:14px;margin:8px 0 14px}
+.e27-category-candidates legend{font-weight:700;color:#174b67;padding:0 6px}
+.e27-category-candidates label{display:grid;gap:6px;font-size:.9rem;font-weight:600}
+.e27-category-not-running{display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;font-weight:700}
+.e27-party-list-breakdown{margin-top:10px;border-top:1px solid #e5edf2;padding-top:8px}
+.e27-party-list-breakdown summary{cursor:pointer;color:#176b8a;font-size:.88rem;font-weight:700;padding:4px 0}
+.e27-list-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #edf2f6;font-size:.85rem}
+.e27-list-result-row>span{display:grid;grid-template-columns:9px 1fr;column-gap:8px;align-items:center;font-weight:700}
+.e27-list-result-row>span>i{width:9px;height:9px;border-radius:50%;grid-row:span 2}
+.e27-list-result-row>span>small{grid-column:2;color:#64748b;font-weight:400}
+.e27-list-result-row>strong{white-space:nowrap;font-size:.82rem}
+@media(max-width:600px){.e27-category-candidates{grid-template-columns:1fr}.e27-list-result-row{align-items:flex-start;flex-direction:column;gap:4px}.e27-list-result-row>strong{padding-left:17px}}
