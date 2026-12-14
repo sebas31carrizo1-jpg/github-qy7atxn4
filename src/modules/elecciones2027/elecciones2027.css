@@ -5438,3 +5438,94 @@
 .e27-historico-year-list{display:flex;flex-wrap:wrap;gap:8px}.e27-historico-year-list button{min-width:64px}
 .e27-historico-type-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.e27-historico-type-list>strong{width:100%}
 @media(max-width:600px){.e27-comparativa-mode-switch{grid-template-columns:1fr}.e27-historico-year-list button{flex:1 0 25%}}
+
+
+/* Centro de Operaciones Electorales - rediseño del panel administrador */
+.e27-operations-dashboard{padding:22px;background:#f7fafc;border-color:#d6e2eb;border-radius:18px}
+.e27-operations-heading{align-items:center}
+.e27-operations-heading h2{font-size:25px}
+.e27-operations-heading-right{display:flex;align-items:center;gap:12px}
+.e27-election-active{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 14px;border:1px solid #cbd8e3;border-radius:12px;background:#fff}
+.e27-election-active small{grid-column:1/-1;color:#65798b;font-size:9px;font-weight:800}
+.e27-election-active strong{color:#132b4c;font-size:13px}
+.e27-election-active em{align-self:center;color:#16875a;font-size:9px;font-style:normal;font-weight:800}
+.e27-operations-workspace{grid-template-columns:218px minmax(0,1fr);gap:15px}
+.e27-operations-sidebar{position:sticky;top:12px;min-height:100%;padding:14px 10px;border:0;border-radius:13px;background:linear-gradient(180deg,#111d30,#17263b);color:#fff}
+.e27-operations-brand{padding:10px 10px 20px;border-bottom:1px solid #34465d;margin-bottom:8px}
+.e27-operations-brand strong{display:block;color:#fff;font-size:19px;line-height:1.05}
+.e27-operations-brand small{display:block;margin-top:9px;color:#c3d1df;font-size:9px;line-height:1.4}
+.e27-operations-sidebar .e27-admin-sidebar-label{padding:12px 10px 5px;color:#a9b9c9}
+.e27-operations-sidebar button{min-height:39px;color:#e4edf5;border-radius:8px}
+.e27-operations-sidebar button span{background:#263b53;color:#d6e8f3}
+.e27-operations-sidebar button strong{color:inherit;font-size:10px}
+.e27-operations-sidebar button:hover,.e27-operations-sidebar button.is-current{background:#8d1745;color:#fff;border-color:#a52a58}
+.e27-operations-sidebar button.is-current span{background:#a82b59;color:#fff}
+.e27-operations-sidebar button b{margin-left:auto;color:#fff}
+.e27-operations-sidebar .e27-sidebar-count{padding:3px 7px;border-radius:99px;background:#d34c63;font-size:9px}
+.e27-operations-main{display:grid;gap:14px}
+.e27-operations-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.e27-operations-kpi{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 11px;border:1px solid #d8e2eb;border-radius:12px;background:#fff}
+.e27-operations-kpi>span{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:10px;background:#168da5;color:#fff;font-size:21px;font-weight:800}
+.e27-operations-kpi>div{display:grid;gap:3px;min-width:0}
+.e27-operations-kpi small{color:#63788a;font-size:8px;font-weight:850;letter-spacing:.35px}
+.e27-operations-kpi strong{color:#142b4b;font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.e27-operations-kpi em{color:#708397;font-size:8px;font-style:normal}
+.e27-operations-kpi.kpi-published>span{background:#7436b5}
+.e27-operations-kpi.kpi-approved>span{background:#15966c}
+.e27-operations-kpi.kpi-pending>span{background:#dc7b21}
+.e27-operations-overview{display:grid;grid-template-columns:1fr 1.12fr;gap:10px}
+.e27-operations-card{min-width:0;padding:14px;border:1px solid #d6e1eb;border-radius:13px;background:#fff}
+.e27-operations-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.e27-operations-card-heading h3{margin:0;color:#152d50;font-size:15px}
+.e27-operations-card-heading button,.e27-operations-card-heading span{border:0;background:none;color:#16869b;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap}
+.e27-mini-map{height:255px;width:100%;border-radius:9px;background:#eef4f8}
+.e27-map-placeholder{height:255px;display:grid;place-content:center;justify-items:center;gap:7px;border-radius:9px;background:linear-gradient(135deg,#eef5f9,#dfeef4);color:#24536a;text-align:center}
+.e27-map-placeholder span{font-size:40px;color:#148da8}
+.e27-map-placeholder small{max-width:220px;color:#6b8293;font-size:9px}
+.e27-map-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.e27-map-legend span{display:flex;align-items:center;gap:4px;color:#657b8c;font-size:8px}
+.e27-map-legend i{width:9px;height:9px;border-radius:2px}
+.e27-operations-table-wrap{overflow:auto}
+.e27-operations-table-wrap table{width:100%;border-collapse:collapse;font-size:10px}
+.e27-operations-table-wrap th{padding:9px 6px;background:#eef3f8;color:#263d5a;text-align:left;white-space:nowrap}
+.e27-operations-table-wrap td{padding:9px 6px;border-bottom:1px solid #e4ebf1;color:#263d5a;white-space:nowrap}
+.e27-operations-table-wrap td:first-child small{display:block;max-width:120px;color:#74889a;font-size:8px;white-space:normal}
+.e27-operations-quick{padding:14px;border:1px solid #d6e1eb;border-radius:13px;background:#fff}
+.e27-quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.e27-quick-grid button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:78px;padding:8px 4px;border:1px solid #cddfeb;border-radius:9px;background:#f7fbfd;color:#183654;cursor:pointer}
+.e27-quick-grid button:hover{border-color:#168da5;background:#eef8fa}
+.e27-quick-grid button span{color:#087f91;font-size:23px}
+.e27-quick-grid button strong{font-size:9px;text-align:center}
+.e27-operations-bottom{display:grid;grid-template-columns:.9fr 1.1fr;gap:10px}
+.e27-operations-structure>button:not(.e27-structure-manage){display:flex;align-items:center;gap:8px;width:100%;padding:9px 5px;border:0;border-top:1px solid #e4ebf1;background:#fff;color:#263d59;text-align:left;font-size:10px;cursor:pointer}
+.e27-operations-structure>button span{color:#087f91;font-size:17px}
+.e27-operations-structure>button b{margin-left:auto;padding:3px 8px;border-radius:20px;background:#e8eff6;color:#263d59}
+.e27-operations-structure>button i{color:#087f91;font-style:normal}
+.e27-operations-structure .e27-structure-manage{width:100%;margin-top:12px;padding:10px;border:1px solid #16869b;border-radius:8px;background:#fff;color:#174361;font-size:10px;font-weight:800;cursor:pointer}
+.e27-recent-report{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid #e4ebf1}
+.e27-recent-report>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:8px;background:#edf5f9;color:#16869b;font-size:18px}
+.e27-recent-report>div{display:grid;gap:4px;min-width:0;flex:1}
+.e27-recent-report strong{color:#1b3453;font-size:9px}
+.e27-recent-report small{color:#708397;font-size:8px}
+.e27-recent-report>b{padding:4px 7px;border-radius:20px;background:#fff1d5;color:#a86a0b;font-size:8px;white-space:nowrap}
+.e27-operations-empty{padding:18px 8px;color:#71879a;font-size:10px;line-height:1.5}
+.e27-operations-view-all{display:block;margin:8px 0 0 auto;border:0;background:none;color:#16869b;font-size:9px;font-weight:800;cursor:pointer}
+@media(max-width:1050px){.e27-operations-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.e27-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+ .e27-operations-dashboard{padding:12px}
+ .e27-operations-heading{display:block}
+ .e27-operations-heading-right{justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+ .e27-operations-workspace{grid-template-columns:minmax(0,1fr)}
+ .e27-operations-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .e27-operations-brand,.e27-operations-sidebar .e27-admin-sidebar-label{grid-column:1/-1}
+ .e27-operations-sidebar button{min-width:0}
+ .e27-operations-sidebar button strong{font-size:9px}
+ .e27-operations-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .e27-operations-kpi{padding:9px 7px;gap:7px}
+ .e27-operations-kpi>span{flex-basis:32px;height:32px;font-size:16px}
+ .e27-operations-kpi strong{font-size:17px}
+ .e27-operations-overview,.e27-operations-bottom{grid-template-columns:minmax(0,1fr)}
+ .e27-mini-map,.e27-map-placeholder{height:230px}
+ .e27-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .e27-operations-card{padding:12px}
+}
