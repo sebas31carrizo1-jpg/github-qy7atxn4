@@ -5529,3 +5529,18 @@
  .e27-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .e27-operations-card{padding:12px}
 }
+
+
+/* Acciones destructivas: separación visual y uso cómodo en móvil */
+.e27-delete-inline{color:#a12d3b!important;border-color:#e8b8bf!important;background:#fff7f7!important}
+.e27-delete-inline:hover,.e27-danger-button:hover{background:#fff0f1!important;border-color:#d88b96!important}
+.e27-audit-card .e27-college-edit-actions,.e27-audit-card .e27-college-edit-actions{display:flex;flex-wrap:wrap;gap:8px}
+.e27-audit-card .e27-college-edit-actions button{min-height:38px}
+.e27-audit-card .e27-danger-button{color:#a12d3b;border-color:#e8b8bf}
+.e27-party-row .e27-delete-inline{font-weight:750}
+@media(max-width:640px){
+ .e27-audit-card .e27-college-edit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .e27-audit-card .e27-college-edit-actions button{width:100%;min-width:0;padding:9px 7px;font-size:12px}
+ .e27-party-row{flex-wrap:wrap}
+ .e27-party-row .e27-edit-saved-button{flex:1 1 38%;min-height:38px}
+}
