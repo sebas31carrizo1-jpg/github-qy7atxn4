@@ -1400,7 +1400,7 @@ export default function Elecciones2027() {
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal),elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
+        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal),elecciones_listas(id,nombre,sigla,color,candidato_principal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
         .eq('estado', 'publicado'),
       supabase.from('elecciones_reportes_participacion')
         .select('id,mesa_id,elecciones_participacion_franjas(votantes,hora),elecciones_mesas(id,numero,colegio_id,electores_habilitados,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
@@ -1641,7 +1641,7 @@ export default function Elecciones2027() {
         .select('id,mesa_id,user_id,estado,creado_en,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_participacion_franjas(hora,votantes)')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color)),elecciones_escrutinio_categorias(id,categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(id,votos,partido_id,lista_id,elecciones_partidos(nombre,sigla,color),elecciones_listas(nombre,sigla,color,candidato_principal,partido_id)))')
+        .select('id,mesa_id,user_id,estado,creado_en,votos_blancos,votos_nulos,acta_url,elecciones_mesas(numero,electores_habilitados,elecciones_colegios(nombre,circuito)),elecciones_escrutinio_partidos(votos,elecciones_partidos(nombre,sigla,color)),elecciones_escrutinio_categorias(id,categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(id,votos,partido_id,lista_id,elecciones_partidos(nombre,sigla,color),elecciones_listas(nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id)))')
         .eq('estado', 'pendiente').order('creado_en', { ascending: true }),
     ]);
     const userIds = [...new Set([...(part.data ?? []), ...(escr.data ?? [])].map((r: any) => String(r.user_id)).filter(Boolean))];
@@ -2440,9 +2440,10 @@ export default function Elecciones2027() {
     if (fotoActa && (!['image/jpeg','image/png','image/webp'].includes(fotoActa.type) || fotoActa.size > 10 * 1024 * 1024)) { setMensaje('La foto debe ser JPG, PNG o WEBP y no superar los 10 MB.'); return; }
 
     const usandoListas = modalidadElectoral === 'paso';
-    const listasActivas = listasElectorales.filter((lista) => lista.activo);
     const categorias = (['gobernador','senadores','intendente','concejales'] as const).map((categoria) => {
       const votosCategoria = votosPorCategoria[categoria] || {};
+      const campoCandidato = categoria === 'gobernador' ? 'candidato_gobernador' : categoria === 'senadores' ? 'candidato_senador' : categoria === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
+      const listasActivas = listasElectorales.filter((lista) => lista.activo && String(lista[campoCandidato] || '').trim());
       const filas = usandoListas
         ? listasActivas.map((lista) => ({ lista_id: lista.id, partido_id: lista.partido_id, votos: Number(votosCategoria[lista.id] ?? '') }))
         : partidos.map((partido) => ({ partido_id: partido.id, votos: Number(votosCategoria[partido.id] ?? '') }));
@@ -2452,7 +2453,7 @@ export default function Elecciones2027() {
       return { categoria, modo: usandoListas ? 'listas' : 'partidos', votos: filas, votos_blancos: cantidadBlancos, votos_nulos: cantidadNulos, suma };
     });
     for (const item of categorias) {
-      if (!item.votos.length || item.votos.some((fila) => !Number.isSafeInteger(fila.votos) || fila.votos < 0)) {
+      if ((usandoListas && item.votos.length === 0) || item.votos.some((fila) => !Number.isSafeInteger(fila.votos) || fila.votos < 0)) {
         setMensaje(`Completá con números enteros iguales o mayores que cero todos los votos de ${item.categoria}.`); return;
       }
       if (!Number.isSafeInteger(item.votos_blancos) || item.votos_blancos < 0 || !Number.isSafeInteger(item.votos_nulos) || item.votos_nulos < 0) {
@@ -5279,7 +5280,7 @@ export default function Elecciones2027() {
                                   const subtitulo = modalidadElectoral === 'paso' ? (partidos.find((p) => p.id === item.partido_id)?.nombre || '') : '';
                                   return <tr key={id}>
                                     <th scope="row"><span className="e27-matrix-party"><i style={{background:item.color}} />{nombre}{subtitulo && <small>{subtitulo} · {item.sigla}</small>}</span></th>
-                                    {(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <td key={categoria}><input aria-label={`${nombre}, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={votosPorCategoria[categoria]?.[id] ?? ''} onChange={(event) => setVotosPorCategoria((old) => ({...old,[categoria]:{...(old[categoria] || {}),[id]:event.target.value}}))} placeholder="0" required /></td>)}
+                                    {(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => { const campo = categoria === 'gobernador' ? 'candidato_gobernador' : categoria === 'senadores' ? 'candidato_senador' : categoria === 'intendente' ? 'candidato_intendente' : 'candidato_concejal'; const participa = modalidadElectoral !== 'paso' || Boolean(String(item[campo] || '').trim()); return <td key={categoria}>{participa ? <input aria-label={`${nombre}, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={votosPorCategoria[categoria]?.[id] ?? ''} onChange={(event) => setVotosPorCategoria((old) => ({...old,[categoria]:{...(old[categoria] || {}),[id]:event.target.value}}))} placeholder="0" required /> : <span className="e27-category-not-running">—</span>}</td>; })}
                                   </tr>;
                                 })}
                                 <tr className="e27-matrix-neutral"><th scope="row">Votos en blanco</th>{(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <td key={categoria}><input aria-label={`Votos en blanco, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={blancosPorCategoria[categoria] ?? '0'} onChange={(event) => setBlancosPorCategoria((old) => ({...old,[categoria]:event.target.value}))} /></td>)}</tr>
