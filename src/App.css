@@ -6257,3 +6257,30 @@ body,
   background: transparent !important;
   background-image: none !important;
 }
+
+
+/* Corrección real de portada: degradado continuo y mapa sin bloque opaco */
+#root .e27-home-hero-light {
+  background: linear-gradient(112deg,#245f87 0%,#2e7198 20%,#3d83a7 42%,#619fba 66%,#91bfd2 86%,#b9d9e5 100%) !important;
+}
+#root .e27-home-hero-light::after {
+  background: linear-gradient(105deg,rgba(19,66,99,.10) 0%,rgba(35,91,125,.07) 36%,rgba(74,139,169,.03) 68%,rgba(255,255,255,.02) 100%) !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map,
+#root .e27-home-hero-light .e27-home-leaflet-map.leaflet-container {
+  background: transparent !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .30 !important;
+  filter: saturate(.65) contrast(.92) !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop .leaflet-interactive {
+  stroke: rgba(255,255,255,.78) !important;
+  fill: rgba(218,240,248,.42) !important;
+  fill-opacity: .42 !important;
+}
+#root .marca .logo {
+  width:76px !important;height:76px !important;flex:0 0 76px !important;
+  object-fit:contain !important;background:transparent !important;border:0 !important;border-radius:0 !important;
+}
