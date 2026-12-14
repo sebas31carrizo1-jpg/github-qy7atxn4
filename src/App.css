@@ -6309,3 +6309,52 @@ body,
 #root .e27-home-hero-light .e27-home-map-backdrop {
   opacity: .20 !important;
 }
+
+
+/* Portada: recuperar el azul original con degradado continuo */
+#root .e27-home-hero.e27-home-hero-light {
+  background: linear-gradient(
+    112deg,
+    #245f87 0%,
+    #2d7198 24%,
+    #4389aa 48%,
+    #70a9c2 73%,
+    #b9d9e5 100%
+  ) !important;
+  background-color: #245f87 !important;
+  border-color: rgba(169, 211, 226, .72) !important;
+}
+#root .e27-home-hero.e27-home-hero-light::after {
+  display: none !important;
+  content: none !important;
+  background: transparent !important;
+}
+#root .e27-home-hero-light .e27-home-hero-copy,
+#root .e27-home-hero-light .olm-home-map-caption,
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map,
+#root .e27-home-hero-light .e27-home-leaflet-map.leaflet-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .e27-home-hero-light h1,
+#root .e27-home-hero-light h1 span {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: none !important;
+}
+#root .e27-home-hero-light h1 span {
+  color: #f0d36e !important;
+  -webkit-text-fill-color: #f0d36e !important;
+}
+#root .e27-home-hero-light .e27-home-municipio,
+#root .e27-home-hero-light .olm-home-description,
+#root .e27-home-hero-light .olm-home-quickfacts,
+#root .e27-home-hero-light .olm-home-map-caption strong,
+#root .e27-home-hero-light .olm-home-map-caption span {
+  color: #f5fbff !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .23 !important;
+}
