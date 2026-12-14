@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import './App.css';
 import { supabase } from './lib/supabase';
 import Elecciones2027 from './modules/elecciones2027/Elecciones2027';
+import SeguridadInforme from './modules/seguridad/SeguridadInforme';
 
 function AjustarMapa({ data }: { data: any }) {
   const map = useMap();
@@ -1142,7 +1143,7 @@ function App() {
             className="marca marca-boton"
             onClick={() => irASeccion('Inicio')}
           >
-            <span className="logo">OLM</span>
+            <img className="logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
             <span className="marca-texto">
               <strong>OBSERVATORIO</strong>
@@ -1151,7 +1152,9 @@ function App() {
           </button>
 
           <div className="encabezado-derecha">
-
+            <button className="boton-administracion-superior" onClick={() => setMostrarLogin(true)}>
+              <span aria-hidden="true">⌑</span> Administración
+            </button>
             <span className="estado-header">
               <i className={`estado-punto ${estadoSupabase}`} />
 
@@ -1209,9 +1212,14 @@ function App() {
                 <h1>La Matanza <span>DECIDE</span></h1>
                 <div className="e27-home-municipio">Escrutinio provisorio 2027</div>
                 <p className="olm-home-description">Datos, participación y resultados electorales de nuestro distrito.</p>
-                <button className="e27-home-primary" onClick={() => irASeccion('Escrutinio 2027')}>
-                  INGRESAR AL ESCRUTINIO <b>→</b>
-                </button>
+                <div className="olm-home-access">
+                  <button className="e27-home-primary olm-access-escrutinio" onClick={() => irASeccion('Escrutinio 2027')}>
+                    <span><small>CONSULTA ELECTORAL</small><strong>Escrutinio</strong></span><b>→</b>
+                  </button>
+                  <a className="e27-home-primary olm-access-padron" href="https://www.padron.gob.ar/" target="_blank" rel="noopener noreferrer">
+                    <span><small>CONSULTA OFICIAL</small><strong>Padrón electoral</strong></span><b>↗</b>
+                  </a>
+                </div>
                 <div className="olm-home-quickfacts">
                   <span><i /> 25 circuitos</span>
                   <span><i /> Participación</span>
@@ -1223,6 +1231,19 @@ function App() {
                 <strong>Un distrito,<br/>25 circuitos</strong>
                 <span>La Matanza en el mapa</span>
               </div>
+            </section>
+
+            <section className="olm-info-matanza-card">
+              <div className="olm-info-matanza-copy">
+                <span className="olm-info-kicker">OBSERVATORIO · LA MATANZA</span>
+                <h2>Información sobre La Matanza</h2>
+                <p>Conocé las principales dimensiones de nuestro distrito y accedé a información de interés para la comunidad.</p>
+              </div>
+              <button type="button" className="olm-info-seguridad-button" onClick={() => irASeccion('Seguridad')}>
+                <span className="olm-info-security-icon" aria-hidden="true">⌂</span>
+                Seguridad
+                <b aria-hidden="true">→</b>
+              </button>
             </section>
 
             <section className="e27-home-section">
@@ -1245,6 +1266,8 @@ function App() {
               <div className="e27-home-stats-note"><b>OLM</b><p>Observatorio La Matanza<br />Información pública para conocer y comprender el proceso electoral.</p></div>
             </section>
           </>
+        ) : seccion === 'Seguridad' ? (
+          <SeguridadInforme onBack={() => irASeccion('Inicio')} />
         ) : seccion === 'Datos La Matanza' ? (
           <section className="olm-datos-hub">
             <div className="olm-datos-hub-heading">
@@ -1330,7 +1353,7 @@ function App() {
                 ×
               </button>
 
-              <span className="login-logo">OLM</span>
+              <img className="login-logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
               <h2>Iniciar sesión</h2>
               <p>Ingresá con tu cuenta del Observatorio.</p>
@@ -1389,7 +1412,7 @@ function App() {
         {mostrarRestablecerPassword && (
           <div className="login-overlay">
             <section className="login-modal">
-              <span className="login-logo">OLM</span>
+              <img className="login-logo" src="/observatorio-logo.png" alt="Logo del Observatorio La Matanza" />
 
               {exitoRestablecer ? (
                 <>

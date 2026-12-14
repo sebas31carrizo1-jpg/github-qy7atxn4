@@ -6143,3 +6143,218 @@ body,
   .olm-home-map-caption strong { font-size:13px; }
   .olm-home-map-caption > span { display:none; }
 }
+
+
+/* Accesos institucionales: botones principales y administración */
+.boton-administracion-superior {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:42px; padding:10px 17px; border:1px solid #b9dce7; border-radius:999px;
+  background:#fff; color:#286b84; font-size:12px; font-weight:800; cursor:pointer;
+  box-shadow:0 4px 12px rgba(37,103,127,.07); transition:background .2s,transform .2s;
+}
+.boton-administracion-superior:hover { background:#e9f7f8; transform:translateY(-1px); }
+.boton-administracion-superior span { font-size:17px; line-height:1; }
+.olm-home-access {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;
+  width:min(100%,680px); margin-top:26px;
+}
+.e27-home-hero-light .olm-home-access .e27-home-primary {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  width:100%; min-width:0; min-height:82px; padding:15px 20px;
+  border-radius:14px; text-align:left; text-decoration:none; cursor:pointer;
+  box-shadow:0 8px 20px rgba(35,92,115,.12);
+}
+.olm-home-access .e27-home-primary span { display:flex; flex-direction:column; gap:5px; }
+.olm-home-access .e27-home-primary small { font-size:9px; letter-spacing:1.1px; font-weight:800; opacity:.78; }
+.olm-home-access .e27-home-primary strong { font-size:17px; font-weight:900; letter-spacing:0; }
+.e27-home-hero-light .olm-home-access .olm-access-escrutinio {
+  background:#fff !important; color:#286d89 !important; border:1px solid #b9dce7;
+}
+.e27-home-hero-light .olm-home-access .olm-access-padron {
+  background:#dff2e9 !important; color:#286b5a !important; border:1px solid #b8dfce;
+}
+.e27-home-hero-light .olm-home-access .olm-access-padron:hover { background:#ccebdc !important; }
+.e27-home-hero-light .olm-home-access .olm-access-escrutinio:hover { background:#eaf7fb !important; }
+.e27-home-hero-light .olm-home-access .e27-home-primary b { font-size:23px; }
+@media(max-width:620px) {
+  .boton-administracion-superior { min-height:38px; padding:8px 12px; font-size:10px; }
+  .encabezado-derecha { gap:8px; }
+  .estado-header { display:none; }
+  .olm-home-access { grid-template-columns:1fr; gap:10px; margin-top:20px; }
+  .e27-home-hero-light .olm-home-access .e27-home-primary { min-height:68px; padding:13px 17px; }
+  .olm-home-access .e27-home-primary strong { font-size:16px; }
+}
+
+
+/* Módulo destacado de información general del distrito */
+.olm-info-matanza-card {
+  display:flex; align-items:center; justify-content:space-between; gap:28px;
+  width:100%; min-height:230px; margin:26px 0 34px; padding:34px 38px;
+  border:1px solid #c9e4e8; border-radius:22px;
+  background:linear-gradient(120deg,#edf8fa 0%,#e5f4ed 58%,#fff8df 100%);
+  box-shadow:0 12px 30px rgba(42,104,119,.08);
+}
+.olm-info-matanza-copy { max-width:680px; }
+.olm-info-kicker { display:inline-block; margin-bottom:12px; color:#548c8d; font-size:10px; font-weight:900; letter-spacing:1.5px; }
+.olm-info-matanza-copy h2 { margin:0 0 10px; color:#285a70; font-size:clamp(23px,3vw,32px); line-height:1.15; font-weight:850; }
+.olm-info-matanza-copy p { max-width:590px; margin:0; color:#56717a; font-size:14px; line-height:1.7; }
+.olm-info-seguridad-button {
+  display:flex; align-items:center; gap:13px; flex:0 0 auto; min-width:190px;
+  min-height:64px; padding:15px 19px; border:1px solid #b9d8c8; border-radius:14px;
+  background:#fff; color:#286b5a; font-size:16px; font-weight:850; cursor:pointer;
+  box-shadow:0 7px 18px rgba(43,111,91,.10); transition:transform .2s,background .2s;
+}
+.olm-info-seguridad-button:hover { transform:translateY(-2px); background:#f3fbf6; }
+.olm-info-security-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:#e2f2e9; font-size:20px; }
+.olm-info-seguridad-button b { margin-left:auto; font-size:22px; }
+@media(max-width:620px) {
+  .olm-info-matanza-card { flex-direction:column; align-items:stretch; gap:20px; min-height:0; margin:20px 0 26px; padding:24px 20px; border-radius:18px; }
+  .olm-info-matanza-copy h2 { font-size:24px; }
+  .olm-info-matanza-copy p { font-size:13px; }
+  .olm-info-seguridad-button { width:100%; min-height:58px; }
+}
+
+
+/* Nuevo identificador visual del Observatorio */
+#root .marca .logo {
+  display:block !important;
+  width:86px !important;
+  height:86px !important;
+  object-fit:contain !important;
+  padding:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  flex:0 0 86px !important;
+}
+#root .login-logo {
+  display:block !important;
+  width:96px !important;
+  height:96px !important;
+  object-fit:contain !important;
+  padding:6px !important;
+  margin:0 auto 18px !important;
+  background:#fff !important;
+  border:1px solid rgba(28,76,105,.10) !important;
+  border-radius:18px !important;
+  image-rendering:auto !important;
+}
+@media(max-width:620px) {
+  #root .marca .logo {width:82px !important;height:82px !important;flex-basis:82px !important}
+}
+
+
+/* Ajuste final de portada: degradado celeste continuo, sin corte vertical */
+#root .portada-hero {
+  background:
+    radial-gradient(ellipse 78% 125% at 18% 48%, rgba(174, 222, 241, .82) 0%, rgba(194, 231, 244, .48) 38%, rgba(220, 242, 249, 0) 78%),
+    linear-gradient(112deg, #d8f0f8 0%, #e7f6fb 48%, #cceaf5 100%) !important;
+  background-color: #dff2f8 !important;
+}
+#root .portada-hero .hero-contenido,
+#root .portada-hero .hero-grafico,
+#root .portada-hero > div {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+
+/* Corrección real de portada: degradado continuo y mapa sin bloque opaco */
+#root .e27-home-hero-light {
+  background: linear-gradient(112deg,#245f87 0%,#2e7198 20%,#3d83a7 42%,#619fba 66%,#91bfd2 86%,#b9d9e5 100%) !important;
+}
+#root .e27-home-hero-light::after {
+  background: linear-gradient(105deg,rgba(19,66,99,.10) 0%,rgba(35,91,125,.07) 36%,rgba(74,139,169,.03) 68%,rgba(255,255,255,.02) 100%) !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map,
+#root .e27-home-hero-light .e27-home-leaflet-map.leaflet-container {
+  background: transparent !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .30 !important;
+  filter: saturate(.65) contrast(.92) !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop .leaflet-interactive {
+  stroke: rgba(255,255,255,.78) !important;
+  fill: rgba(218,240,248,.42) !important;
+  fill-opacity: .42 !important;
+}
+#root .marca .logo {
+  width:76px !important;height:76px !important;flex:0 0 76px !important;
+  object-fit:contain !important;background:transparent !important;border:0 !important;border-radius:0 !important;
+}
+
+
+/* Portada OLM: un único fondo continuo, sin paneles superpuestos */
+#root .e27-home-hero.e27-home-hero-light {
+  background:
+    radial-gradient(ellipse 85% 135% at 22% 48%, rgba(188, 228, 242, .58) 0%, rgba(207, 236, 246, .30) 42%, rgba(231, 246, 250, 0) 78%),
+    linear-gradient(112deg, #d5edf6 0%, #e6f4f9 48%, #c9e7f2 100%) !important;
+  background-color: #dceff6 !important;
+}
+#root .e27-home-hero.e27-home-hero-light::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+#root .e27-home-hero-light .e27-home-hero-copy,
+#root .e27-home-hero-light .olm-home-map-caption,
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .20 !important;
+}
+
+
+/* Portada: recuperar el azul original con degradado continuo */
+#root .e27-home-hero.e27-home-hero-light {
+  background: linear-gradient(
+    112deg,
+    #245f87 0%,
+    #2d7198 24%,
+    #4389aa 48%,
+    #70a9c2 73%,
+    #b9d9e5 100%
+  ) !important;
+  background-color: #245f87 !important;
+  border-color: rgba(169, 211, 226, .72) !important;
+}
+#root .e27-home-hero.e27-home-hero-light::after {
+  display: none !important;
+  content: none !important;
+  background: transparent !important;
+}
+#root .e27-home-hero-light .e27-home-hero-copy,
+#root .e27-home-hero-light .olm-home-map-caption,
+#root .e27-home-hero-light .e27-home-map-backdrop,
+#root .e27-home-hero-light .e27-home-leaflet-map,
+#root .e27-home-hero-light .e27-home-leaflet-map.leaflet-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .e27-home-hero-light h1,
+#root .e27-home-hero-light h1 span {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: none !important;
+}
+#root .e27-home-hero-light h1 span {
+  color: #f0d36e !important;
+  -webkit-text-fill-color: #f0d36e !important;
+}
+#root .e27-home-hero-light .e27-home-municipio,
+#root .e27-home-hero-light .olm-home-description,
+#root .e27-home-hero-light .olm-home-quickfacts,
+#root .e27-home-hero-light .olm-home-map-caption strong,
+#root .e27-home-hero-light .olm-home-map-caption span {
+  color: #f5fbff !important;
+}
+#root .e27-home-hero-light .e27-home-map-backdrop {
+  opacity: .23 !important;
+}
