@@ -24,12 +24,14 @@ type Colegio = {
   identificador_kml?: string | null;
 };
 
+type ResultadoListaPublica = { lista_id: string; nombre: string; sigla: string; candidato: string; color: string; votos: number };
 type ResultadoPartidoPublico = {
   partido_id: string;
   nombre: string;
   color: string;
   votos: number;
   candidato?: string;
+  listas?: ResultadoListaPublica[];
 };
 
 type ParticipacionPublicaMesa = {
@@ -101,7 +103,7 @@ type Asignacion = {
 type ResultadoComparativo = { id:string; anio:number; circuito:string; categoria:'concejales'|'consejeros_escolares'; espacio_clave:string; partido_nombre:string; partido_color:string; votos:number; votos_informados?:boolean; porcentaje:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje'|'provincial'|'nacional' };
 type BancaComparativa = { id:string; anio:number; organismo:'concejo_deliberante'|'consejo_escolar'; espacio_clave:string; partido_nombre:string; partido_color:string; bancas:number; total_bancas:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
 type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean; candidato_gobernador?: string; candidato_senador?: string; candidato_intendente?: string; candidato_concejal?: string };
-type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; color: string; activo: boolean; orden: number };
+type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; candidato_gobernador?: string | null; candidato_senador?: string | null; candidato_intendente?: string | null; candidato_concejal?: string | null; color: string; activo: boolean; orden: number };
 
 type ReportePendiente = {
   id: string;
@@ -952,6 +954,7 @@ export default function Elecciones2027() {
   const [listaNombre, setListaNombre] = useState('');
   const [listaSigla, setListaSigla] = useState('');
   const [listaCandidato, setListaCandidato] = useState('');
+  const [listaCandidatos, setListaCandidatos] = useState({ gobernador: '', senadores: '', intendente: '', concejales: '' });
   const [listaColor, setListaColor] = useState('#7c3aed');
   const [guardandoLista, setGuardandoLista] = useState(false);
   const [listaEditandoId, setListaEditandoId] = useState<string | null>(null);
@@ -1392,7 +1395,7 @@ export default function Elecciones2027() {
       (perfil?.rol === 'administrador_general'
         ? supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal').order('orden').order('nombre')
         : supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal').eq('activo', true)),
-      supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre'),
+      supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,color,activo,orden').order('orden').order('nombre'),
       supabase.from('elecciones_configuracion').select('modalidad').eq('id', 1).maybeSingle(),
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
@@ -2066,13 +2069,13 @@ export default function Elecciones2027() {
   const guardarListaElectoral = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (perfil?.rol !== 'administrador_general') return;
-    if (!listaPartidoId || !listaNombre.trim() || !listaSigla.trim() || !listaCandidato.trim()) {
-      setMensaje('Completá partido, nombre, sigla y candidato principal de la lista.');
+    if (!listaPartidoId || !listaNombre.trim() || !listaSigla.trim()) {
+      setMensaje('Completá partido, nombre y sigla de la lista.');
       return;
     }
     setGuardandoLista(true); setMensaje('');
     const listaActual = listasElectorales.find((lista) => lista.id === listaEditandoId);
-    const payload = { partido_id: listaPartidoId, nombre: listaNombre.trim(), sigla: listaSigla.trim().toUpperCase(), candidato_principal: listaCandidato.trim(), color: listaColor, activo: listaActual?.activo ?? true, orden: listaActual?.orden ?? (listasElectorales.length + 1) };
+    const payload = { partido_id: listaPartidoId, nombre: listaNombre.trim(), sigla: listaSigla.trim().toUpperCase(), candidato_principal: listaCandidato.trim(), candidato_gobernador: listaCandidatos.gobernador.trim() || null, candidato_senador: listaCandidatos.senadores.trim() || null, candidato_intendente: listaCandidatos.intendente.trim() || null, candidato_concejal: listaCandidatos.concejales.trim() || null, color: listaColor, activo: listaActual?.activo ?? true, orden: listaActual?.orden ?? (listasElectorales.length + 1) };
     try {
       const query = listaEditandoId
         ? supabase.from('elecciones_listas').update(payload).eq('id', listaEditandoId)
@@ -2080,10 +2083,10 @@ export default function Elecciones2027() {
       const { data: guardada, error } = await query.select('id').single();
       if (error) throw error;
       if (!guardada?.id) throw new Error('Supabase no confirmó el guardado de la lista.');
-      const { data, error: reloadError } = await supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre');
+      const { data, error: reloadError } = await supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,color,activo,orden').order('orden').order('nombre');
       if (reloadError) throw reloadError;
       setListasElectorales((data || []) as ListaElectoral[]);
-      setListaPartidoId(''); setListaNombre(''); setListaSigla(''); setListaCandidato(''); setListaColor('#7c3aed'); setListaEditandoId(null);
+      setListaPartidoId(''); setListaNombre(''); setListaSigla(''); setListaCandidato(''); setListaCandidatos({ gobernador: '', senadores: '', intendente: '', concejales: '' }); setListaColor('#7c3aed'); setListaEditandoId(null);
       setMensaje('La lista electoral quedó guardada.');
     } catch (err) { setMensaje(textoError(err, 'No se pudo guardar la lista electoral.')); }
     finally { setGuardandoLista(false); }
@@ -2520,10 +2523,19 @@ export default function Elecciones2027() {
         const nombre = String(partido?.nombre || lista?.nombre || 'Partido');
         const color = String(partido?.color || lista?.color || '#168eae');
         const campoCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
-        const candidato = String(lista?.candidato_principal || partido?.[campoCandidato] || '').trim();
+        const campoListaCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
+        const candidato = String(lista?.[campoListaCandidato] || lista?.candidato_principal || (fila.lista_id ? '' : partido?.[campoCandidato]) || '').trim();
+        const votos = Number(fila.votos || 0);
         const actual = partidosAcumulados.get(partidoId);
-        if (actual) actual.votos += Number(fila.votos || 0);
-        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, candidato, votos: Number(fila.votos || 0) });
+        if (actual) actual.votos += votos;
+        else partidosAcumulados.set(partidoId, { partido_id: partidoId, nombre, color, candidato: fila.lista_id ? '' : candidato, votos, listas: [] });
+        if (lista && fila.lista_id) {
+          const partidoActual = partidosAcumulados.get(partidoId)!;
+          const listaId = String(fila.lista_id || lista.id);
+          const listaActual = partidoActual.listas!.find(item => item.lista_id === listaId);
+          if (listaActual) listaActual.votos += votos;
+          else partidoActual.listas!.push({ lista_id: listaId, nombre: String(lista.nombre || 'Lista'), sigla: String(lista.sigla || ''), candidato, color: String(lista.color || color), votos });
+        }
       }
       mapa.set(String(reporte.mesa_id), {
         mesa_id: String(reporte.mesa_id),
@@ -2541,8 +2553,14 @@ export default function Elecciones2027() {
       const resultado = escrutinioPublicoPorMesa.get(mesa.id);
       for (const partido of resultado?.partidos ?? []) {
         const actual = acumulados.get(partido.partido_id);
-        if (actual) { actual.votos += partido.votos; if (!actual.candidato && partido.candidato) actual.candidato = partido.candidato; }
-        else acumulados.set(partido.partido_id, { ...partido });
+        if (actual) {
+          actual.votos += partido.votos;
+          for (const lista of partido.listas || []) {
+            const listaExistente = (actual.listas ||= []).find(item => item.lista_id === lista.lista_id);
+            if (listaExistente) listaExistente.votos += lista.votos;
+            else (actual.listas ||= []).push({ ...lista });
+          }
+        } else acumulados.set(partido.partido_id, { ...partido, listas: (partido.listas || []).map(lista => ({ ...lista })) });
       }
     }
     return Array.from(acumulados.values()).sort((a, b) => b.votos - a.votos);
@@ -3956,6 +3974,7 @@ export default function Elecciones2027() {
                               <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
                               <div className="e27-party-result-meta">
                                 <small>{numeroAR(item.votos)} votos</small>
+                                {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato || 'Candidato no informado'}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
                                 {variacion !== null && (
                                   <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
                                     {variacion > 0.049 ? '▲' : variacion < -0.049 ? '▼' : '●'} {etiquetaVariacionPp(variacion)}
@@ -4059,6 +4078,7 @@ export default function Elecciones2027() {
                                 <div className="e27-party-result-track"><span style={{ width: `${Math.min(100, porcentaje)}%`, background: item.color }} /></div>
                                 <div className="e27-party-result-meta">
                                   <small>{numeroAR(item.votos)} votos</small>
+                                  {!!item.listas?.length && <details className="e27-party-list-breakdown"><summary>Ver listas y candidatos ({item.listas.length})</summary>{item.listas.slice().sort((a,b)=>b.votos-a.votos).map(lista => <div className="e27-list-result-row" key={lista.lista_id}><span><i style={{background:lista.color}} />{lista.sigla || lista.nombre}<small>{lista.candidato || 'Candidato no informado'}</small></span><strong>{numeroAR(lista.votos)} votos · {item.votos ? (lista.votos/item.votos*100).toFixed(1) : '0.0'}%</strong></div>)}</details>}
                                   {variacion !== null && (
                                     <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>
                                       {variacion > 0.049 ? '▲' : variacion < -0.049 ? '▼' : '●'} {etiquetaVariacionPp(variacion)}
@@ -4752,14 +4772,14 @@ export default function Elecciones2027() {
                         <label>Partido político<select value={listaPartidoId} onChange={(e) => setListaPartidoId(e.target.value)} required><option value="">Seleccionar partido</option>{partidos.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {p.sigla}</option>)}</select></label>
                         <label>Nombre de la lista<input value={listaNombre} onChange={(e) => setListaNombre(e.target.value)} placeholder="Ej. La Matanza nos une" required /></label>
                         <label>Sigla o número<input value={listaSigla} onChange={(e) => setListaSigla(e.target.value)} placeholder="LISTA 2" maxLength={24} required /></label>
-                        <label>Candidato principal<input value={listaCandidato} onChange={(e) => setListaCandidato(e.target.value)} placeholder="Nombre y apellido" required /></label>
+                        <fieldset className="e27-category-candidates"><legend>Candidaturas de esta lista</legend>{([['gobernador','Gobernador/a'],['senadores','Senadores/as'],['intendente','Intendente/a'],['concejales','Concejales']] as const).map(([key,label]) => <label key={key}>{label}<input value={listaCandidatos[key]} onChange={(e) => setListaCandidatos(old => ({...old,[key]:e.target.value}))} placeholder="Dejar vacío si no presenta candidato" /></label>)}</fieldset>
                         <label>Color de la lista<input type="color" value={listaColor} onChange={(e) => setListaColor(e.target.value)} /></label>
-                        <div className="e27-winner-line"><i style={{background:listaColor}}/><strong>{listaNombre || 'Vista previa'} · {listaCandidato || 'Candidato principal'}</strong></div>
-                        <div className="e27-user-edit-buttons"><button className="e27-white-button" type="submit" disabled={guardandoLista}>{guardandoLista ? 'Guardando…' : listaEditandoId ? 'Guardar cambios' : 'Crear lista'}</button>{listaEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setListaEditandoId(null);setListaPartidoId('');setListaNombre('');setListaSigla('');setListaCandidato('');}}>Cancelar edición</button>}</div>
+                        <div className="e27-winner-line"><i style={{background:listaColor}}/><strong>{listaNombre || 'Vista previa'} · {listaSigla || 'Lista'} · {listaCandidatos.intendente || listaCandidatos.gobernador || 'Sin candidatura cargada'}</strong></div>
+                        <div className="e27-user-edit-buttons"><button className="e27-white-button" type="submit" disabled={guardandoLista}>{guardandoLista ? 'Guardando…' : listaEditandoId ? 'Guardar cambios' : 'Crear lista'}</button>{listaEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setListaEditandoId(null);setListaPartidoId('');setListaNombre('');setListaSigla('');setListaCandidato('');setListaCandidatos({ gobernador: '', senadores: '', intendente: '', concejales: '' });}}>Cancelar edición</button>}</div>
                       </form>
                       <div className="e27-party-list admin-party-list">{listasElectorales.map((lista) => {
                         const partido = partidos.find((p) => p.id === lista.partido_id);
-                        return <div className="e27-party-row" key={lista.id}><i style={{background:lista.color}}/><span><b>{lista.nombre}</b><small>{partido?.nombre || 'Partido'} · {lista.sigla} · Candidato: {lista.candidato_principal}</small></span><small>{lista.activo ? 'Activa' : 'Inactiva'}</small><button type="button" className="e27-edit-saved-button" onClick={() => {setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidato(lista.candidato_principal);setListaColor(lista.color);}}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoLista(lista)}>{lista.activo ? 'Desactivar' : 'Activar'}</button></div>;
+                        return <div className="e27-party-row" key={lista.id}><i style={{background:lista.color}}/><span><b>{lista.nombre}</b><small>{partido?.nombre || 'Partido'} · {lista.sigla} · Candidato: {lista.candidato_principal}</small></span><small>{lista.activo ? 'Activa' : 'Inactiva'}</small><button type="button" className="e27-edit-saved-button" onClick={() => {setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidato(lista.candidato_principal);setListaCandidatos({ gobernador: lista.candidato_gobernador || '', senadores: lista.candidato_senador || '', intendente: lista.candidato_intendente || '', concejales: lista.candidato_concejal || '' });setListaColor(lista.color);}}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoLista(lista)}>{lista.activo ? 'Desactivar' : 'Activar'}</button></div>;
                       })}{!listasElectorales.length && <div className="e27-empty-state"><strong>Todavía no hay listas</strong><span>Creá las listas que competirán dentro de cada partido.</span></div>}</div>
                     </section>
                     </>
