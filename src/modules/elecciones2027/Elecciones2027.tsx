@@ -1833,7 +1833,7 @@ export default function Elecciones2027() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
-        setPerfil(null); setColegios([]); setMesas([]); setReportes([]); setElectoresPorMesa({}); setGuardandoElectoresMesa(null); setCantidadColegiosActivos(0); setCantidadColegiosCartografiados(0); setCantidadMesasActivas(0);
+        setPerfil(null); setColegios([]); setMesas([]); setReportes([]); setElectoresPorMesa({}); setGuardandoElectoresMesa(null); setCantidadColegiosActivos(0);  setCantidadMesasActivas(0);
       }
     });
     return () => { vigente = false; listener.subscription.unsubscribe(); };
