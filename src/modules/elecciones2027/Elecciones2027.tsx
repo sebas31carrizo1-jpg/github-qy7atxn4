@@ -845,6 +845,8 @@ export default function Elecciones2027() {
   const [mesasPublicas, setMesasPublicas] = useState<Mesa[]>([]);
   const [reportesParticipacionPublicos, setReportesParticipacionPublicos] = useState<any[]>([]);
   const [reportesEscrutinioPublicos, setReportesEscrutinioPublicos] = useState<any[]>([]);
+  const [partidosCatalogoPublico, setPartidosCatalogoPublico] = useState<Partido[]>([]);
+  const [listasCatalogoPublico, setListasCatalogoPublico] = useState<ListaElectoral[]>([]);
   const [circuitoSeleccionado, setCircuitoSeleccionado] = useState('');
   const [circuitoResultadoSeleccionado, setCircuitoResultadoSeleccionado] = useState('');
   const [mapaEscrutinioAnio, setMapaEscrutinioAnio] = useState<'2025'|'2027'>('2027');
@@ -1510,6 +1512,10 @@ export default function Elecciones2027() {
     } else {
       setMesasPublicas([]);
     }
+    if (!partidosResponse.error && partidosResponse.data) setPartidosCatalogoPublico(partidosResponse.data as Partido[]);
+    else setPartidosCatalogoPublico([]);
+    if (!listasResponse.error && listasResponse.data) setListasCatalogoPublico(listasResponse.data as ListaElectoral[]);
+    else setListasCatalogoPublico([]);
     if (!reportesResponse.error && reportesResponse.data) {
       setReportesEscrutinioPublicos(reportesResponse.data as any[]);
     } else {
@@ -2579,11 +2585,16 @@ export default function Elecciones2027() {
       if (!categoria) continue;
       const partidosAcumulados = new Map<string, ResultadoPartidoPublico>();
       for (const fila of categoria.elecciones_escrutinio_categoria_votos ?? []) {
-        const partido = Array.isArray(fila.elecciones_partidos) ? fila.elecciones_partidos[0] : fila.elecciones_partidos;
-        const lista = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
-        const partidoId = String(fila.partido_id || lista?.partido_id || partido?.id || fila.lista_id || lista?.id || '');
+        const partidoRelacionado = Array.isArray(fila.elecciones_partidos) ? fila.elecciones_partidos[0] : fila.elecciones_partidos;
+        const listaRelacionada = Array.isArray(fila.elecciones_listas) ? fila.elecciones_listas[0] : fila.elecciones_listas;
+        const listaIdFila = String(fila.lista_id || listaRelacionada?.id || '');
+        const listaCatalogo = listaIdFila ? listasCatalogoPublico.find(item => String(item.id) === listaIdFila) : undefined;
+        const lista = listaRelacionada || listaCatalogo;
+        const partidoId = String(fila.partido_id || lista?.partido_id || partidoRelacionado?.id || '');
         if (!partidoId) continue;
-        const nombre = String(partido?.nombre || 'Partido');
+        const partidoCatalogo = partidosCatalogoPublico.find(item => String(item.id) === partidoId);
+        const partido = partidoRelacionado || partidoCatalogo;
+        const nombre = String(partido?.nombre || 'Partido sin identificar');
         const color = String(partido?.color || '#168eae');
         const campoCandidato = categoriaPublica === 'gobernador' ? 'candidato_gobernador' : categoriaPublica === 'senadores' ? 'candidato_senador' : categoriaPublica === 'intendente' ? 'candidato_intendente' : 'candidato_concejal';
         const votosFila = Number(fila.votos || 0);
@@ -2616,7 +2627,7 @@ export default function Elecciones2027() {
       });
     }
     return mapa;
-  }, [reportesEscrutinioPublicos, categoriaPublica]);
+  }, [reportesEscrutinioPublicos, categoriaPublica, partidosCatalogoPublico, listasCatalogoPublico]);
 
   const sumarPartidos = (mesasParaSumar: Mesa[]) => {
     const acumulados = new Map<string, ResultadoPartidoPublico>();
@@ -2686,6 +2697,7 @@ export default function Elecciones2027() {
       nombre: partido.nombre,
       color: partido.color,
       candidato: partido.candidato,
+      listas: partido.listas || [],
       votos: partido.votos,
     })),
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosCircuito },
@@ -3029,7 +3041,7 @@ export default function Elecciones2027() {
         ? 'Mesa ' + (mesasPublicas.find(m => m.id === mesaSeleccionadaPublica)?.numero || '')
         : mapaPrincipal === 'mesas' ? 'Seleccioná una mesa' : 'La Matanza';
   const resultadosVotosAmbitoEscrutinioPublico = [
-    ...partidosAmbitoEscrutinioPublico.map(p => ({ key: p.partido_id, nombre: p.nombre, color: p.color, candidato: p.candidato, votos: p.votos })),
+    ...partidosAmbitoEscrutinioPublico.map(p => ({ key: p.partido_id, nombre: p.nombre, color: p.color, candidato: p.candidato, listas: p.listas || [], votos: p.votos })),
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosAmbitoEscrutinioPublico },
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosAmbitoEscrutinioPublico },
   ].filter(item => item.votos > 0);
