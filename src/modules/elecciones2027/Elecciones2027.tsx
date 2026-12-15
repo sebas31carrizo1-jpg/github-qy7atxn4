@@ -1819,10 +1819,10 @@ export default function Elecciones2027() {
   }, [tipoCarga, mesaActiva, cargando]);
 
   useEffect(() => {
-    if (perfil?.rol === 'administrador_general') return;
+    if (!perfil) return;
     const intervalo = window.setInterval(() => {
       if (document.visibilityState === 'visible') void actualizarDatos();
-    }, 15000);
+    }, 10000);
     return () => window.clearInterval(intervalo);
   }, [actualizarDatos, perfil?.rol]);
 
