@@ -5540,7 +5540,7 @@ export default function Elecciones2027() {
                                 {(modalidadElectoral === 'paso'
                                   ? listasElectorales.filter((lista) => lista.activo).slice().sort((a, b) => {
                                       const numeroLista = (lista: any) => {
-                                        const coincidencia = String(lista.nombre || '').match(/\\d+/) || String(lista.sigla || '').match(/\\d+/);
+                                        const coincidencia = String(lista.nombre || '').match(/\d+/) || String(lista.sigla || '').match(/\\d+/);
                                         return coincidencia ? Number(coincidencia[0]) : Number.MAX_SAFE_INTEGER;
                                       };
                                       const diferencia = numeroLista(a) - numeroLista(b);
