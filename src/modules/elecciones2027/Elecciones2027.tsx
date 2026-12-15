@@ -4522,6 +4522,20 @@ export default function Elecciones2027() {
                                 <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setColegioEditandoId(colegio.id); setColegioNombreEditado(colegio.nombre); }}>✎ Editar nombre</button>
                                 <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoColegioDirectorio(colegio)}>{colegio.activo ? 'Desactivar' : 'Reactivar'}</button>
                                 <button type="button" className="e27-white-button e27-danger-button" disabled={eliminandoElemento === colegio.id} onClick={() => void eliminarColegioDirectorio(colegio)}>{eliminandoElemento === colegio.id ? 'Eliminando…' : 'Eliminar colegio'}</button>
+                                <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => iniciarEdicionMesasColegio(colegio.id)}>{colegioMesasEditandoId === colegio.id ? 'Actualizar mesas' : 'Editar mesas'}</button>
+                                <button type="button" className="e27-white-button e27-reset-school-button" disabled={guardandoConfiguracionColegio===colegio.id} onClick={() => void resetearDatosColegio(colegio as Colegio)}>↻ Restablecer datos del colegio</button>
+                              </div>}
+                              {colegioMesasEditandoId === colegio.id && <div className="e27-mesas-config">
+                                <strong>Numeración y configuración de mesas</strong>
+                                {(configuracionMesasColegio[colegio.id] ?? []).map((mesa, indice) => <div className="e27-mesa-config-card" key={mesa.id ?? indice}>
+                                  <label>Mesa {indice + 1}<input type="number" min="1" max="100000" value={mesa.numero} onChange={e=>setConfiguracionMesasColegio(old=>({...old,[colegio.id]:(old[colegio.id]??[]).map((item,i)=>i===indice?{...item,numero:e.target.value}:item)}))}/></label>
+                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={()=>setConfiguracionMesasColegio(old=>({...old,[colegio.id]:(old[colegio.id]??[]).filter((_,i)=>i!==indice)}))}>Quitar</button>
+                                </div>)}
+                                <div className="e27-college-edit-actions">
+                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={()=>setConfiguracionMesasColegio(old=>({...old,[colegio.id]:[...(old[colegio.id]??[]),{id:null,numero:String(Math.max(0,...(old[colegio.id]??[]).map(m=>Number(m.numero)||0))+1),reportes_total:0}]}))}>+ Agregar mesa</button>
+                                  <button type="button" className="e27-white-button" disabled={guardandoConfiguracionColegio===colegio.id} onClick={()=>guardarConfiguracionColegioAdmin(colegio as Colegio)}>{guardandoConfiguracionColegio===colegio.id?'Guardando…':'Guardar mesas'}</button>
+                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={()=>setColegioMesasEditandoId(null)}>Cancelar</button>
+                                </div>
                               </div>}
                             </article>;
                           })()}
