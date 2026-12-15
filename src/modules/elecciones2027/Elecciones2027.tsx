@@ -3431,16 +3431,24 @@ export default function Elecciones2027() {
                                 <details className="e27-party-lists-details">
                                   <summary><span>Ver {listasItem.length} {listasItem.length === 1 ? 'lista' : 'listas'} y sus candidatos</span><b>Desplegar +</b></summary>
                                   <div className="e27-party-lists-breakdown">
+                                    <div className="e27-party-lists-stacked-bar" role="img" aria-label={`Distribución de votos entre ${listasItem.length} listas`}>
+                                      {listasItem.map(lista => {
+                                        const porcentajeInterno = item.votos > 0 ? lista.votos / item.votos * 100 : 0;
+                                        return <span key={lista.lista_id} title={`${lista.nombre}: ${porcentajeInterno.toFixed(1)}%`} style={{width:`${Math.min(100,porcentajeInterno)}%`,background:lista.color || item.color}} />;
+                                      })}
+                                    </div>
                                     {listasItem.map(lista => {
                                       const porcentajeInterno = item.votos > 0 ? lista.votos / item.votos * 100 : 0;
-                                      return <div className="e27-party-list-detail" key={lista.lista_id}>
-                                        <div className="e27-party-list-detail-heading">
-                                          <span><i style={{background:lista.color}}/>{lista.nombre}{lista.sigla ? ` · ${lista.sigla}` : ''}</span>
+                                      return <div className="e27-party-list-bar-row" key={lista.lista_id}>
+                                        <div className="e27-party-list-bar-top">
+                                          <span><i style={{background:lista.color || item.color}} />{lista.nombre}{lista.sigla ? ` · ${lista.sigla}` : ''}</span>
                                           <strong>{porcentajeInterno.toFixed(1)}%</strong>
                                         </div>
-                                        <div className="e27-party-list-detail-track"><span style={{width:`${Math.min(100,porcentajeInterno)}%`,background:lista.color}}/></div>
-                                        <small>{numeroAR(lista.votos)} votos · {porcentajeInterno.toFixed(1)}% del total de {item.nombre}</small>
-                                        <small className="e27-party-candidate"><b>{lista.candidato || 'Candidatura no configurada'}</b></small>
+                                        <div className="e27-party-list-bar-track"><span style={{width:`${Math.min(100,porcentajeInterno)}%`,background:lista.color || item.color}} /></div>
+                                        <div className="e27-party-list-bar-meta">
+                                          <span>{numeroAR(lista.votos)} votos</span>
+                                          <b>{lista.candidato || 'Candidatura no configurada'}</b>
+                                        </div>
                                       </div>;
                                     })}
                                   </div>
