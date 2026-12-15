@@ -5742,3 +5742,16 @@
  .e27-admin-choice-card strong { font-size:21px; }
  .e27-reset-data-panel { grid-template-columns:1fr; padding:16px; }
 }
+
+/* Desglose de resultados por partido y listas, con candidato del cargo seleccionado */
+.e27-published-party-group{display:grid;gap:0;border:1px solid #e0edf2;border-radius:10px;background:#fff;overflow:hidden}
+.e27-published-party-group>.e27-published-party{border:0;border-radius:0;background:#f8fcfe}
+.e27-published-party-group>.e27-published-party>span{display:flex;flex-direction:column;gap:3px}
+.e27-published-party-group>.e27-published-party>span small{color:#688394;font-size:10px;font-weight:600}
+.e27-published-list-breakdown{display:grid;padding:0 12px 8px 29px}
+.e27-published-list-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf2f5;color:#476b7d;font-size:11px}
+.e27-published-list-row>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px;min-width:0}
+.e27-published-list-row>span small{display:block;flex-basis:100%;color:#718b99;font-size:10px}
+.e27-published-list-row>b{white-space:nowrap;color:#587889;font-size:10px}
+.e27-published-list-row>strong{white-space:nowrap;color:#087f9f;font-size:11px}
+@media(max-width:650px){.e27-published-list-breakdown{padding-left:22px}.e27-published-list-row{grid-template-columns:minmax(0,1fr) auto;gap:5px}.e27-published-list-row>b{grid-column:1}.e27-published-list-row>strong{grid-column:2;grid-row:1/3}}
