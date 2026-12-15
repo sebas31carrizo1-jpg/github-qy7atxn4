@@ -5684,3 +5684,35 @@
   font-size: 11px;
   font-weight: 700;
 }
+
+
+/* Administración electoral: dos bloques separados, con acciones claras. */
+.e27-party-admin-block, .e27-list-admin-block { margin-top: 18px; }
+.e27-party-admin-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.e27-party-admin-heading h3 { margin:5px 0 6px; }
+.e27-party-admin-heading p { margin:0; }
+.e27-admin-count { flex:0 0 auto; padding:7px 10px; border-radius:20px; background:#eaf6fa; color:#28728b; font-size:12px; font-weight:700; }
+.e27-party-admin-list, .e27-list-admin-list { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+.e27-party-admin-item, .e27-list-admin-item { display:flex; flex-direction:column; gap:12px; padding:15px; border:1px solid #d6e8ef; border-radius:12px; background:#fbfdfe; }
+.e27-party-admin-item-name, .e27-list-admin-item-head { display:flex; align-items:center; gap:10px; min-width:0; }
+.e27-party-admin-item-name > i, .e27-list-admin-item-head > i { display:block; flex:0 0 12px; width:12px; height:12px; border-radius:4px; }
+.e27-party-admin-item-name > div, .e27-list-admin-item-head > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.e27-party-admin-item-name strong, .e27-list-admin-item-head strong { color:#214e68; font-size:14px; }
+.e27-party-admin-item-name small, .e27-list-admin-item-head small { color:#69879a; font-size:11px; }
+.e27-party-admin-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.e27-party-admin-actions button { padding:8px 12px; border:1px solid #c9e0e9; border-radius:8px; background:#fff; color:#24627b; font-size:12px; font-weight:700; cursor:pointer; }
+.e27-party-admin-actions button.is-delete { border-color:#f0d1d1; color:#a44747; }
+.e27-list-party-filter { display:flex; flex-direction:column; gap:7px; max-width:440px; margin:0 0 18px; color:#315d75; font-size:13px; font-weight:700; }
+.e27-list-editor-form { padding:16px; border:1px solid #d9eaf0; border-radius:12px; background:#f8fcfe; }
+.e27-list-editor-form h4 { margin:0 0 12px; color:#214e68; font-size:16px; }
+.e27-list-candidate-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:8px 0; padding:15px; border:1px solid #d2e5ed; border-radius:10px; }
+.e27-list-candidate-fields legend { padding:0 6px; color:#28728b; font-size:12px; font-weight:700; }
+.e27-list-candidate-fields label { display:flex; flex-direction:column; gap:6px; }
+.e27-list-candidate-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 14px; padding:10px 12px; border-radius:9px; background:#f0f7fa; }
+.e27-list-candidate-summary span { color:#52758a; font-size:11px; line-height:1.45; }
+.e27-list-candidate-summary b { color:#315d75; }
+@media(max-width:650px) {
+ .e27-party-admin-heading { flex-direction:column; }
+ .e27-list-candidate-fields, .e27-list-candidate-summary { grid-template-columns:1fr; }
+ .e27-party-admin-item, .e27-list-admin-item { padding:12px; }
+}
