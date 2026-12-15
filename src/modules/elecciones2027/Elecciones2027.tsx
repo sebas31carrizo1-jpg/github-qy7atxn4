@@ -909,7 +909,7 @@ export default function Elecciones2027() {
   const [responsableAsignarPorColegio, setResponsableAsignarPorColegio] = useState<Record<string, string>>({});
   const [cantidadColegiosActivos, setCantidadColegiosActivos] = useState(0);
   const [, setCantidadColegiosCartografiados] = useState(0);
-  const [cantidadMesasActivas, setCantidadMesasActivas] = useState(0);
+  const [, setCantidadMesasActivas] = useState(0);
   const [guardandoAltaResponsable, setGuardandoAltaResponsable] = useState(false);
   const [cuentaCreadaEmail, setCuentaCreadaEmail] = useState('');
   const [responsablePassword, setResponsablePassword] = useState('');
