@@ -892,7 +892,6 @@ export default function Elecciones2027() {
   const [directorioMesasAdmin, setDirectorioMesasAdmin] = useState<Array<{ id: string; numero: number; electores_habilitados: number; colegio_id: string; activo: boolean; colegio_nombre: string; circuito: string | null }>>([]);
   const [responsablesPorColegioAdmin, setResponsablesPorColegioAdmin] = useState<Record<string, Array<{ nombre: string; email: string }>>>({});
   const [cargandoDirectorioAdmin, setCargandoDirectorioAdmin] = useState(false);
-  const [busquedaDirectorioAdmin, setBusquedaDirectorioAdmin] = useState('');
   const [filtroCircuitoMesasAdmin, setFiltroCircuitoMesasAdmin] = useState('');
   const [filtroColegioMesasAdmin, setFiltroColegioMesasAdmin] = useState('');
   const [filtroResponsableColegioAdmin, setFiltroResponsableColegioAdmin] = useState<'todos' | 'con' | 'sin'>('todos');
