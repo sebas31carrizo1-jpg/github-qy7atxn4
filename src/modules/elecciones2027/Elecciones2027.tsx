@@ -4417,7 +4417,8 @@ export default function Elecciones2027() {
                                 <button onClick={() => setSeccionAdmin('partidos')}><span>▱+</span><strong>Agregar lista</strong></button>
                                 <button onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}><span>▤+</span><strong>Revisar reportes</strong></button>
                               </div>
-                            </section>>;
+                            </section>
+                          </>;
                         })()}
                       </div>
                     </div>
