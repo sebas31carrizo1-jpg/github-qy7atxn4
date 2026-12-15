@@ -2150,6 +2150,17 @@ export default function Elecciones2027() {
     }
     setGuardandoLista(true); setMensaje('');
     const listaActual = listasElectorales.find((lista) => lista.id === listaEditandoId);
+    const identificadorLista = listaSigla.trim().toLocaleUpperCase('es');
+    const identificadorDuplicado = listasElectorales.find((lista) =>
+      lista.partido_id === listaPartidoId &&
+      lista.id !== listaEditandoId &&
+      lista.sigla.trim().toLocaleUpperCase('es') === identificadorLista
+    );
+    if (identificadorDuplicado) {
+      setMensaje(`El partido ya tiene una lista con el identificador "${listaSigla.trim()}". Usá un número o identificador distinto para cada lista (por ejemplo, 2, 5 o 10).`);
+      setGuardandoLista(false);
+      return;
+    }
     const candidatoPrincipal = listaCandidatoGobernador.trim() || listaCandidatoSenador.trim() || listaCandidatoIntendente.trim() || listaCandidatoConcejal.trim() || listaActual?.candidato_principal || 'Sin candidatura configurada';
     const payload = {
       partido_id: listaPartidoId,
@@ -2181,8 +2192,14 @@ export default function Elecciones2027() {
       setListaCandidatoIntendente(''); setListaCandidatoConcejal('');
       setListaColor('#7c3aed'); setListaEditandoId(null);
       setMensaje('La lista electoral y sus candidaturas quedaron guardadas.');
-    } catch (err) { setMensaje(textoError(err, 'No se pudo guardar la lista electoral.')); }
-    finally { setGuardandoLista(false); }
+    } catch (err) {
+      const codigo = (err as { code?: string } | null)?.code;
+      if (codigo === '23505') {
+        setMensaje(`Ese identificador de lista ya está utilizado dentro del partido seleccionado. Cada lista del mismo partido debe tener un número o identificador diferente. No se guardaron cambios.`);
+      } else {
+        setMensaje(textoError(err, 'No se pudo guardar la lista electoral.'));
+      }
+    } finally { setGuardandoLista(false); }
   };
 
   const cambiarEstadoLista = async (lista: ListaElectoral) => {
@@ -4980,7 +4997,7 @@ export default function Elecciones2027() {
                         <h4>{listaEditandoId ? 'Editar lista' : 'Agregar lista a un partido'}</h4>
                         <label>Partido político<select value={listaPartidoId} onChange={e=>setListaPartidoId(e.target.value)} required><option value="">Seleccionar partido</option>{partidos.map(p=><option key={p.id} value={p.id}>{p.nombre} · {p.sigla}</option>)}</select></label>
                         <label>Nombre de la lista<input value={listaNombre} onChange={e=>setListaNombre(e.target.value)} placeholder="Ej. Lista 2" required/></label>
-                        <label>Número o sigla<input value={listaSigla} onChange={e=>setListaSigla(e.target.value)} placeholder="Ej. 2 / UP" maxLength={24} required/></label>
+                        <label>Identificador único de la lista<input value={listaSigla} onChange={e=>setListaSigla(e.target.value)} placeholder="Ej. 2, 5 o 10" maxLength={24} required/><small>Debe ser diferente para cada lista del mismo partido. No repitas la sigla del partido.</small></label>
                         <label>Color identificatorio<input type="color" value={listaColor} onChange={e=>setListaColor(e.target.value)}/></label>
                         <fieldset className="e27-list-candidate-fields">
                           <legend>Candidatos de esta lista (completá solo los cargos en los que compite)</legend>
