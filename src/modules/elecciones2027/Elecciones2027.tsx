@@ -908,7 +908,7 @@ export default function Elecciones2027() {
   const [guardandoConfiguracionColegio, setGuardandoConfiguracionColegio] = useState<string | null>(null);
   const [responsableAsignarPorColegio, setResponsableAsignarPorColegio] = useState<Record<string, string>>({});
   const [cantidadColegiosActivos, setCantidadColegiosActivos] = useState(0);
-  const [cantidadColegiosCartografiados, setCantidadColegiosCartografiados] = useState(0);
+  const [, setCantidadColegiosCartografiados] = useState(0);
   const [cantidadMesasActivas, setCantidadMesasActivas] = useState(0);
   const [guardandoAltaResponsable, setGuardandoAltaResponsable] = useState(false);
   const [cuentaCreadaEmail, setCuentaCreadaEmail] = useState('');
@@ -4385,8 +4385,6 @@ export default function Elecciones2027() {
                           ];
                           const actualizaciones=[...actualizacionesPendientes,...actualizacionesPublicadas]
                             .sort((a:any,b:any)=>new Date(b.creado_en || 0).getTime()-new Date(a.creado_en || 0).getTime()).slice(0,15);
-                          const mesasEscrutadas = new Set(reportesEscrutinioPublicos.map((r:any) => String(r.mesa_id))).size;
-                          const totalMesas = mesasPublicas.length || cantidadMesasActivas;
                           return <>
                             <div className="e27-operations-kpis e27-admin-home-kpis">
                               <article className="e27-operations-kpi kpi-electors"><span>♙</span><div><small>ELECTORES HABILITADOS</small><strong>{numeroAR(habilitados)}</strong><em>Según las mesas activas</em></div></article>
