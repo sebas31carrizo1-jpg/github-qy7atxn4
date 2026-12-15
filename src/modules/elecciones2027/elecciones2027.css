@@ -5788,3 +5788,17 @@
 .e27-live-feed-empty{padding:28px 14px;text-align:center;line-height:1.6}
 @media(max-width:900px){.e27-admin-home-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.e27-admin-home-kpis{grid-template-columns:1fr 1fr}.e27-admin-home-kpis .e27-operations-kpi{padding:11px;gap:8px}.e27-admin-home-kpis .e27-operations-kpi>span{width:31px;height:31px}.e27-admin-live-feed{padding:14px}.e27-admin-live-feed .e27-operations-card-heading{align-items:flex-start;flex-direction:column}.e27-live-feed-actions{width:100%;justify-content:space-between}.e27-live-feed-item{grid-template-columns:30px minmax(0,1fr);gap:9px}.e27-live-feed-icon{width:29px;height:29px}.e27-live-feed-meta{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}}
+
+
+/* Directorio limpio: filtros secuenciales y asignación de responsables por colegio */
+.e27-directory-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px;margin:18px 0;border:1px solid #d8e7ef;border-radius:14px;background:#f7fbfd}
+.e27-directory-filters label,.e27-directory-assignment-form label{display:grid;gap:7px;color:#365b70;font-size:12px;font-weight:800}
+.e27-directory-filters select,.e27-directory-assignment-form select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #c9dce7;border-radius:9px;background:#fff;color:#183e55;font:inherit;font-size:13px}
+.e27-directory-selected-card{display:grid;gap:16px;padding:20px;border-color:#c9dfe9;box-shadow:0 5px 18px rgba(19,62,84,.05)}
+.e27-directory-assignment{display:grid;gap:12px;padding:16px;border:1px solid #dce9ef;border-radius:12px;background:#f8fbfd}
+.e27-directory-assignment>div:first-child{display:grid;gap:4px}
+.e27-directory-assignment>div:first-child strong{color:#1d4962;font-size:14px}
+.e27-directory-assignment>div:first-child small{color:#668293;font-size:12px}
+.e27-directory-assignment-form{display:grid;gap:12px;padding-top:12px;border-top:1px solid #dce9ef}
+.e27-directory-assignment-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+@media(max-width:700px){.e27-directory-filters{grid-template-columns:1fr;gap:11px;padding:14px}.e27-directory-selected-card{padding:14px}.e27-directory-assignment-actions{display:grid;grid-template-columns:1fr 1fr}.e27-directory-assignment-actions button{width:100%}}
