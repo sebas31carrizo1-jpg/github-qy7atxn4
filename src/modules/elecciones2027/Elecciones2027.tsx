@@ -971,6 +971,8 @@ export default function Elecciones2027() {
   const [listaColor, setListaColor] = useState('#7c3aed');
   const [guardandoLista, setGuardandoLista] = useState(false);
   const [listaEditandoId, setListaEditandoId] = useState<string | null>(null);
+  const [adminPartidosVista, setAdminPartidosVista] = useState<'partidos' | 'listas' | null>(null);
+  const [colegioParaRestablecerId, setColegioParaRestablecerId] = useState('');
 
   const cambiarCantidadMesasResponsable = (valor: string) => {
     setResponsableCantidadMesas(valor);
@@ -4400,6 +4402,20 @@ export default function Elecciones2027() {
                         <div><span className="e27-kicker">CONTROL DE INFRAESTRUCTURA ELECTORAL</span><h3>Directorio de colegios y mesas</h3><p>Consultá las asignaciones de responsables y verificá la cantidad real de mesas guardadas en la base de datos. No se modifica ni elimina ningún registro desde esta pantalla.</p></div>
                         <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cargarColegiosMesasAdmin()} disabled={cargandoDirectorioAdmin}>{cargandoDirectorioAdmin ? 'Actualizando…' : '↻ Actualizar datos'}</button>
                       </div>
+                      <section className="e27-reset-data-panel">
+                        <div><span className="e27-kicker">HERRAMIENTAS DE CONTROL</span><h3>Restablecer información electoral</h3><p>Volvé a cero la participación, los votos, horarios y actas de un colegio, conservando su registro, mesas, numeración, electores habilitados y responsables.</p></div>
+                        <div className="e27-reset-data-controls">
+                          <label>Seleccionar colegio
+                            <select value={colegioParaRestablecerId} onChange={e=>setColegioParaRestablecerId(e.target.value)}>
+                              <option value="">Elegir establecimiento…</option>
+                              {directorioColegiosAdmin.filter(c=>c.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c=><option key={c.id} value={c.id}>{c.nombre} · Circuito {c.circuito||'—'}</option>)}
+                            </select>
+                          </label>
+                          <button type="button" className="e27-white-button e27-reset-school-button" disabled={!colegioParaRestablecerId || guardandoConfiguracionColegio===colegioParaRestablecerId} onClick={()=>{const colegio=directorioColegiosAdmin.find(c=>c.id===colegioParaRestablecerId);if(colegio)void resetearDatosColegio(colegio as Colegio);}}>
+                            {guardandoConfiguracionColegio===colegioParaRestablecerId?'Restableciendo…':'↻ Restablecer colegio a cero'}
+                          </button>
+                        </div>
+                      </section>
                       <div className="e27-college-mesas-summary">
                         <article><strong>{directorioColegiosAdmin.filter(c => c.activo).length}</strong><span>Colegios activos</span></article>
                         <article><strong>{Object.keys(responsablesPorColegioAdmin).length}</strong><span>Colegios con responsable activo</span></article>
@@ -4916,7 +4932,12 @@ export default function Elecciones2027() {
                       </div>
                     </section>
 
-                    <section className="e27-panel e27-party-admin-block">
+                    {adminPartidosVista === null ? <div className="e27-admin-choice-grid">
+                      <button type="button" className="e27-admin-choice-card" onClick={() => setAdminPartidosVista('partidos')}><span className="e27-admin-choice-icon">▦</span><span className="e27-kicker">ADMINISTRACIÓN</span><strong>Partidos políticos</strong><small>Agregar, modificar, desactivar o eliminar partidos.</small><b>Ingresar →</b></button>
+                      <button type="button" className="e27-admin-choice-card" onClick={() => setAdminPartidosVista('listas')}><span className="e27-admin-choice-icon">☷</span><span className="e27-kicker">CANDIDATURAS</span><strong>Listas electorales</strong><small>Crear listas y asignar candidatos para cada cargo.</small><b>Ingresar →</b></button>
+                    </div> : <>
+                      <button type="button" className="e27-white-button e27-white-button-outline e27-admin-back-choice" onClick={() => setAdminPartidosVista(null)}>← Volver a las opciones</button>
+                      {adminPartidosVista === 'partidos' && <section className="e27-panel e27-party-admin-block">
                       <div className="e27-party-admin-heading">
                         <div><span className="e27-kicker">BLOQUE 1</span><h3>Partidos políticos</h3><p>Creá y administrá las fuerzas políticas que participan en esta elección.</p></div>
                         <span className="e27-admin-count">{partidos.length} registrados</span>
@@ -4942,9 +4963,9 @@ export default function Elecciones2027() {
                         </article>)}
                         {!partidos.length && <div className="e27-empty-state"><strong>No hay partidos cargados</strong><span>Agregá el primer partido para comenzar.</span></div>}
                       </div>
-                    </section>
+                    </section>}
 
-                    <section className="e27-panel e27-list-admin-block">
+                    {adminPartidosVista === 'listas' && <section className="e27-panel e27-list-admin-block">
                       <div className="e27-party-admin-heading">
                         <div><span className="e27-kicker">BLOQUE 2</span><h3>Listas electorales y candidaturas</h3><p>Elegí el partido y administrá sus listas. Cada lista puede tener un candidato distinto para cada cargo.</p></div>
                         <span className="e27-admin-count">{listasElectorales.length} listas</span>
@@ -4989,7 +5010,8 @@ export default function Elecciones2027() {
                         })}
                         {!listasElectorales.filter(l=>!filtroListasPartidoId||l.partido_id===filtroListasPartidoId).length && <div className="e27-empty-state"><strong>No hay listas para este partido</strong><span>Elegí otro partido o agregá una lista nueva.</span></div>}
                       </div>
-                    </section>
+                    </section>}
+                    </>}
                     </>
                   )}
                   {seccionAdmin === 'escrutinio' && (
