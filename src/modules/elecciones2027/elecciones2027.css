@@ -5716,3 +5716,29 @@
  .e27-list-candidate-fields, .e27-list-candidate-summary { grid-template-columns:1fr; }
  .e27-party-admin-item, .e27-list-admin-item { padding:12px; }
 }
+
+
+/* Acceso inicial de administración: tarjetas independientes y navegables. */
+.e27-admin-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:20px 0; }
+.e27-admin-choice-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-height:220px; padding:24px; border:1px solid #cfe3eb; border-radius:16px; background:linear-gradient(145deg,#fff 0%,#f4fafc 100%); color:#244f68; text-align:left; cursor:pointer; box-shadow:0 8px 24px rgba(31,87,111,.06); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.e27-admin-choice-card:hover { transform:translateY(-3px); border-color:#73b6ca; box-shadow:0 12px 28px rgba(31,87,111,.12); }
+.e27-admin-choice-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:#e4f3f8; color:#178aa5; font-size:25px; }
+.e27-admin-choice-card .e27-kicker { margin-top:5px; }
+.e27-admin-choice-card strong { font-family:Georgia,serif; font-size:23px; line-height:1.2; }
+.e27-admin-choice-card small { color:#668397; font-size:13px; line-height:1.5; }
+.e27-admin-choice-card b { margin-top:auto; color:#1689a5; font-size:13px; }
+.e27-admin-back-choice { margin:0 0 14px; }
+.e27-reset-data-panel { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr); gap:20px; align-items:center; margin:18px 0; padding:20px; border:1px solid #efcccc; border-radius:14px; background:#fffafa; }
+.e27-reset-data-panel h3 { margin:5px 0 7px; color:#8f4141; }
+.e27-reset-data-panel p { margin:0; color:#846b6b; font-size:13px; line-height:1.5; }
+.e27-reset-data-panel .e27-kicker { color:#a44f4f; }
+.e27-reset-data-controls { display:flex; flex-direction:column; gap:12px; }
+.e27-reset-data-controls label { display:flex; flex-direction:column; gap:6px; color:#765858; font-size:12px; font-weight:700; }
+.e27-reset-data-controls select { width:100%; min-width:0; }
+.e27-reset-data-controls button { align-self:stretch; }
+@media(max-width:650px) {
+ .e27-admin-choice-grid { grid-template-columns:1fr; gap:12px; }
+ .e27-admin-choice-card { min-height:175px; padding:19px; }
+ .e27-admin-choice-card strong { font-size:21px; }
+ .e27-reset-data-panel { grid-template-columns:1fr; padding:16px; }
+}
