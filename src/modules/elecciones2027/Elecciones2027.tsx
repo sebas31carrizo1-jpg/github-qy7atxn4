@@ -3088,7 +3088,17 @@ export default function Elecciones2027() {
   const partidosAmbitoEscrutinioPublico = sumarPartidos(mesasAmbitoEscrutinioPublico);
   const votosBlancosAmbitoEscrutinioPublico = mesasAmbitoEscrutinioPublico.reduce((n, m) => n + (escrutinioPublicoPorMesa.get(m.id)?.votos_blancos || 0), 0);
   const votosNulosAmbitoEscrutinioPublico = mesasAmbitoEscrutinioPublico.reduce((n, m) => n + (escrutinioPublicoPorMesa.get(m.id)?.votos_nulos || 0), 0);
-  const totalVotosAmbitoEscrutinioPublico = partidosAmbitoEscrutinioPublico.reduce((n, p) => n + p.votos, 0) + votosBlancosAmbitoEscrutinioPublico + votosNulosAmbitoEscrutinioPublico;
+  const votosEmitidosEnMesasCerradasAmbito = mesasAmbitoEscrutinioPublico
+    .filter(m => escrutinioPublicoPorMesa.has(m.id))
+    .reduce((total, mesa) => total + (participacionPublicaPorMesa.get(mesa.id)?.votantes || 0), 0);
+  const votosOtrasFuerzasAmbito = Math.max(
+    0,
+    votosEmitidosEnMesasCerradasAmbito
+      - partidosAmbitoEscrutinioPublico.reduce((n, p) => n + p.votos, 0)
+      - votosBlancosAmbitoEscrutinioPublico
+      - votosNulosAmbitoEscrutinioPublico
+  );
+  const totalVotosAmbitoEscrutinioPublico = partidosAmbitoEscrutinioPublico.reduce((n, p) => n + p.votos, 0) + votosOtrasFuerzasAmbito + votosBlancosAmbitoEscrutinioPublico + votosNulosAmbitoEscrutinioPublico;
   const mesasConEscrutinioAmbitoPublico = mesasAmbitoEscrutinioPublico.filter(m => escrutinioPublicoPorMesa.has(m.id)).length;
   const porcentajeMesasEscrutadasAmbitoPublico = mesasAmbitoEscrutinioPublico.length ? mesasConEscrutinioAmbitoPublico / mesasAmbitoEscrutinioPublico.length * 100 : 0;
   const tituloAmbitoEscrutinioPublico = mapaPrincipal === 'circuitos' && circuitoResultadoSeleccionado
@@ -3100,6 +3110,7 @@ export default function Elecciones2027() {
         : mapaPrincipal === 'mesas' ? 'Seleccioná una mesa' : 'La Matanza';
   const resultadosVotosAmbitoEscrutinioPublico = [
     ...partidosAmbitoEscrutinioPublico.map(p => ({ key: p.partido_id, nombre: p.nombre, color: p.color, candidato: p.candidato, listas: p.listas || [], votos: p.votos })),
+    { key: 'otras-fuerzas', nombre: 'Otras fuerzas', color: '#16a34a', votos: votosOtrasFuerzasAmbito },
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosAmbitoEscrutinioPublico },
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosAmbitoEscrutinioPublico },
   ].filter(item => item.votos > 0);
