@@ -6358,3 +6358,35 @@ body,
 #root .e27-home-hero-light .e27-home-map-backdrop {
   opacity: .23 !important;
 }
+
+
+/* Acceso con código para el módulo de Seguridad */
+.olm-seguridad-overlay { z-index: 10050; }
+.olm-seguridad-modal { max-width: 420px; }
+.olm-seguridad-lock {
+  width: 58px; height: 58px; margin: 4px auto 16px;
+  display: grid; place-items: center; border-radius: 18px;
+  color: #24634f; background: #e4f2eb; font-size: 30px;
+}
+.olm-seguridad-kicker {
+  display:block; text-align:center; color:#568477; font-size:10px;
+  font-weight:800; letter-spacing:2px; margin-bottom:8px;
+}
+.olm-seguridad-modal h2 { text-align:center; }
+.olm-seguridad-modal > p { text-align:center; }
+.olm-seguridad-modal form { display:flex; flex-direction:column; gap:10px; margin-top:22px; }
+.olm-seguridad-modal form label { color:#29495b; font-size:13px; font-weight:700; }
+.olm-seguridad-modal form input {
+  width:100%; box-sizing:border-box; min-height:58px; text-align:center;
+  font-size:27px; letter-spacing:12px; font-weight:800;
+}
+.olm-seguridad-error { margin:0; color:#b42318; font-size:13px; text-align:center; }
+.olm-seguridad-submit {
+  min-height:52px; border:0; border-radius:14px; background:#23634f;
+  color:#fff; font-weight:800; font-size:15px; cursor:pointer; margin-top:8px;
+}
+.olm-seguridad-submit span { margin-left:10px; }
+.olm-seguridad-cancel {
+  display:block; margin:14px auto 0; border:0; background:transparent;
+  color:#617582; font-weight:700; cursor:pointer; padding:8px 16px;
+}
