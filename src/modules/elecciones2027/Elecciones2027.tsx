@@ -5558,6 +5558,13 @@ export default function Elecciones2027() {
                                     {(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <td key={categoria}><input aria-label={`${nombre}, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={votosPorCategoria[categoria]?.[id] ?? ''} onChange={(event) => setVotosPorCategoria((old) => ({...old,[categoria]:{...(old[categoria] || {}),[id]:event.target.value}}))} placeholder="0" required /></td>)}
                                   </tr>;
                                 })}
+                                <tr className="e27-matrix-neutral e27-matrix-other-forces"><th scope="row">Otras fuerzas <small>Remanente automático</small></th>{(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => {
+                                  const votosCargados = modalidadElectoral === 'paso'
+                                    ? listasElectorales.filter((lista) => lista.activo).reduce((total, lista) => total + (Number(votosPorCategoria[categoria]?.[lista.id] || 0) || 0), 0)
+                                    : partidos.filter((partido) => partido.activo).reduce((total, partido) => total + (Number(votosPorCategoria[categoria]?.[partido.id] || 0) || 0), 0);
+                                  const restante = Math.max(0, Number(votantesUltimoRegistro || 0) - votosCargados - (Number(blancosPorCategoria[categoria] || 0) || 0) - (Number(nulosPorCategoria[categoria] || 0) || 0));
+                                  return <td key={categoria}><output aria-label={`Otras fuerzas, ${categoria}`}>{restante.toLocaleString('es-AR')}</output></td>;
+                                })}</tr>
                                 <tr className="e27-matrix-neutral"><th scope="row">Votos en blanco</th>{(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <td key={categoria}><input aria-label={`Votos en blanco, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={blancosPorCategoria[categoria] ?? '0'} onChange={(event) => setBlancosPorCategoria((old) => ({...old,[categoria]:event.target.value}))} /></td>)}</tr>
                                 <tr className="e27-matrix-neutral"><th scope="row">Votos nulos</th>{(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <td key={categoria}><input aria-label={`Votos nulos, ${categoria}`} type="number" min="0" max={votantesUltimoRegistro} step="1" inputMode="numeric" value={nulosPorCategoria[categoria] ?? '0'} onChange={(event) => setNulosPorCategoria((old) => ({...old,[categoria]:event.target.value}))} /></td>)}</tr>
                               </tbody>
