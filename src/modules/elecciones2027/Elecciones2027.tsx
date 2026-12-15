@@ -1820,11 +1820,15 @@ export default function Elecciones2027() {
 
   useEffect(() => {
     if (!perfil) return;
+    // La actualización periódica queda limitada al Inicio del administrador.
+    // Los directorios de Colegios y Mesas deben permanecer estables mientras se editan.
+    if (perfil.rol === 'administrador_general' && seccionAdmin !== 'inicio') return;
+    if (perfil.rol !== 'administrador_general' && perfil.rol !== 'responsable_escuela') return;
     const intervalo = window.setInterval(() => {
       if (document.visibilityState === 'visible') void actualizarDatos();
     }, 10000);
     return () => window.clearInterval(intervalo);
-  }, [actualizarDatos, perfil?.rol]);
+  }, [actualizarDatos, perfil?.rol, seccionAdmin]);
 
   useEffect(() => {
     let vigente = true;
