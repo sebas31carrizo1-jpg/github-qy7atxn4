@@ -3401,7 +3401,7 @@ export default function Elecciones2027() {
                             }
                           }
                           const variacion = referenciaPct === null || esBlanco || esNulo ? null : pct - referenciaPct;
-                          const listasItem = 'listas' in item ? (item.listas || []).slice().sort((a,b)=>b.votos-a.votos) : [];
+                          const listasItem: ResultadoListaPublica[] = 'listas' in item ? ((item as typeof item & { listas?: ResultadoListaPublica[] }).listas || []).slice().sort((a: ResultadoListaPublica,b: ResultadoListaPublica)=>b.votos-a.votos) : [];
                           const tieneListas = listasItem.length > 0;
                           return (
                             <article className={'e27-party-result'+(tieneListas?' has-lists':'')} key={item.key}>
