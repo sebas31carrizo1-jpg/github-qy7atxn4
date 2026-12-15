@@ -5537,7 +5537,19 @@ export default function Elecciones2027() {
                             <table className="e27-multicategory-table">
                               <thead><tr><th>Fuerza</th><th>Gob.</th><th>Sen.</th><th>Int.</th><th>Con.</th></tr></thead>
                               <tbody>
-                                {(modalidadElectoral === 'paso' ? listasElectorales.filter((lista) => lista.activo) : partidos.filter((partido) => partido.activo)).map((item: any) => {
+                                {(modalidadElectoral === 'paso'
+                                  ? listasElectorales.filter((lista) => lista.activo).slice().sort((a, b) => {
+                                      const numeroLista = (lista: any) => {
+                                        const coincidencia = String(lista.nombre || '').match(/\\d+/) || String(lista.sigla || '').match(/\\d+/);
+                                        return coincidencia ? Number(coincidencia[0]) : Number.MAX_SAFE_INTEGER;
+                                      };
+                                      const diferencia = numeroLista(a) - numeroLista(b);
+                                      if (diferencia !== 0) return diferencia;
+                                      const partidoA = partidos.find((p) => p.id === a.partido_id)?.nombre || '';
+                                      const partidoB = partidos.find((p) => p.id === b.partido_id)?.nombre || '';
+                                      return partidoA.localeCompare(partidoB, 'es');
+                                    })
+                                  : partidos.filter((partido) => partido.activo)).map((item: any) => {
                                   const id = item.id;
                                   const nombre = modalidadElectoral === 'paso' ? item.nombre : item.nombre;
                                   const subtitulo = modalidadElectoral === 'paso' ? (partidos.find((p) => p.id === item.partido_id)?.nombre || '') : '';
