@@ -5143,23 +5143,33 @@ export default function Elecciones2027() {
                             for (const reporte of reportesEscrutinioPublicos) reportesPorMesa.set(String(reporte.mesa_id), reporte);
                             const circuitos = [...new Set([...CIRCUITOS_ELECTORALES, ...Object.keys(mesasPorCircuito)])].sort((a,b) => a.localeCompare(b,'es',{numeric:true}));
                             const calcularResultados = (codigo?: string) => {
-                              const categorias: Record<string,{partidos:Record<string,{nombre:string;color:string;votos:number}>;listas:Record<string,{nombre:string;sigla:string;candidato:string;color:string;partido:string;votos:number}>;blancos:number;nulos:number;total:number}> = {};
+                              const categorias: Record<string, any> = {};
                               let mesasPublicadas=0;
                               const mesasDelAmbito = codigo ? (mesasPorCircuito[codigo] || []) : mesasPublicas;
+                              const campoCandidato: Record<string,string> = { gobernador:'candidato_gobernador', senadores:'candidato_senador', intendente:'candidato_intendente', concejales:'candidato_concejal' };
                               for (const mesa of mesasDelAmbito) {
                                 const reporte = reportesPorMesa.get(String(mesa.id)); if (!reporte) continue; mesasPublicadas++;
                                 for (const categoria of reporte.elecciones_escrutinio_categorias || []) {
-                                  const clave=String(categoria.categoria); const destino=categorias[clave] ||= {partidos:{},listas:{},blancos:0,nulos:0,total:0};
+                                  const clave=String(categoria.categoria); const destino=categorias[clave] ||= {partidos:{},blancos:0,nulos:0,total:0};
                                   destino.blancos+=Number(categoria.votos_blancos||0); destino.nulos+=Number(categoria.votos_nulos||0);
                                   for (const fila of categoria.elecciones_escrutinio_categoria_votos || []) {
                                     const pr=Array.isArray(fila.elecciones_partidos)?fila.elecciones_partidos[0]:fila.elecciones_partidos;
                                     const lr=Array.isArray(fila.elecciones_listas)?fila.elecciones_listas[0]:fila.elecciones_listas;
-                                    if (lr) { const id=String(fila.lista_id||lr.id); if(!destino.listas[id]) destino.listas[id]={nombre:lr.nombre,sigla:lr.sigla,candidato:lr.candidato_principal||'',color:lr.color||'#7c3aed',partido:pr?.nombre||'',votos:0}; destino.listas[id].votos+=Number(fila.votos||0); }
-                                    else if (pr) { const id=String(fila.partido_id||pr.id); if(!destino.partidos[id]) destino.partidos[id]={nombre:pr.nombre,color:pr.color||'#168eae',votos:0}; destino.partidos[id].votos+=Number(fila.votos||0); }
+                                    const votos=Number(fila.votos||0);
+                                    if (lr || pr) {
+                                      const partidoId=String(fila.partido_id||pr?.id||lr?.partido_id||fila.lista_id||'sin-partido');
+                                      const partido=destino.partidos[partidoId] ||= {nombre:pr?.nombre||lr?.partido_nombre||'Partido',color:pr?.color||'#168eae',candidato:pr?.[campoCandidato[clave]]||'',votos:0,listas:{}};
+                                      partido.votos+=votos;
+                                      if (lr) {
+                                        const listaId=String(fila.lista_id||lr.id);
+                                        const lista=partido.listas[listaId] ||= {nombre:lr.nombre,sigla:lr.sigla,candidato:lr[campoCandidato[clave]]||lr.candidato_principal||'',color:lr.color||'#7c3aed',votos:0};
+                                        lista.votos+=votos;
+                                      }
+                                    }
                                   }
                                 }
                               }
-                              for (const dato of Object.values(categorias)) dato.total=Object.values(dato.partidos).reduce((sum,p)=>sum+p.votos,0)+Object.values(dato.listas).reduce((sum,l)=>sum+l.votos,0)+dato.blancos+dato.nulos;
+                              for (const dato of Object.values(categorias)) dato.total=Object.values(dato.partidos).reduce((sum:any,p:any)=>sum+p.votos,0)+dato.blancos+dato.nulos;
                               return {mesasPublicadas,mesasTotales:mesasDelAmbito.length,porcentajeMesas:mesasDelAmbito.length?mesasPublicadas/mesasDelAmbito.length*100:0,categorias};
                             };
                             const municipal = calcularResultados();
@@ -5198,11 +5208,16 @@ export default function Elecciones2027() {
                                     {(['gobernador','senadores','intendente','concejales'] as const).map((categoria) => <button type="button" key={categoria} className={categoriaDashboard===categoria?'is-active':''} onClick={()=>setCategoriaDashboard(categoria)}>{categoria==='gobernador'?'Gobernador':categoria==='senadores'?'Senadores':categoria==='intendente'?'Intendente':'Concejales'}</button>)}
                                   </div>
                                   {(() => {
-                                    const categoria=detalle.categorias[categoriaDashboard] || {partidos:{},listas:{},blancos:0,nulos:0,total:0};
-                                    const fuerzas=Object.values(categoria.partidos).sort((x,y)=>y.votos-x.votos); const listas=Object.values(categoria.listas).sort((x,y)=>y.votos-x.votos);
-                                    const filas=modalidadElectoral==='paso' && listas.length ? listas : fuerzas;
+                                    const categoria=detalle.categorias[categoriaDashboard] || {partidos:{},blancos:0,nulos:0,total:0};
+                                    const fuerzas=Object.values(categoria.partidos).sort((x:any,y:any)=>y.votos-x.votos);
                                     return <><div className="e27-published-vote-total"><span>TOTAL DE VOTOS · {categoriaDashboard.toUpperCase()}</span><strong>{numeroAR(categoria.total)}</strong><small>Blancos: {numeroAR(categoria.blancos)} · Nulos: {numeroAR(categoria.nulos)}</small></div>
-                                    <div className="e27-published-party-list">{filas.map((f:any,index:number)=><div className="e27-published-party" key={f.nombre+'-'+index}><i style={{background:f.color}}/><span>{f.nombre}{'partido' in f && <small>{f.partido} · {f.sigla} · {f.candidato}</small>}</span><strong>{numeroAR(f.votos)}</strong><b>{categoria.total?(f.votos/categoria.total*100).toFixed(2):'0.00'}%</b></div>)}
+                                    <div className="e27-published-party-list">{fuerzas.map((f:any,index:number)=>{
+                                      const listas=Object.values(f.listas||{}).sort((a:any,b:any)=>b.votos-a.votos);
+                                      return <article className="e27-published-party-group" key={f.nombre+'-'+index}>
+                                        <div className="e27-published-party"><i style={{background:f.color}}/><span>{f.nombre}{f.candidato && <small>Candidato/a: {f.candidato}</small>}<small>{numeroAR(f.votos)} votos del partido</small></span><strong>{numeroAR(f.votos)}</strong><b>{categoria.total?(f.votos/categoria.total*100).toFixed(2):'0.00'}%</b></div>
+                                        {listas.length>0 ? <div className="e27-published-list-breakdown">{listas.map((lista:any,li:number)=><div className="e27-published-list-row" key={lista.nombre+'-'+li}><span><strong>{lista.nombre}</strong>{lista.sigla ? ' · '+lista.sigla : ''}{lista.candidato && <small>Candidato/a: {lista.candidato}</small>}</span><b>{numeroAR(lista.votos)} votos</b><strong>{categoria.total?(lista.votos/categoria.total*100).toFixed(2):'0.00'}%</strong></div>)}</div> : null}
+                                      </article>;
+                                    })}
                                     <div className="e27-published-party is-neutral"><i/><span>Voto en blanco</span><strong>{numeroAR(categoria.blancos)}</strong><b>{categoria.total?(categoria.blancos/categoria.total*100).toFixed(2):'0.00'}%</b></div>
                                     <div className="e27-published-party is-neutral"><i/><span>Voto nulo</span><strong>{numeroAR(categoria.nulos)}</strong><b>{categoria.total?(categoria.nulos/categoria.total*100).toFixed(2):'0.00'}%</b></div></div></>;
                                   })()}
