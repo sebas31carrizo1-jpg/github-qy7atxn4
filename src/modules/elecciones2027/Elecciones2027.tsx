@@ -3461,6 +3461,21 @@ export default function Elecciones2027() {
                     {resultadosVotosAmbitoEscrutinioPublico.length ? (
                       <div className="e27-party-results-list">
                         {resultadosVotosAmbitoEscrutinioPublico.map((item) => {
+                          const electoresPendientesAmbito = mesasAmbitoEscrutinioPublico
+                            .filter(mesa => !escrutinioPublicoPorMesa.has(mesa.id))
+                            .reduce((total, mesa) => total + Number(mesa.electores_habilitados || 0), 0);
+                          const votosPorPartidoAmbito = partidosCatalogoPublico
+                            .filter(partido => partido.activo !== false)
+                            .map(partido => ({
+                              id: partido.id,
+                              votos: partidosAmbitoEscrutinioPublico.find(resultado => resultado.partido_id === partido.id)?.votos || 0,
+                            }))
+                            .sort((a,b) => b.votos - a.votos);
+                          const partidoLiderAmbito = votosPorPartidoAmbito[0];
+                          const partidoSegundoAmbito = votosPorPartidoAmbito[1];
+                          const partidoGanadorMatematicoId = partidoLiderAmbito && partidoLiderAmbito.votos > 0 &&
+                            partidoLiderAmbito.votos > (partidoSegundoAmbito?.votos || 0) + electoresPendientesAmbito
+                            ? partidoLiderAmbito.id : null;
                           const ambitoComparativo = mapaPrincipal === 'municipio' ? 'TOTAL' : mapaPrincipal === 'circuitos' ? (circuitoResultadoSeleccionado ? normalizarCodigoCircuito(circuitoResultadoSeleccionado) : 'TOTAL') : null;
                           const claveItem = claveComparativaElectoral(item.nombre, item.key);
                           const esBlanco = claveItem === '__blancos';
@@ -3495,6 +3510,7 @@ export default function Elecciones2027() {
                                 <span><i style={{ background: item.color }} />{item.nombre}</span>
                                 <div className="e27-party-result-value">
                                   <strong>{pct.toFixed(1)}%</strong>
+                                  {item.key === partidoGanadorMatematicoId && <span className="e27-mathematical-winner" title="Ganador matemático: ningún resultado pendiente puede revertir esta ventaja." aria-label="Ganador matemático"><span aria-hidden="true">✓</span></span>}
                                   {variacion !== null && <span className={`e27-variation-pill ${variacion >= 0 ? 'is-up' : 'is-down'}`}>{etiquetaVariacionPp(variacion)}</span>}
                                 </div>
                               </div>
@@ -3513,9 +3529,20 @@ export default function Elecciones2027() {
                                     </div>
                                     {listasItem.map(lista => {
                                       const porcentajeInterno = item.votos > 0 ? lista.votos / item.votos * 100 : 0;
+                                      const listasActivasPartido = modalidadElectoral === 'paso'
+                                        ? listasCatalogoPublico.filter(configurada => configurada.activo && configurada.partido_id === item.key)
+                                        : [];
+                                      const votosListasPartido = listasActivasPartido
+                                        .map(configurada => ({ id: configurada.id, votos: listasItem.find(resultado => resultado.lista_id === configurada.id)?.votos || 0 }))
+                                        .sort((a,b) => b.votos - a.votos);
+                                      const listaLider = votosListasPartido[0];
+                                      const listaSegunda = votosListasPartido[1];
+                                      const listaGanadoraMatematica = modalidadElectoral === 'paso' && votosListasPartido.length > 1 &&
+                                        listaLider?.votos > 0 && listaLider.votos > (listaSegunda?.votos || 0) + electoresPendientesAmbito
+                                        ? listaLider.id : null;
                                       return <div className="e27-party-list-bar-row" key={lista.lista_id}>
                                         <div className="e27-party-list-bar-top">
-                                          <span><i style={{background:lista.color || item.color}} />{lista.nombre}{lista.sigla ? ` · ${lista.sigla}` : ''}</span>
+                                          <span><i style={{background:lista.color || item.color}} />{lista.nombre}{lista.sigla ? ` · ${lista.sigla}` : ''}{lista.lista_id === listaGanadoraMatematica && <span className="e27-mathematical-winner e27-mathematical-winner-list" title="Ganadora matemática de la interna PASO" aria-label="Ganadora matemática de la interna PASO"><span aria-hidden="true">✓</span></span>}</span>
                                           <strong>{porcentajeInterno.toFixed(1)}%</strong>
                                         </div>
                                         <div className="e27-party-list-bar-track"><span style={{width:`${Math.min(100,porcentajeInterno)}%`,background:lista.color || item.color}} /></div>
