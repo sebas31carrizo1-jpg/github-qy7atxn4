@@ -5802,3 +5802,11 @@
 .e27-directory-assignment-form{display:grid;gap:12px;padding-top:12px;border-top:1px solid #dce9ef}
 .e27-directory-assignment-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
 @media(max-width:700px){.e27-directory-filters{grid-template-columns:1fr;gap:11px;padding:14px}.e27-directory-selected-card{padding:14px}.e27-directory-assignment-actions{display:grid;grid-template-columns:1fr 1fr}.e27-directory-assignment-actions button{width:100%}}
+
+/* Indicador de victoria matemáticamente irreversible */
+.e27-mathematical-winner{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;margin-left:6px;border-radius:50%;background:#16a36a;color:#fff;vertical-align:middle;box-shadow:0 1px 3px rgba(22,163,106,.22)}
+.e27-mathematical-winner>span{font-size:13px;font-weight:900;line-height:1}
+.e27-mathematical-winner-list{width:17px;height:17px;margin-left:7px}
+.e27-mathematical-winner-list>span{font-size:11px}
+.e27-party-result-value{display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap}
+.e27-party-list-bar-top>span{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
