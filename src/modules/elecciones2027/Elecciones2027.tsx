@@ -2176,12 +2176,29 @@ export default function Elecciones2027() {
       orden: listaActual?.orden ?? (listasElectorales.length + 1)
     };
     try {
-      const query = listaEditandoId
-        ? supabase.from('elecciones_listas').update(payload).eq('id', listaEditandoId)
-        : supabase.from('elecciones_listas').insert(payload);
-      const { data: guardada, error } = await query.select('id').single();
-      if (error) throw error;
-      if (!guardada?.id) throw new Error('Supabase no confirmó el guardado de la lista.');
+      if (listaEditandoId) {
+        // La actualización se realiza mediante una función segura que valida
+        // el rol administrador y devuelve el UUID sin depender de UPDATE ... RETURNING/RLS.
+        const { data: guardada, error } = await supabase.rpc('admin_actualizar_lista_electoral', {
+          p_id: listaEditandoId,
+          p_partido_id: payload.partido_id,
+          p_nombre: payload.nombre,
+          p_sigla: payload.sigla,
+          p_candidato_principal: payload.candidato_principal,
+          p_candidato_gobernador: payload.candidato_gobernador,
+          p_candidato_senador: payload.candidato_senador,
+          p_candidato_intendente: payload.candidato_intendente,
+          p_candidato_concejal: payload.candidato_concejal,
+          p_color: payload.color
+        });
+        if (error) throw error;
+        if (!guardada) throw new Error('Supabase no confirmó la actualización de la lista.');
+      } else {
+        const { data: guardada, error } = await supabase
+          .from('elecciones_listas').insert(payload).select('id').single();
+        if (error) throw error;
+        if (!guardada?.id) throw new Error('Supabase no confirmó el alta de la lista.');
+      }
       const { data, error: reloadError } = await supabase.from('elecciones_listas')
         .select('id,partido_id,nombre,sigla,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,color,activo,orden')
         .order('orden').order('nombre');
