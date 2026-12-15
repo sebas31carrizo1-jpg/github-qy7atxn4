@@ -1819,6 +1819,40 @@ export default function Elecciones2027() {
   }, [tipoCarga, mesaActiva, cargando]);
 
   useEffect(() => {
+    // La web pública se sincroniza inmediatamente cuando una carga pasa a estado publicado.
+    // Los reportes pendientes nunca disparan una actualización visible.
+    const canalPublicaciones = supabase
+      .channel('observatorio-reportes-aprobados')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'elecciones_reportes_participacion' },
+        (payload) => {
+          if ((payload.new as { estado?: string }).estado === 'publicado') {
+            void cargarPublico(true);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'elecciones_reportes_escrutinio' },
+        (payload) => {
+          if ((payload.new as { estado?: string }).estado === 'publicado') {
+            void cargarPublico(true);
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('No se pudo mantener la sincronización en tiempo real de reportes aprobados:', status);
+        }
+      });
+
+    return () => {
+      void supabase.removeChannel(canalPublicaciones);
+    };
+  }, [cargarPublico]);
+
+  useEffect(() => {
     if (!perfil) return;
     // La actualización periódica queda limitada al Inicio del administrador.
     // Los directorios de Colegios y Mesas deben permanecer estables mientras se editan.
