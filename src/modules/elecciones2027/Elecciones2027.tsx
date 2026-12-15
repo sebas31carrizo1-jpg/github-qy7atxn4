@@ -3113,7 +3113,7 @@ export default function Elecciones2027() {
     { key: 'otras-fuerzas', nombre: 'Otras fuerzas', color: '#16a34a', votos: votosOtrasFuerzasAmbito },
     { key: 'votos-blancos', nombre: 'Votos en blanco', color: '#64748b', votos: votosBlancosAmbitoEscrutinioPublico },
     { key: 'votos-nulos', nombre: 'Votos nulos', color: '#8b5cf6', votos: votosNulosAmbitoEscrutinioPublico },
-  ].filter(item => item.votos > 0);
+  ].filter(item => item.votos > 0).sort((a, b) => b.votos - a.votos);
   const mesasMunicipioConEscrutinio = mesasActivasMunicipio.filter((mesa) => escrutinioPublicoPorMesa.has(mesa.id)).length;
   const porcentajeMesasCerradasMunicipio = mesasActivasMunicipio.length
     ? (mesasMunicipioConEscrutinio / mesasActivasMunicipio.length) * 100
