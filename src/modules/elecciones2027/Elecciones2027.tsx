@@ -1471,10 +1471,10 @@ export default function Elecciones2027() {
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
       supabase.from('elecciones_reportes_escrutinio')
-        .select('id,mesa_id,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal),elecciones_listas(id,nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
+        .select('id,mesa_id,creado_en,votos_blancos,votos_nulos,elecciones_escrutinio_partidos(votos,partido_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal)),elecciones_escrutinio_listas(votos,lista_id,elecciones_listas(id,nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id)),elecciones_escrutinio_categorias(categoria,votos_blancos,votos_nulos,elecciones_escrutinio_categoria_votos(votos,partido_id,lista_id,elecciones_partidos(id,nombre,color,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal),elecciones_listas(id,nombre,sigla,color,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,partido_id))),elecciones_mesas(id,numero,colegio_id,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
         .eq('estado', 'publicado'),
       supabase.from('elecciones_reportes_participacion')
-        .select('id,mesa_id,elecciones_participacion_franjas(votantes,hora),elecciones_mesas(id,numero,colegio_id,electores_habilitados,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
+        .select('id,mesa_id,creado_en,elecciones_participacion_franjas(votantes,hora),elecciones_mesas(id,numero,colegio_id,electores_habilitados,elecciones_colegios(id,nombre,nombre_normalizado,identificador_kml,circuito))')
         .eq('estado', 'publicado'),
     ]);
 
@@ -4363,48 +4363,52 @@ export default function Elecciones2027() {
                       </nav>
                       <div className="e27-admin-workspace-main e27-operations-main">
                         {(() => {
-                          const datos = Object.values(participacionCircuitos);
-                          const votantes = datos.reduce((sum,d) => sum + Number(d.votantes || 0),0);
-                          const habilitados = datos.reduce((sum,d) => sum + Number(d.habilitados || 0),0);
+                          const votantes = Object.values(participacionCircuitos).reduce((sum,d) => sum + Number(d.votantes || 0),0);
+                          const habilitados = mesasPublicas.reduce((sum,mesa) => sum + Number(mesa.electores_habilitados || 0),0);
                           const porcentajeParticipacion = habilitados ? votantes / habilitados * 100 : 0;
+                          const actualizacionesPendientes = reportes.map((r:any) => ({
+                            id:`pendiente-${r.tipo}-${r.id}`, tipo:r.tipo, colegio:r.colegio || 'Colegio sin identificar',
+                            circuito:r.circuito || '—', mesa:r.mesa ?? '—', creado_en:r.creado_en,
+                            estado:'Pendiente de revisión', detalle:r.tipo==='participacion'
+                              ? `${numeroAR(r.franjas?.[r.franjas.length-1]?.votantes || 0)} votantes informados`
+                              : `Escrutinio recibido · ${numeroAR(r.totalVotos || 0)} votos`
+                          }));
+                          const obtenerMesaRelacionada=(reporte:any)=>{
+                            const rel=Array.isArray(reporte.elecciones_mesas)?reporte.elecciones_mesas[0]:reporte.elecciones_mesas;
+                            const colegioRel=rel?.elecciones_colegios;
+                            const colegio=Array.isArray(colegioRel)?colegioRel[0]:colegioRel;
+                            return {mesa:rel?.numero ?? '—',colegio:colegio?.nombre || 'Colegio sin identificar',circuito:colegio?.circuito || '—'};
+                          };
+                          const actualizacionesPublicadas=[
+                            ...reportesParticipacionPublicos.map((r:any)=>{const m=obtenerMesaRelacionada(r);const franjas=[...(r.elecciones_participacion_franjas||[])].sort((a:any,b:any)=>String(b.hora).localeCompare(String(a.hora)));const ultima=franjas[0];return {id:`publicada-part-${r.id}`,tipo:'participacion',...m,creado_en:r.creado_en,estado:'Publicado',detalle:`${numeroAR(ultima?.votantes || 0)} votantes · último registro ${ultima?.hora || '—'}`};}),
+                            ...reportesEscrutinioPublicos.map((r:any)=>{const m=obtenerMesaRelacionada(r);return {id:`publicada-esc-${r.id}`,tipo:'escrutinio',...m,creado_en:r.creado_en,estado:'Publicado',detalle:'Escrutinio aprobado y publicado'};})
+                          ];
+                          const actualizaciones=[...actualizacionesPendientes,...actualizacionesPublicadas]
+                            .sort((a:any,b:any)=>new Date(b.creado_en || 0).getTime()-new Date(a.creado_en || 0).getTime()).slice(0,15);
                           const mesasEscrutadas = new Set(reportesEscrutinioPublicos.map((r:any) => String(r.mesa_id))).size;
                           const totalMesas = mesasPublicas.length || cantidadMesasActivas;
-                          const colegiosPorId = new Map(colegiosPublicos.map(c => [c.id,c]));
-                          const mesasPorCircuito: Record<string,Mesa[]> = {};
-                          for (const mesa of mesasPublicas) {
-                            const circuito = String(colegiosPorId.get(mesa.colegio_id)?.circuito || '').trim();
-                            if (circuito) (mesasPorCircuito[circuito] ||= []).push(mesa);
-                          }
-                          const reportesPorMesa = new Set(reportesEscrutinioPublicos.map((r:any) => String(r.mesa_id)));
-                          const circuitos = [...new Set([...CIRCUITOS_ELECTORALES,...Object.keys(participacionCircuitos),...Object.keys(mesasPorCircuito)])].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).slice(0,8);
                           return <>
-                            <div className="e27-operations-kpis">
-                              <article className="e27-operations-kpi kpi-turnout"><span>♟</span><div><small>PARTICIPACIÓN</small><strong>{habilitados ? porcentajeParticipacion.toFixed(1)+'%' : '—'}</strong><em>{habilitados ? numeroAR(votantes)+' de '+numeroAR(habilitados) : 'Sin reportes aprobados'}</em></div></article>
-                              <article className="e27-operations-kpi kpi-published"><span>▣</span><div><small>MESAS ESCRUTADAS</small><strong>{numeroAR(mesasEscrutadas)} / {numeroAR(totalMesas)}</strong><em>{totalMesas ? (mesasEscrutadas/totalMesas*100).toFixed(1)+'% del total' : 'Sin mesas configuradas'}</em></div></article>
-                              <article className="e27-operations-kpi kpi-approved"><span>✓</span><div><small>MESAS APROBADAS</small><strong>{numeroAR(mesasEscrutadas)}</strong><em>Reportes publicados</em></div></article>
-                              <article className="e27-operations-kpi kpi-pending"><span>◷</span><div><small>REPORTES PENDIENTES</small><strong>{numeroAR(reportes.length)}</strong><em>Para revisar</em></div></article>
+                            <div className="e27-operations-kpis e27-admin-home-kpis">
+                              <article className="e27-operations-kpi kpi-electors"><span>♙</span><div><small>ELECTORES HABILITADOS</small><strong>{numeroAR(habilitados)}</strong><em>Según las mesas activas</em></div></article>
+                              <article className="e27-operations-kpi kpi-sync"><span>◷</span><div><small>ÚLTIMA ACTUALIZACIÓN</small><strong>{ultimaActualizacion ? ultimaActualizacion.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—'}</strong><em>{actualizandoDatos ? 'Sincronizando…' : 'Actualización automática'}</em></div></article>
+                              <article className="e27-operations-kpi kpi-turnout"><span>♟</span><div><small>PARTICIPACIÓN TOTAL</small><strong>{habilitados ? porcentajeParticipacion.toFixed(1)+'%' : '—'}</strong><em>{numeroAR(votantes)} de {numeroAR(habilitados)} electores</em></div></article>
+                              <article className="e27-operations-kpi kpi-pending"><span>◷</span><div><small>REPORTES PENDIENTES</small><strong>{numeroAR(reportes.length)}</strong><em>Para revisar y aprobar</em></div></article>
                             </div>
-                            <div className="e27-operations-overview">
-                              <section className="e27-operations-card e27-operations-map">
-                                <div className="e27-operations-card-heading"><h3>⌖ Participación por circuito</h3><button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('publicados');}}>Ver detalle →</button></div>
-                                {circuitosGeo ? <MapContainer center={[-34.78,-58.62]} zoom={10} scrollWheelZoom={false} zoomControl={false} dragging={false} doubleClickZoom={false} className="e27-mini-map"><GeoJSON data={circuitosGeo} style={{color:'#ffffff',weight:1.5,fillColor:'#168ba9',fillOpacity:.78}} /></MapContainer> : <div className="e27-map-placeholder"><span>⌖</span><strong>Mapa de La Matanza</strong><small>La cartografía se mostrará al terminar de cargar los circuitos.</small></div>}
-                                <div className="e27-map-legend"><span><i style={{background:'#155b7a'}}/> ≥ 80%</span><span><i style={{background:'#168ba9'}}/> 60–79%</span><span><i style={{background:'#55b7c5'}}/> 40–59%</span><span><i style={{background:'#c5e8ee'}}/> Sin datos</span></div>
-                              </section>
-                              <section className="e27-operations-card e27-operations-circuit-table">
-                                <div className="e27-operations-card-heading"><h3>▥ Resumen por circuito</h3><button type="button" onClick={() => setSeccionAdmin('colegios-mesas')}>Ver todos →</button></div>
-                                <div className="e27-operations-table-wrap"><table><thead><tr><th>Circuito</th><th>Mesas</th><th>Escrutado</th><th>Participación</th></tr></thead><tbody>
-                                  {circuitos.map(codigo => {
-                                    const dato = Object.entries(participacionCircuitos).find(([key])=>normalizarCodigoCircuito(key)===normalizarCodigoCircuito(codigo))?.[1];
-                                    const mesasCircuito = mesasPorCircuito[codigo] || [];
-                                    const publicadas = mesasCircuito.filter(m=>reportesPorMesa.has(String(m.id))).length;
-                                    const p = Number(dato?.habilitados||0) ? Number(dato?.votantes||0)/Number(dato?.habilitados||1)*100 : null;
-                                    return <tr key={codigo}><td><strong>{codigo}</strong><small>{etiquetaCircuito(codigo).replace(/^Circuito\s*[^ ]+\s*/,'')}</small></td><td>{mesasCircuito.length || '—'}</td><td>{mesasCircuito.length ? publicadas+' ('+(publicadas/mesasCircuito.length*100).toFixed(0)+'%)' : '—'}</td><td>{p === null ? '—' : p.toFixed(1)+'%'}</td></tr>;
-                                  })}
-                                </tbody></table></div>
-                              </section>
-                            </div>
+                            <section className="e27-operations-card e27-admin-live-feed">
+                              <div className="e27-operations-card-heading">
+                                <div><h3>↻ Últimas actualizaciones de las mesas</h3><p>Movimientos recientes de participación y escrutinio.</p></div>
+                                <div className="e27-live-feed-actions"><span className="e27-live-indicator"><i/> EN VIVO</span><button type="button" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}>Ver reportes →</button></div>
+                              </div>
+                              {actualizaciones.length ? <div className="e27-live-feed-list">{actualizaciones.map((item:any)=>(
+                                <article className="e27-live-feed-item" key={item.id}>
+                                  <span className={`e27-live-feed-icon ${item.tipo==='participacion'?'is-turnout':'is-scrutiny'}`}>{item.tipo==='participacion'?'♟':'▤'}</span>
+                                  <div className="e27-live-feed-copy"><strong>{item.colegio} · Mesa {item.mesa}</strong><small>Circuito {item.circuito} · {item.tipo==='participacion'?'Participación':'Escrutinio'}</small><span>{item.detalle}</span></div>
+                                  <div className="e27-live-feed-meta"><b className={item.estado==='Publicado'?'is-published':'is-pending'}>{item.estado}</b><time>{item.creado_en ? new Date(item.creado_en).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : 'Hora no disponible'}</time></div>
+                                </article>
+                              ))}</div> : <div className="e27-operations-empty e27-live-feed-empty">Todavía no hay actualizaciones de mesas. Cuando un responsable envíe un reporte, aparecerá automáticamente en este panel.</div>}
+                            </section>
                             <section className="e27-operations-quick">
-                              <div className="e27-operations-card-heading"><h3>ϟ Gestión rápida</h3><span>Accesos directos a tareas frecuentes</span></div>
+                              <div className="e27-operations-card-heading"><h3>ϟ Accesos rápidos</h3><span>Tareas frecuentes de administración</span></div>
                               <div className="e27-quick-grid">
                                 <button onClick={() => setSeccionAdmin('responsables')}><span>♙+</span><strong>Crear usuario</strong></button>
                                 <button onClick={() => setSeccionAdmin('colegios')}><span>⌂+</span><strong>Nuevo colegio</strong></button>
@@ -4413,25 +4417,7 @@ export default function Elecciones2027() {
                                 <button onClick={() => setSeccionAdmin('partidos')}><span>▱+</span><strong>Agregar lista</strong></button>
                                 <button onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}><span>▤+</span><strong>Revisar reportes</strong></button>
                               </div>
-                            </section>
-                            <div className="e27-operations-bottom">
-                              <section className="e27-operations-card e27-operations-structure">
-                                <div className="e27-operations-card-heading"><h3>☷ Elección: Generales 2027</h3><button onClick={() => setSeccionAdmin('partidos')}>Administrar →</button></div>
-                                <button onClick={() => setSeccionAdmin('partidos')}><span>⚑</span>Partidos políticos <b>{partidos.length}</b><i>›</i></button>
-                                <button onClick={() => setSeccionAdmin('partidos')}><span>▱</span>Listas registradas <b>—</b><i>›</i></button>
-                                <button onClick={() => setSeccionAdmin('usuarios')}><span>♙</span>Usuarios / Responsables <b>{usuariosAdmin.length}</b><i>›</i></button>
-                                <button onClick={() => setSeccionAdmin('colegios')}><span>⌂</span>Colegios <b>{numeroAR(cantidadColegiosActivos)}</b><i>›</i></button>
-                                <button onClick={() => setSeccionAdmin('colegios')}><span>⌖</span>Colegios cartografiados <b>{numeroAR(cantidadColegiosCartografiados)}</b><i>›</i></button>
-                                <button onClick={() => setSeccionAdmin('colegios-mesas')}><span>▦</span>Mesas <b>{numeroAR(totalMesas)}</b><i>›</i></button>
-                                <button className="e27-structure-manage" onClick={() => setSeccionAdmin('partidos')}>⚙ Administrar elección</button>
-                              </section>
-                              <section className="e27-operations-card e27-operations-recent">
-                                <div className="e27-operations-card-heading"><h3>▣ Últimos reportes recibidos</h3><button onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}>Ver todos →</button></div>
-                                {reportes.slice(0,3).length ? reportes.slice(0,3).map((r:any)=><article key={r.id} className="e27-recent-report"><span>▤</span><div><strong>{r.colegio || 'Colegio'} · Circuito {r.circuito || '—'}</strong><small>Mesa {r.mesa ?? '—'} · {r.tipo === 'participacion' ? 'Participación' : 'Escrutinio'}</small></div><b>En revisión</b></article>) : <div className="e27-operations-empty">No hay reportes pendientes para mostrar. Actualizá la bandeja para consultar novedades.</div>}
-                                <button className="e27-operations-view-all" onClick={() => {setSeccionAdmin('escrutinio');setPestanaEscrutinio('pendientes');void cargarReportesAdmin();}}>Ver todos los reportes →</button>
-                              </section>
-                            </div>
-                          </>;
+                            </section>>;
                         })()}
                       </div>
                     </div>
