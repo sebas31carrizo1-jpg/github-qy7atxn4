@@ -5601,3 +5601,86 @@
     font-size: 10px;
   }
 }
+
+
+/* Barras horizontales para comparar las listas dentro de cada partido. */
+.e27-party-lists-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 9px 0 3px;
+  padding: 0 0 0 12px;
+  border-left: 2px solid #dcebf1;
+}
+.e27-party-lists-stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e3eef3;
+  gap: 2px;
+}
+.e27-party-lists-stacked-bar span {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+.e27-party-list-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.e27-party-list-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.e27-party-list-bar-top > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #315d75;
+  font-size: 12px;
+  font-weight: 700;
+}
+.e27-party-list-bar-top > span i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+.e27-party-list-bar-top > strong {
+  flex: 0 0 auto;
+  color: #17415f;
+  font-size: 14px;
+}
+.e27-party-list-bar-track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #deedf3;
+}
+.e27-party-list-bar-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.e27-party-list-bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: #66869a;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.e27-party-list-bar-meta b {
+  color: #315d75;
+  font-size: 11px;
+  font-weight: 700;
+}
