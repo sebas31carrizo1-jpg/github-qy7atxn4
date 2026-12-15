@@ -907,6 +907,7 @@ export default function Elecciones2027() {
   const [configuracionMesasColegio, setConfiguracionMesasColegio] = useState<Record<string, MesaAdminConfiguracion[]>>({});
   const [guardandoConfiguracionColegio, setGuardandoConfiguracionColegio] = useState<string | null>(null);
   const [responsableAsignarPorColegio, setResponsableAsignarPorColegio] = useState<Record<string, string>>({});
+  const [colegioAsignarResponsableAbierto, setColegioAsignarResponsableAbierto] = useState<string | null>(null);
   const [cantidadColegiosActivos, setCantidadColegiosActivos] = useState(0);
   const [, setCantidadColegiosCartografiados] = useState(0);
   const [, setCantidadMesasActivas] = useState(0);
@@ -1250,7 +1251,7 @@ export default function Elecciones2027() {
   }, [perfil]);
 
   useEffect(() => {
-    if (perfil?.rol === 'administrador_general' && seccionAdmin === 'colegios-mesas') void cargarColegiosMesasAdmin();
+    if (perfil?.rol === 'administrador_general' && seccionAdmin === 'colegios-mesas') void Promise.all([cargarColegiosMesasAdmin(), cargarUsuariosAdmin()]);
   }, [perfil, seccionAdmin, cargarColegiosMesasAdmin]);
 
   useEffect(() => {
@@ -1929,7 +1930,8 @@ export default function Elecciones2027() {
       if (!data?.success) throw new Error(data?.error || 'No se pudo asignar el colegio.');
       setMensaje(data.mensaje || 'Colegio asignado al responsable.');
       setResponsableAsignarPorColegio((old) => ({ ...old, [colegioId]: '' }));
-      await cargarUsuariosAdmin();
+      await Promise.all([cargarUsuariosAdmin(), cargarColegiosMesasAdmin()]);
+      setColegioAsignarResponsableAbierto(null);
     } catch (err) {
       setMensaje(await textoErrorFuncion(err, 'No se pudo asignar el colegio.'));
     } finally {
@@ -4458,47 +4460,90 @@ export default function Elecciones2027() {
                       </div>
                       {cargandoDirectorioAdmin ? <div className="e27-empty-state"><strong>Cargando registros…</strong><span>Consultando colegios, responsables y mesas.</span></div> : pestanaColegiosMesas === 'colegios' ? (
                         <>
-                          <label className="e27-admin-search-label" htmlFor="e27-directorio-colegios-buscar">Buscar colegio</label>
-                          <input id="e27-directorio-colegios-buscar" className="e27-admin-search" type="search" value={busquedaDirectorioAdmin} onChange={e => setBusquedaDirectorioAdmin(e.target.value)} placeholder="Nombre o circuito…" />
-                          <div className="e27-mesa-audit-filters e27-responsable-audit-filters">
-                            <label>Asignación de responsable
+                          <div className="e27-directory-filters">
+                            <label>1. Elegir circuito
+                              <select value={filtroCircuitoMesasAdmin} onChange={e => {setFiltroCircuitoMesasAdmin(e.target.value);setFiltroColegioMesasAdmin('');setColegioAsignarResponsableAbierto(null);}}>
+                                <option value="">Todos los circuitos</option>
+                                {[...new Set(directorioColegiosAdmin.map(c => c.circuito).filter(Boolean))].sort().map(c => <option key={c} value={c!}>Circuito {c}</option>)}
+                              </select>
+                            </label>
+                            <label>2. Elegir colegio
+                              <select value={filtroColegioMesasAdmin} onChange={e => {setFiltroColegioMesasAdmin(e.target.value);setColegioAsignarResponsableAbierto(null);}}>
+                                <option value="">Seleccionar establecimiento…</option>
+                                {directorioColegiosAdmin.filter(c => !filtroCircuitoMesasAdmin || c.circuito === filtroCircuitoMesasAdmin).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                              </select>
+                            </label>
+                            <label>Estado de asignación
                               <select value={filtroResponsableColegioAdmin} onChange={e => setFiltroResponsableColegioAdmin(e.target.value as 'todos' | 'con' | 'sin')}>
-                                <option value="todos">Todos los colegios</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option>
+                                <option value="todos">Todos</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option>
                               </select>
                             </label>
                           </div>
-                          <div className="e27-audit-list">
-                            {directorioColegiosAdmin.filter(c => {
-                              const q = busquedaDirectorioAdmin.trim().toLocaleLowerCase('es');
-                              const tieneResponsable = (responsablesPorColegioAdmin[c.id] || []).length > 0;
-                              const coincideResponsable = filtroResponsableColegioAdmin === 'todos' || (filtroResponsableColegioAdmin === 'con' ? tieneResponsable : !tieneResponsable);
-                              return coincideResponsable && (!q || c.nombre.toLocaleLowerCase('es').includes(q) || String(c.circuito || '').toLocaleLowerCase('es').includes(q));
-                            }).map(c => {
-                              const asignados = responsablesPorColegioAdmin[c.id] || [];
-                              const mesasColegio = directorioMesasAdmin.filter(m => m.colegio_id === c.id);
-                              const activas = mesasColegio.filter(m => m.activo);
-                              return <article className="e27-audit-card" key={c.id}>
-                                <div className="e27-audit-card-main"><div><strong>{c.nombre}</strong><small>Circuito {c.circuito || '—'} · {c.activo ? 'Colegio activo' : 'Colegio inactivo'}</small></div><span className={asignados.length ? 'e27-audit-status is-ok' : 'e27-audit-status is-pending'}>{asignados.length ? 'Con responsable' : 'Sin responsable'}</span></div>
-                                <div className="e27-audit-card-meta"><span>{activas.length} mesas activas</span><span>{mesasColegio.length} registros totales</span></div>
-                                {asignados.length ? <div className="e27-audit-responsables">{asignados.map((a,i) => <span key={c.id+'-'+i}>{a.nombre}{a.email ? ' · '+a.email : ''}</span>)}</div> : <small className="e27-audit-muted">Todavía no tiene un responsable activo asignado.</small>}
-                                {colegioEditandoId === c.id ? <form className="e27-college-edit-form" onSubmit={e => { e.preventDefault(); void guardarColegioDirectorio(c.id); }}>
-                                  <label>Nombre del colegio<input value={colegioNombreEditado} onChange={e => setColegioNombreEditado(e.target.value)} required maxLength={180}/></label>
-                                  <div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setColegioEditandoId(null)}>Cancelar</button><button type="submit" className="e27-white-button" disabled={guardandoColegio === c.id}>{guardandoColegio === c.id ? 'Guardando…' : 'Guardar cambios'}</button></div>
-                                </form> : <div className="e27-college-edit-actions">
-                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setColegioEditandoId(c.id); setColegioNombreEditado(c.nombre); }}>✎ Editar</button>
-                                  <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoColegioDirectorio(c)}>{c.activo ? 'Desactivar' : 'Reactivar'}</button>
-                                  <button type="button" className="e27-white-button e27-danger-button" disabled={eliminandoElemento === c.id} onClick={() => void eliminarColegioDirectorio(c)}>{eliminandoElemento === c.id ? 'Eliminando…' : 'Eliminar colegio'}</button>
+                          {(() => {
+                            const colegio = directorioColegiosAdmin.find(c => c.id === filtroColegioMesasAdmin);
+                            const asignados = colegio ? (responsablesPorColegioAdmin[colegio.id] || []) : [];
+                            const tieneResponsable = asignados.length > 0;
+                            const coincideAsignacion = filtroResponsableColegioAdmin === 'todos' || (filtroResponsableColegioAdmin === 'con' ? tieneResponsable : !tieneResponsable);
+                            if (!colegio) return <div className="e27-empty-state"><strong>Seleccioná un colegio para administrarlo</strong><span>Primero elegí el circuito y después el establecimiento. Vas a poder editarlo, administrar sus mesas y asignar uno o más responsables.</span></div>;
+                            if (!coincideAsignacion) return <div className="e27-empty-state"><strong>El colegio no coincide con el filtro</strong><span>Cambiá el estado de asignación para visualizarlo.</span></div>;
+                            const mesasColegio = directorioMesasAdmin.filter(m => m.colegio_id === colegio.id);
+                            const activas = mesasColegio.filter(m => m.activo);
+                            return <article className="e27-audit-card e27-directory-selected-card">
+                              <div className="e27-audit-card-main"><div><strong>{colegio.nombre}</strong><small>Circuito {colegio.circuito || '—'} · {colegio.activo ? 'Colegio activo' : 'Colegio inactivo'}</small></div><span className={tieneResponsable ? 'e27-audit-status is-ok' : 'e27-audit-status is-pending'}>{tieneResponsable ? 'Con responsable' : 'Sin responsable'}</span></div>
+                              <div className="e27-audit-card-meta"><span>{activas.length} mesas activas</span><span>{mesasColegio.length} registros totales</span></div>
+                              {asignados.length ? <div className="e27-audit-responsables">{asignados.map((a,i) => <span key={colegio.id+'-'+i}>{a.nombre}{a.email ? ' · '+a.email : ''}</span>)}</div> : <small className="e27-audit-muted">Todavía no tiene un responsable activo asignado.</small>}
+                              <div className="e27-directory-assignment">
+                                <div><strong>Responsables del colegio</strong><small>Una misma persona puede estar asignada a varios establecimientos.</small></div>
+                                <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setColegioAsignarResponsableAbierto(colegioAsignarResponsableAbierto === colegio.id ? null : colegio.id);setResponsableAsignarPorColegio(old=>({...old,[colegio.id]:''}));}}>
+                                  {colegioAsignarResponsableAbierto === colegio.id ? 'Cerrar asignación' : '+ Adjuntar responsable'}
+                                </button>
+                                {colegioAsignarResponsableAbierto === colegio.id && <div className="e27-directory-assignment-form">
+                                  <label>Seleccionar responsable existente
+                                    <select value={responsableAsignarPorColegio[colegio.id] || ''} onChange={e=>setResponsableAsignarPorColegio(old=>({...old,[colegio.id]:e.target.value}))}>
+                                      <option value="">Elegir responsable…</option>
+                                      {usuariosAdmin.filter(u=>u.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(u=>{
+                                        const yaAsignado=u.colegios.some(item=>item.colegio_id===colegio.id);
+                                        const cantidad=u.colegios.length;
+                                        return <option key={u.user_id} value={u.user_id} disabled={yaAsignado}>{u.nombre} · {u.email} · {cantidad} {cantidad===1?'colegio':'colegios'}{yaAsignado?' · Ya asignado':''}</option>;
+                                      })}
+                                    </select>
+                                  </label>
+                                  <div className="e27-directory-assignment-actions">
+                                    <button type="button" className="e27-white-button e27-white-button-outline" onClick={()=>setColegioAsignarResponsableAbierto(null)}>Cancelar</button>
+                                    <button type="button" className="e27-white-button" disabled={!responsableAsignarPorColegio[colegio.id] || guardandoConfiguracionColegio===colegio.id} onClick={()=>void asignarColegioDesdeAdmin(colegio.id)}>{guardandoConfiguracionColegio===colegio.id?'Asignando…':'Asignar responsable'}</button>
+                                  </div>
+                                  {!usuariosAdmin.some(u=>u.activo) && <small className="e27-audit-muted">No hay responsables activos disponibles. Primero creá o activá una cuenta.</small>}
                                 </div>}
-                              </article>;
-                            })}
-                          </div>
+                              </div>
+                              {colegioEditandoId === colegio.id ? <form className="e27-college-edit-form" onSubmit={e => { e.preventDefault(); void guardarColegioDirectorio(colegio.id); }}>
+                                <label>Nombre del colegio<input value={colegioNombreEditado} onChange={e => setColegioNombreEditado(e.target.value)} required maxLength={180}/></label>
+                                <div className="e27-college-edit-actions"><button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setColegioEditandoId(null)}>Cancelar</button><button type="submit" className="e27-white-button" disabled={guardandoColegio === colegio.id}>{guardandoColegio === colegio.id ? 'Guardando…' : 'Guardar cambios'}</button></div>
+                              </form> : <div className="e27-college-edit-actions">
+                                <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setColegioEditandoId(colegio.id); setColegioNombreEditado(colegio.nombre); }}>✎ Editar nombre</button>
+                                <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => void cambiarEstadoColegioDirectorio(colegio)}>{colegio.activo ? 'Desactivar' : 'Reactivar'}</button>
+                                <button type="button" className="e27-white-button e27-danger-button" disabled={eliminandoElemento === colegio.id} onClick={() => void eliminarColegioDirectorio(colegio)}>{eliminandoElemento === colegio.id ? 'Eliminando…' : 'Eliminar colegio'}</button>
+                              </div>}
+                            </article>;
+                          })()}
                         </>
                       ) : (
                         <>
-                          <div className="e27-mesa-audit-filters">
-                            <label>Circuito<select value={filtroCircuitoMesasAdmin} onChange={e => {setFiltroCircuitoMesasAdmin(e.target.value);setFiltroColegioMesasAdmin('');}}><option value="">Todos los circuitos</option>{[...new Set(directorioColegiosAdmin.map(c => c.circuito).filter(Boolean))].sort().map(c => <option key={c} value={c!}>Circuito {c}</option>)}</select></label>
-                            <label>Colegio<select value={filtroColegioMesasAdmin} onChange={e => setFiltroColegioMesasAdmin(e.target.value)}><option value="">Todos los colegios</option>{directorioColegiosAdmin.filter(c => !filtroCircuitoMesasAdmin || c.circuito === filtroCircuitoMesasAdmin).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
-                            <label>Responsable de la mesa<select value={filtroResponsableMesaAdmin} onChange={e => setFiltroResponsableMesaAdmin(e.target.value as 'todos' | 'con' | 'sin')}><option value="todos">Todas las mesas</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option></select></label>
+                          <div className="e27-directory-filters">
+                            <label>1. Elegir circuito
+                              <select value={filtroCircuitoMesasAdmin} onChange={e => {setFiltroCircuitoMesasAdmin(e.target.value);setFiltroColegioMesasAdmin('');}}>
+                                <option value="">Todos los circuitos</option>
+                                {[...new Set(directorioColegiosAdmin.map(c => c.circuito).filter(Boolean))].sort().map(c => <option key={c} value={c!}>Circuito {c}</option>)}
+                              </select>
+                            </label>
+                            <label>2. Elegir colegio
+                              <select value={filtroColegioMesasAdmin} onChange={e => setFiltroColegioMesasAdmin(e.target.value)}>
+                                <option value="">Todos los colegios</option>
+                                {directorioColegiosAdmin.filter(c => !filtroCircuitoMesasAdmin || c.circuito === filtroCircuitoMesasAdmin).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                              </select>
+                            </label>
+                            <label>Responsable
+                              <select value={filtroResponsableMesaAdmin} onChange={e => setFiltroResponsableMesaAdmin(e.target.value as 'todos' | 'con' | 'sin')}><option value="todos">Todos</option><option value="con">Con responsable</option><option value="sin">Sin responsable</option></select>
+                            </label>
                           </div>
                           {(() => {
                             const mesasFiltradas = directorioMesasAdmin.filter(m => {
