@@ -111,7 +111,7 @@ type Asignacion = {
 type ResultadoComparativo = { id:string; anio:number; circuito:string; categoria:'concejales'|'consejeros_escolares'; espacio_clave:string; partido_nombre:string; partido_color:string; votos:number; votos_informados?:boolean; porcentaje:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje'|'provincial'|'nacional' };
 type BancaComparativa = { id:string; anio:number; organismo:'concejo_deliberante'|'consejo_escolar'; espacio_clave:string; partido_nombre:string; partido_color:string; bancas:number; total_bancas:number; fuente:string|null; verificado:boolean; tipo_eleccion:'paso'|'general'|'balotaje' };
 type Partido = { id: string; nombre: string; sigla: string; color: string; activo?: boolean; candidato_gobernador?: string; candidato_senador?: string; candidato_intendente?: string; candidato_concejal?: string };
-type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; color: string; activo: boolean; orden: number };
+type ListaElectoral = { id: string; partido_id: string; nombre: string; sigla: string; candidato_principal: string; candidato_gobernador?: string | null; candidato_senador?: string | null; candidato_intendente?: string | null; candidato_concejal?: string | null; color: string; activo: boolean; orden: number };
 
 type ReportePendiente = {
   id: string;
@@ -963,7 +963,11 @@ export default function Elecciones2027() {
   const [listaPartidoId, setListaPartidoId] = useState('');
   const [listaNombre, setListaNombre] = useState('');
   const [listaSigla, setListaSigla] = useState('');
-  const [listaCandidato, setListaCandidato] = useState('');
+  const [listaCandidatoGobernador, setListaCandidatoGobernador] = useState('');
+  const [listaCandidatoSenador, setListaCandidatoSenador] = useState('');
+  const [listaCandidatoIntendente, setListaCandidatoIntendente] = useState('');
+  const [listaCandidatoConcejal, setListaCandidatoConcejal] = useState('');
+  const [filtroListasPartidoId, setFiltroListasPartidoId] = useState('');
   const [listaColor, setListaColor] = useState('#7c3aed');
   const [guardandoLista, setGuardandoLista] = useState(false);
   const [listaEditandoId, setListaEditandoId] = useState<string | null>(null);
@@ -1460,7 +1464,7 @@ export default function Elecciones2027() {
       (perfil?.rol === 'administrador_general'
         ? supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal').order('orden').order('nombre')
         : supabase.from('elecciones_partidos').select('id,nombre,sigla,color,activo,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal').eq('activo', true)),
-      supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre'),
+      supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,color,activo,orden').order('orden').order('nombre'),
       supabase.from('elecciones_configuracion').select('modalidad').eq('id', 1).maybeSingle(),
       supabase.from('elecciones_colegios').select('id,nombre,nombre_normalizado,identificador_kml,circuito').eq('activo', true).order('nombre'),
       supabase.from('elecciones_mesas').select('id,numero,electores_habilitados,colegio_id').eq('activo', true).order('numero'),
@@ -2138,13 +2142,26 @@ export default function Elecciones2027() {
   const guardarListaElectoral = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (perfil?.rol !== 'administrador_general') return;
-    if (!listaPartidoId || !listaNombre.trim() || !listaSigla.trim() || !listaCandidato.trim()) {
-      setMensaje('Completá partido, nombre, sigla y candidato principal de la lista.');
+    if (!listaPartidoId || !listaNombre.trim() || !listaSigla.trim()) {
+      setMensaje('Elegí un partido e ingresá el nombre y número o sigla de la lista.');
       return;
     }
     setGuardandoLista(true); setMensaje('');
     const listaActual = listasElectorales.find((lista) => lista.id === listaEditandoId);
-    const payload = { partido_id: listaPartidoId, nombre: listaNombre.trim(), sigla: listaSigla.trim().toUpperCase(), candidato_principal: listaCandidato.trim(), color: listaColor, activo: listaActual?.activo ?? true, orden: listaActual?.orden ?? (listasElectorales.length + 1) };
+    const candidatoPrincipal = listaCandidatoGobernador.trim() || listaCandidatoSenador.trim() || listaCandidatoIntendente.trim() || listaCandidatoConcejal.trim() || listaActual?.candidato_principal || 'Sin candidatura configurada';
+    const payload = {
+      partido_id: listaPartidoId,
+      nombre: listaNombre.trim(),
+      sigla: listaSigla.trim().toUpperCase(),
+      candidato_principal: candidatoPrincipal,
+      candidato_gobernador: listaCandidatoGobernador.trim() || null,
+      candidato_senador: listaCandidatoSenador.trim() || null,
+      candidato_intendente: listaCandidatoIntendente.trim() || null,
+      candidato_concejal: listaCandidatoConcejal.trim() || null,
+      color: listaColor,
+      activo: listaActual?.activo ?? true,
+      orden: listaActual?.orden ?? (listasElectorales.length + 1)
+    };
     try {
       const query = listaEditandoId
         ? supabase.from('elecciones_listas').update(payload).eq('id', listaEditandoId)
@@ -2152,11 +2169,16 @@ export default function Elecciones2027() {
       const { data: guardada, error } = await query.select('id').single();
       if (error) throw error;
       if (!guardada?.id) throw new Error('Supabase no confirmó el guardado de la lista.');
-      const { data, error: reloadError } = await supabase.from('elecciones_listas').select('id,partido_id,nombre,sigla,candidato_principal,color,activo,orden').order('orden').order('nombre');
+      const { data, error: reloadError } = await supabase.from('elecciones_listas')
+        .select('id,partido_id,nombre,sigla,candidato_principal,candidato_gobernador,candidato_senador,candidato_intendente,candidato_concejal,color,activo,orden')
+        .order('orden').order('nombre');
       if (reloadError) throw reloadError;
       setListasElectorales((data || []) as ListaElectoral[]);
-      setListaPartidoId(''); setListaNombre(''); setListaSigla(''); setListaCandidato(''); setListaColor('#7c3aed'); setListaEditandoId(null);
-      setMensaje('La lista electoral quedó guardada.');
+      setListaPartidoId(''); setListaNombre(''); setListaSigla('');
+      setListaCandidatoGobernador(''); setListaCandidatoSenador('');
+      setListaCandidatoIntendente(''); setListaCandidatoConcejal('');
+      setListaColor('#7c3aed'); setListaEditandoId(null);
+      setMensaje('La lista electoral y sus candidaturas quedaron guardadas.');
     } catch (err) { setMensaje(textoError(err, 'No se pudo guardar la lista electoral.')); }
     finally { setGuardandoLista(false); }
   };
@@ -4879,7 +4901,7 @@ export default function Elecciones2027() {
                     <section className="e27-panel">
                       <span className="e27-kicker">CONFIGURACIÓN ELECTORAL</span>
                       <h3>Modalidad de la elección</h3>
-                      <p>La modalidad define cómo se organizará y presentará el escrutinio.</p>
+                      <p>Elegí primero el tipo de elección que vas a configurar.</p>
                       <div className="e27-capture-form">
                         <label>Tipo de elección
                           <select value={modalidadPendiente} onChange={(e) => setModalidadPendiente(e.target.value as 'general' | 'paso')}>
@@ -4887,51 +4909,86 @@ export default function Elecciones2027() {
                           </select>
                         </label>
                         <div className="e27-user-edit-buttons">
-                          <button type="button" className="e27-white-button" onClick={() => void guardarModalidadElectoral()} disabled={guardandoModalidad || modalidadPendiente === modalidadElectoral}>
-                            {guardandoModalidad ? 'Guardando modalidad…' : 'Confirmar y guardar modalidad'}
-                          </button>
-                          {modalidadPendiente !== modalidadElectoral && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setModalidadPendiente(modalidadElectoral)} disabled={guardandoModalidad}>Cancelar</button>}
+                          <button type="button" className="e27-white-button" onClick={() => void guardarModalidadElectoral()} disabled={guardandoModalidad || modalidadPendiente === modalidadElectoral}>{guardandoModalidad ? 'Guardando…' : 'Guardar elección'}</button>
+                          {modalidadPendiente !== modalidadElectoral && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => setModalidadPendiente(modalidadElectoral)}>Cancelar</button>}
                         </div>
-                        <small>Modalidad actualmente guardada: {modalidadElectoral === 'paso' ? 'PASO' : 'Elección general'}.</small>
+                        <small>Elección activa: {modalidadElectoral === 'paso' ? 'PASO' : 'Elección general'}.</small>
                       </div>
                     </section>
-                    <section className="e27-panel"><span className="e27-kicker">{partidoEditandoId ? 'EDITAR PARTIDO POLÍTICO' : 'NUEVO PARTIDO POLÍTICO'}</span>
+
+                    <section className="e27-panel e27-party-admin-block">
+                      <div className="e27-party-admin-heading">
+                        <div><span className="e27-kicker">BLOQUE 1</span><h3>Partidos políticos</h3><p>Creá y administrá las fuerzas políticas que participan en esta elección.</p></div>
+                        <span className="e27-admin-count">{partidos.length} registrados</span>
+                      </div>
                       <form className="e27-capture-form" onSubmit={guardarPartidoEnSupabase}>
-                        <label>Nombre del partido<input value={partidoNombre} onChange={(e) => setPartidoNombre(e.target.value)} placeholder="Nombre completo" required /></label>
-                        <label>Sigla<input value={partidoSigla} onChange={(e) => setPartidoSigla(e.target.value.toUpperCase())} placeholder="SIGLA" maxLength={12} required /></label>
+                        <label>Nombre del partido<input value={partidoNombre} onChange={(e) => setPartidoNombre(e.target.value)} placeholder="Ej. Unión por la Patria" required /></label>
+                        <label>Sigla<input value={partidoSigla} onChange={(e) => setPartidoSigla(e.target.value.toUpperCase())} placeholder="UP" maxLength={12} required /></label>
                         <label>Color identificatorio<input type="color" value={partidoColor} onChange={(e) => setPartidoColor(e.target.value)} /></label>
-                        <fieldset className="e27-candidate-fields"><legend>Candidatos principales por categoría</legend>
-                          <label>Gobernador/a<input value={candidatoGobernador} onChange={e=>setCandidatoGobernador(e.target.value)} placeholder="Nombre y apellido" /></label>
-                          <label>Senador/a<input value={candidatoSenador} onChange={e=>setCandidatoSenador(e.target.value)} placeholder="Nombre y apellido" /></label>
-                          <label>Intendente/a<input value={candidatoIntendente} onChange={e=>setCandidatoIntendente(e.target.value)} placeholder="Nombre y apellido" /></label>
-                          <label>Concejal/a<input value={candidatoConcejal} onChange={e=>setCandidatoConcejal(e.target.value)} placeholder="Nombre y apellido" /></label>
-                        </fieldset>
-                        <div className="e27-winner-line"><i style={{ background: partidoColor }} /><strong>{partidoNombre || 'Vista previa del partido'} {partidoSigla ? `· ${partidoSigla}` : ''}</strong></div>
+                        <div className="e27-winner-line"><i style={{background:partidoColor}}/><strong>{partidoNombre || 'Vista previa del partido'} {partidoSigla ? `· ${partidoSigla}` : ''}</strong></div>
                         <div className="e27-user-edit-buttons">
-                          <button className="e27-white-button" type="submit" disabled={guardandoPartido}>{guardandoPartido ? 'Guardando…' : partidoEditandoId ? 'Guardar cambios' : 'Guardar partido en Supabase'}</button>
-                          {partidoEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => { setPartidoEditandoId(null); setPartidoNombre(''); setPartidoSigla(''); setPartidoColor('#2563eb'); setMensaje('Edición cancelada.'); }}>Cancelar edición</button>}
+                          <button className="e27-white-button" type="submit" disabled={guardandoPartido}>{guardandoPartido ? 'Guardando…' : partidoEditandoId ? 'Guardar cambios' : 'Agregar partido'}</button>
+                          {partidoEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setPartidoEditandoId(null);setPartidoNombre('');setPartidoSigla('');setPartidoColor('#2563eb');}}>Cancelar edición</button>}
                         </div>
                       </form>
-                      <div className="e27-party-list admin-party-list">{partidos.map((partido) => <div className="e27-party-row" key={partido.id}><i style={{ background: partido.color }} /><span>{partido.nombre}{partido.activo === false && <small className="e27-party-inactive">Inactivo</small>}</span><small>{partido.sigla}</small><button type="button" className="e27-edit-saved-button" onClick={() => editarPartido(partido)}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoPartido(partido)}>{partido.activo === false ? 'Reactivar' : 'Desactivar'}</button><button type="button" className="e27-edit-saved-button e27-delete-inline" disabled={eliminandoElemento === partido.id} onClick={() => void eliminarPartidoPolitico(partido)}>{eliminandoElemento === partido.id ? 'Eliminando…' : 'Eliminar'}</button></div>)}{!partidos.length && <div className="e27-empty-state"><strong>No hay partidos registrados</strong><span>Cuando agregues un partido, quedará guardado en Supabase y aparecerá en la carga de escrutinio.</span></div>}</div>
-                      <p className="e27-party-edit-note">Para cambiar la denominación de un espacio político, usá “Editar”: se conserva el mismo ID y siguen vinculados sus listas y resultados. Si ya no se presenta, podés desactivarlo sin borrar el historial.</p>
+                      <div className="e27-party-admin-list">
+                        {partidos.map(partido => <article className="e27-party-admin-item" key={partido.id}>
+                          <div className="e27-party-admin-item-name"><i style={{background:partido.color}}/><div><strong>{partido.nombre}</strong><small>{partido.sigla} · {listasElectorales.filter(l=>l.partido_id===partido.id).length} listas</small></div></div>
+                          <div className="e27-party-admin-actions">
+                            <button type="button" onClick={()=>editarPartido(partido)}>Editar</button>
+                            <button type="button" onClick={()=>void cambiarEstadoPartido(partido)}>{partido.activo===false?'Reactivar':'Desactivar'}</button>
+                            <button type="button" className="is-delete" disabled={eliminandoElemento===partido.id} onClick={()=>void eliminarPartidoPolitico(partido)}>{eliminandoElemento===partido.id?'Eliminando…':'Eliminar'}</button>
+                          </div>
+                        </article>)}
+                        {!partidos.length && <div className="e27-empty-state"><strong>No hay partidos cargados</strong><span>Agregá el primer partido para comenzar.</span></div>}
+                      </div>
                     </section>
-                    <section className="e27-panel">
-                      <span className="e27-kicker">ADMINISTRACIÓN DE LISTAS</span>
-                      <h3>{listaEditandoId ? 'Editar lista electoral' : 'Crear lista electoral'}</h3>
-                      <p>Cada lista pertenece a un partido y tiene su propio candidato principal y color identificatorio.</p>
-                      <form className="e27-capture-form" onSubmit={guardarListaElectoral}>
-                        <label>Partido político<select value={listaPartidoId} onChange={(e) => setListaPartidoId(e.target.value)} required><option value="">Seleccionar partido</option>{partidos.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {p.sigla}</option>)}</select></label>
-                        <label>Nombre de la lista<input value={listaNombre} onChange={(e) => setListaNombre(e.target.value)} placeholder="Ej. La Matanza nos une" required /></label>
-                        <label>Sigla o número<input value={listaSigla} onChange={(e) => setListaSigla(e.target.value)} placeholder="LISTA 2" maxLength={24} required /></label>
-                        <label>Candidato principal<input value={listaCandidato} onChange={(e) => setListaCandidato(e.target.value)} placeholder="Nombre y apellido" required /></label>
-                        <label>Color de la lista<input type="color" value={listaColor} onChange={(e) => setListaColor(e.target.value)} /></label>
-                        <div className="e27-winner-line"><i style={{background:listaColor}}/><strong>{listaNombre || 'Vista previa'} · {listaCandidato || 'Candidato principal'}</strong></div>
-                        <div className="e27-user-edit-buttons"><button className="e27-white-button" type="submit" disabled={guardandoLista}>{guardandoLista ? 'Guardando…' : listaEditandoId ? 'Guardar cambios' : 'Crear lista'}</button>{listaEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={() => {setListaEditandoId(null);setListaPartidoId('');setListaNombre('');setListaSigla('');setListaCandidato('');}}>Cancelar edición</button>}</div>
+
+                    <section className="e27-panel e27-list-admin-block">
+                      <div className="e27-party-admin-heading">
+                        <div><span className="e27-kicker">BLOQUE 2</span><h3>Listas electorales y candidaturas</h3><p>Elegí el partido y administrá sus listas. Cada lista puede tener un candidato distinto para cada cargo.</p></div>
+                        <span className="e27-admin-count">{listasElectorales.length} listas</span>
+                      </div>
+                      <label className="e27-list-party-filter">Filtrar por partido
+                        <select value={filtroListasPartidoId} onChange={e=>setFiltroListasPartidoId(e.target.value)}>
+                          <option value="">Todos los partidos</option>
+                          {partidos.map(p=><option key={p.id} value={p.id}>{p.nombre} · {p.sigla}</option>)}
+                        </select>
+                      </label>
+                      <form className="e27-capture-form e27-list-editor-form" onSubmit={guardarListaElectoral}>
+                        <h4>{listaEditandoId ? 'Editar lista' : 'Agregar lista a un partido'}</h4>
+                        <label>Partido político<select value={listaPartidoId} onChange={e=>setListaPartidoId(e.target.value)} required><option value="">Seleccionar partido</option>{partidos.map(p=><option key={p.id} value={p.id}>{p.nombre} · {p.sigla}</option>)}</select></label>
+                        <label>Nombre de la lista<input value={listaNombre} onChange={e=>setListaNombre(e.target.value)} placeholder="Ej. Lista 2" required/></label>
+                        <label>Número o sigla<input value={listaSigla} onChange={e=>setListaSigla(e.target.value)} placeholder="Ej. 2 / UP" maxLength={24} required/></label>
+                        <label>Color identificatorio<input type="color" value={listaColor} onChange={e=>setListaColor(e.target.value)}/></label>
+                        <fieldset className="e27-list-candidate-fields">
+                          <legend>Candidatos de esta lista (completá solo los cargos en los que compite)</legend>
+                          <label>Gobernador/a<input value={listaCandidatoGobernador} onChange={e=>setListaCandidatoGobernador(e.target.value)} placeholder="Nombre y apellido"/></label>
+                          <label>Senadores/as<input value={listaCandidatoSenador} onChange={e=>setListaCandidatoSenador(e.target.value)} placeholder="Nombre y apellido"/></label>
+                          <label>Intendente/a<input value={listaCandidatoIntendente} onChange={e=>setListaCandidatoIntendente(e.target.value)} placeholder="Nombre y apellido"/></label>
+                          <label>Concejales<input value={listaCandidatoConcejal} onChange={e=>setListaCandidatoConcejal(e.target.value)} placeholder="Nombre y apellido"/></label>
+                        </fieldset>
+                        <div className="e27-user-edit-buttons">
+                          <button className="e27-white-button" type="submit" disabled={guardandoLista}>{guardandoLista?'Guardando…':listaEditandoId?'Guardar cambios':'Agregar lista'}</button>
+                          {listaEditandoId && <button type="button" className="e27-white-button e27-white-button-outline" onClick={()=>{setListaEditandoId(null);setListaPartidoId('');setListaNombre('');setListaSigla('');setListaCandidatoGobernador('');setListaCandidatoSenador('');setListaCandidatoIntendente('');setListaCandidatoConcejal('');setListaColor('#7c3aed');}}>Cancelar edición</button>}
+                        </div>
                       </form>
-                      <div className="e27-party-list admin-party-list">{listasElectorales.map((lista) => {
-                        const partido = partidos.find((p) => p.id === lista.partido_id);
-                        return <div className="e27-party-row" key={lista.id}><i style={{background:lista.color}}/><span><b>{lista.nombre}</b><small>{partido?.nombre || 'Partido'} · {lista.sigla} · Candidato: {lista.candidato_principal}</small></span><small>{lista.activo ? 'Activa' : 'Inactiva'}</small><button type="button" className="e27-edit-saved-button" onClick={() => {setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidato(lista.candidato_principal);setListaColor(lista.color);}}>Editar</button><button type="button" className="e27-edit-saved-button" onClick={() => void cambiarEstadoLista(lista)}>{lista.activo ? 'Desactivar' : 'Activar'}</button><button type="button" className="e27-edit-saved-button e27-delete-inline" disabled={eliminandoElemento === lista.id} onClick={() => void eliminarListaElectoral(lista)}>{eliminandoElemento === lista.id ? 'Eliminando…' : 'Eliminar'}</button></div>;
-                      })}{!listasElectorales.length && <div className="e27-empty-state"><strong>Todavía no hay listas</strong><span>Creá las listas que competirán dentro de cada partido.</span></div>}</div>
+                      <div className="e27-list-admin-list">
+                        {listasElectorales.filter(l=>!filtroListasPartidoId||l.partido_id===filtroListasPartidoId).map(lista=>{
+                          const partido=partidos.find(p=>p.id===lista.partido_id);
+                          const cargos=[['Gobernador/a',lista.candidato_gobernador],['Senadores/as',lista.candidato_senador],['Intendente/a',lista.candidato_intendente],['Concejales',lista.candidato_concejal]].filter(([,c])=>Boolean(c));
+                          return <article className="e27-list-admin-item" key={lista.id}>
+                            <div className="e27-list-admin-item-head"><i style={{background:lista.color||partido?.color}}/><div><strong>{lista.nombre} · {lista.sigla}</strong><small>{partido?.nombre||'Partido sin identificar'} · {lista.activo?'Activa':'Inactiva'}</small></div></div>
+                            <div className="e27-list-candidate-summary">{cargos.length?cargos.map(([cargo,candidato])=><span key={String(cargo)}><b>{cargo}:</b> {String(candidato)}</span>):<small>Sin candidaturas configuradas.</small>}</div>
+                            <div className="e27-party-admin-actions">
+                              <button type="button" onClick={()=>{setListaEditandoId(lista.id);setListaPartidoId(lista.partido_id);setListaNombre(lista.nombre);setListaSigla(lista.sigla);setListaCandidatoGobernador(lista.candidato_gobernador||'');setListaCandidatoSenador(lista.candidato_senador||'');setListaCandidatoIntendente(lista.candidato_intendente||'');setListaCandidatoConcejal(lista.candidato_concejal||'');setListaColor(lista.color||'#7c3aed');}}>Editar</button>
+                              <button type="button" onClick={()=>void cambiarEstadoLista(lista)}>{lista.activo?'Desactivar':'Reactivar'}</button>
+                              <button type="button" className="is-delete" disabled={eliminandoElemento===lista.id} onClick={()=>void eliminarListaElectoral(lista)}>{eliminandoElemento===lista.id?'Eliminando…':'Eliminar'}</button>
+                            </div>
+                          </article>;
+                        })}
+                        {!listasElectorales.filter(l=>!filtroListasPartidoId||l.partido_id===filtroListasPartidoId).length && <div className="e27-empty-state"><strong>No hay listas para este partido</strong><span>Elegí otro partido o agregá una lista nueva.</span></div>}
+                      </div>
                     </section>
                     </>
                   )}
