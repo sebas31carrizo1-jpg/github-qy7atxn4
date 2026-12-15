@@ -124,6 +124,9 @@ function App() {
   const [errorResultados, setErrorResultados] = useState('');
   const [errorCarga, setErrorCarga] = useState('');
   const [seccion, setSeccion] = useState('Inicio');
+  const [mostrarAccesoSeguridad, setMostrarAccesoSeguridad] = useState(false);
+  const [codigoSeguridad, setCodigoSeguridad] = useState('');
+  const [errorCodigoSeguridad, setErrorCodigoSeguridad] = useState('');
 
   const [estadoSupabase, setEstadoSupabase] = useState<
     'comprobando' | 'conectado' | 'error'
@@ -479,6 +482,12 @@ function App() {
 
   // NAVEGACIÓN
   const irASeccion = (nombre: string) => {
+    if (nombre === 'Seguridad') {
+      setCodigoSeguridad('');
+      setErrorCodigoSeguridad('');
+      setMostrarAccesoSeguridad(true);
+      return;
+    }
     setSeccion(nombre);
     if (nombre === 'Histórico electoral') {
       setSubseccionHistorico('');
@@ -1338,6 +1347,54 @@ function App() {
               </div>
             </div>
           </section>
+        )}
+        {mostrarAccesoSeguridad && (
+          <div className="login-overlay olm-seguridad-overlay" onClick={() => setMostrarAccesoSeguridad(false)}>
+            <section className="login-modal olm-seguridad-modal" onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="login-cerrar" aria-label="Cerrar" onClick={() => setMostrarAccesoSeguridad(false)}>×</button>
+              <div className="olm-seguridad-lock" aria-hidden="true">⌑</div>
+              <span className="olm-seguridad-kicker">OBSERVATORIO · LA MATANZA</span>
+              <h2>Acceso a Seguridad</h2>
+              <p>Ingresá el código de acceso para consultar esta sección.</p>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                if (codigoSeguridad === '1111') {
+                  setMostrarAccesoSeguridad(false);
+                  setCodigoSeguridad('');
+                  setErrorCodigoSeguridad('');
+                  setSeccion('Seguridad');
+                  setCircuitoSeleccionado('');
+                  setCircuitoFicha(null);
+                  setBusquedaCircuito('');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                  setErrorCodigoSeguridad('El código ingresado es incorrecto.');
+                  setCodigoSeguridad('');
+                }
+              }}>
+                <label htmlFor="codigo-seguridad">Código de acceso</label>
+                <input
+                  id="codigo-seguridad"
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={4}
+                  autoComplete="off"
+                  value={codigoSeguridad}
+                  onChange={(e) => {
+                    setCodigoSeguridad(e.target.value.replace(/\\D/g, '').slice(0, 4));
+                    setErrorCodigoSeguridad('');
+                  }}
+                  placeholder="••••"
+                  required
+                  autoFocus
+                />
+                {errorCodigoSeguridad && <p className="olm-seguridad-error" role="alert">{errorCodigoSeguridad}</p>}
+                <button type="submit" className="olm-seguridad-submit">Ingresar <span>→</span></button>
+              </form>
+              <button type="button" className="olm-seguridad-cancel" onClick={() => setMostrarAccesoSeguridad(false)}>Cancelar</button>
+            </section>
+          </div>
         )}
         {mostrarLogin && (
           <div className="login-overlay" onClick={() => setMostrarLogin(false)}>
