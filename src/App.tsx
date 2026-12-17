@@ -129,15 +129,13 @@ function App() {
   const [errorCodigoAcceso, setErrorCodigoAcceso] = useState('');
   const [seccionPendiente, setSeccionPendiente] = useState('');
   const [accesoValidado, setAccesoValidado] = useState(false);
-  const [comprobandoAcceso, setComprobandoAcceso] = useState(true);
 
   useEffect(() => {
     let activo = true;
     fetch('/api/access-code', { method: 'GET', credentials: 'same-origin' })
       .then((r) => r.ok ? r.json() : { authorized: false })
       .then((data) => { if (activo) setAccesoValidado(Boolean(data.authorized)); })
-      .catch(() => { if (activo) setAccesoValidado(false); })
-      .finally(() => { if (activo) setComprobandoAcceso(false); });
+      .catch(() => { if (activo) setAccesoValidado(false); });
     return () => { activo = false; };
   }, []);
 
