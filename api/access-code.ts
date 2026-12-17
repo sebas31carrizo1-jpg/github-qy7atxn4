@@ -1,4 +1,3 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'olm_access';
@@ -21,7 +20,7 @@ function validSession(req: VercelRequest, secret: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
+export default function handler(req: any, res: any) {
   const code = process.env.OBSERVATORIO_ACCESS_CODE;
   const secret = process.env.OBSERVATORIO_SESSION_SECRET;
   if (!code || !secret) return res.status(503).json({ authorized: false, error: 'El acceso no está configurado.' });
