@@ -124,9 +124,22 @@ function App() {
   const [errorResultados, setErrorResultados] = useState('');
   const [errorCarga, setErrorCarga] = useState('');
   const [seccion, setSeccion] = useState('Inicio');
-  const [mostrarAccesoSeguridad, setMostrarAccesoSeguridad] = useState(false);
-  const [codigoSeguridad, setCodigoSeguridad] = useState('');
-  const [errorCodigoSeguridad, setErrorCodigoSeguridad] = useState('');
+  const [mostrarAccesoCodigo, setMostrarAccesoCodigo] = useState(false);
+  const [codigoAcceso, setCodigoAcceso] = useState('');
+  const [errorCodigoAcceso, setErrorCodigoAcceso] = useState('');
+  const [seccionPendiente, setSeccionPendiente] = useState('');
+  const [accesoValidado, setAccesoValidado] = useState(false);
+  const [comprobandoAcceso, setComprobandoAcceso] = useState(true);
+
+  useEffect(() => {
+    let activo = true;
+    fetch('/api/access-code', { method: 'GET', credentials: 'same-origin' })
+      .then((r) => r.ok ? r.json() : { authorized: false })
+      .then((data) => { if (activo) setAccesoValidado(Boolean(data.authorized)); })
+      .catch(() => { if (activo) setAccesoValidado(false); })
+      .finally(() => { if (activo) setComprobandoAcceso(false); });
+    return () => { activo = false; };
+  }, []);
 
   const [estadoSupabase, setEstadoSupabase] = useState<
     'comprobando' | 'conectado' | 'error'
@@ -482,11 +495,14 @@ function App() {
 
   // NAVEGACIÓN
   const irASeccion = (nombre: string) => {
-    if (nombre === 'Seguridad') {
-      setCodigoSeguridad('');
-      setErrorCodigoSeguridad('');
-      setMostrarAccesoSeguridad(true);
-      return;
+    if (nombre === 'Seguridad' || nombre === 'Escrutinio 2027') {
+      if (!accesoValidado) {
+        setSeccionPendiente(nombre);
+        setCodigoAcceso('');
+        setErrorCodigoAcceso('');
+        setMostrarAccesoCodigo(true);
+        return;
+      }
     }
     setSeccion(nombre);
     if (nombre === 'Histórico electoral') {
@@ -1348,51 +1364,65 @@ function App() {
             </div>
           </section>
         )}
-        {mostrarAccesoSeguridad && (
-          <div className="login-overlay olm-seguridad-overlay" onClick={() => setMostrarAccesoSeguridad(false)}>
+        {mostrarAccesoCodigo && (
+          <div className="login-overlay olm-seguridad-overlay" onClick={() => setMostrarAccesoCodigo(false)}>
             <section className="login-modal olm-seguridad-modal" onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="login-cerrar" aria-label="Cerrar" onClick={() => setMostrarAccesoSeguridad(false)}>×</button>
+              <button type="button" className="login-cerrar" aria-label="Cerrar" onClick={() => setMostrarAccesoCodigo(false)}>×</button>
               <div className="olm-seguridad-lock" aria-hidden="true">⌑</div>
               <span className="olm-seguridad-kicker">OBSERVATORIO · LA MATANZA</span>
-              <h2>Acceso a Seguridad</h2>
-              <p>Ingresá el código de acceso para consultar esta sección.</p>
-              <form onSubmit={(e) => {
+              <h2>Acceso protegido</h2>
+              <p>Ingresá el código para continuar a {seccionPendiente === 'Seguridad' ? 'Seguridad' : 'Escrutinio 2027'}.</p>
+              <form onSubmit={async (e) => {
                 e.preventDefault();
-                if (codigoSeguridad === '1111') {
-                  setMostrarAccesoSeguridad(false);
-                  setCodigoSeguridad('');
-                  setErrorCodigoSeguridad('');
-                  setSeccion('Seguridad');
+                setErrorCodigoAcceso('');
+                try {
+                  const respuesta = await fetch('/api/access-code', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: codigoAcceso }),
+                  });
+                  const resultado = await respuesta.json().catch(() => ({}));
+                  if (!respuesta.ok || !resultado.authorized) {
+                    setErrorCodigoAcceso(resultado.error || 'El código ingresado es incorrecto.');
+                    setCodigoAcceso('');
+                    return;
+                  }
+                  setAccesoValidado(true);
+                  setMostrarAccesoCodigo(false);
+                  setCodigoAcceso('');
+                  setErrorCodigoAcceso('');
+                  setSeccion(seccionPendiente);
+                  setSeccionPendiente('');
                   setCircuitoSeleccionado('');
                   setCircuitoFicha(null);
                   setBusquedaCircuito('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else {
-                  setErrorCodigoSeguridad('El código ingresado es incorrecto.');
-                  setCodigoSeguridad('');
+                } catch {
+                  setErrorCodigoAcceso('No se pudo validar el código. Intentá nuevamente.');
                 }
               }}>
-                <label htmlFor="codigo-seguridad">Código de acceso</label>
+                <label htmlFor="codigo-acceso">Código de acceso</label>
                 <input
-                  id="codigo-seguridad"
+                  id="codigo-acceso"
                   type="password"
                   inputMode="numeric"
                   pattern="[0-9]*"
                   maxLength={4}
                   autoComplete="off"
-                  value={codigoSeguridad}
+                  value={codigoAcceso}
                   onChange={(e) => {
-                    setCodigoSeguridad(e.target.value.replace(/\\D/g, '').slice(0, 4));
-                    setErrorCodigoSeguridad('');
+                    setCodigoAcceso(e.target.value.replace(/\D/g, '').slice(0, 4));
+                    setErrorCodigoAcceso('');
                   }}
                   placeholder="••••"
                   required
                   autoFocus
                 />
-                {errorCodigoSeguridad && <p className="olm-seguridad-error" role="alert">{errorCodigoSeguridad}</p>}
+                {errorCodigoAcceso && <p className="olm-seguridad-error" role="alert">{errorCodigoAcceso}</p>}
                 <button type="submit" className="olm-seguridad-submit">Ingresar <span>→</span></button>
               </form>
-              <button type="button" className="olm-seguridad-cancel" onClick={() => setMostrarAccesoSeguridad(false)}>Cancelar</button>
+              <button type="button" className="olm-seguridad-cancel" onClick={() => setMostrarAccesoCodigo(false)}>Cancelar</button>
             </section>
           </div>
         )}
